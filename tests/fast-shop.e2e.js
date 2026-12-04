@@ -123,10 +123,11 @@ function startServer() {
     check(t.reqs.every((r) => r.method === 'GET' && r.url.startsWith(PREV)), 'preview feed: every request to it is a GET (no POST, no other action)');
     await t.ctx.close();
 
-    // 6. Production path (no preview URL injected): APPS_SCRIPT_URL, never nocache
+    // 6. Production path (no preview URL injected): APPS_SCRIPT_URL; nocache only on the debounced re-check after an Add
     t = await open('index.html', { ageMs: undefined, mode: 'live', liveFeed: cachedFeed });
     await t.page.waitForSelector('#plant-list button.add'); await t.page.locator('.card[data-id="yarrow"] button.add').click(); await t.page.waitForTimeout(4000);
-    check(t.reqs.length >= 1 && t.reqs.every((r) => !/PREVIEWTEST/.test(r.url) && !/nocache/.test(r.url) && /view=inventory/.test(r.url)), 'no preview URL injected: production feed URL only, no nocache');
+    check(t.reqs.length >= 1 && t.reqs.every((r) => !/PREVIEWTEST/.test(r.url) && /view=inventory/.test(r.url) && r.method === 'GET'), 'no preview URL injected: production feed URL only, GET only');
+    check(!/nocache/.test(t.reqs[0].url) && t.reqs.filter((r) => /nocache=1/.test(r.url)).length <= 1, 'production (FEED_NOCACHE on): no nocache on page load, at most one debounced re-check after an Add');
     await t.ctx.close();
 
     // 7. Orders can't reach any feed URL on a preview host: submit is blocked before any POST

@@ -16,3 +16,5 @@ The preview feed URL is **not in this repo** (the repo is public and that deploy
 
 ## Not changed
 `apps-script/`, the feed itself, logos, photos, shop.css, shop-settings.js.
+
+**Status 2026-12-04:** `FEED_NOCACHE = true` in production. The live feed (backend v72) accepted `?view=inventory&nocache=1` (first GET rebuilt, a second within 10 s returned the saved copy). Turn off by setting it to `false` in `shop-settings.js` and bumping its `?v=`.
