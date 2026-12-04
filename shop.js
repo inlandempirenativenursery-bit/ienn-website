@@ -38,7 +38,7 @@
      - UI keeps each card's chosen size + stepper qty so a re-render restores them;
      - a re-render waits while a pointer/touch is down on the grid, so a tap on Add is never split across old/new nodes;
      - the previously revealed batch count is kept. */
-  var UI = {}, pressing = false, pendingRender = false;
+  var UI = {}, pressing = false, pendingRender = false, infos = [];   // infos: each card's showInfo, so a stock refresh can repaint buttons without a re-render
   list.addEventListener("pointerdown", function () { pressing = true; }, true);
   function release() { if (!pressing) return; pressing = false; if (pendingRender) setTimeout(function () { if (!pressing && pendingRender) render(); }, 0); }
   ["pointerup", "pointercancel"].forEach(function (t) { document.addEventListener(t, function () { setTimeout(release, 0); }, true); });
@@ -90,7 +90,7 @@
       var key = img && (img.getAttribute("src") || img.src || "").split("?")[0];
       if (key && !bySrc[key]) bySrc[key] = c;
     });
-    list.setAttribute("aria-busy", "false"); shown = 0; if (io) io.disconnect();
+    list.setAttribute("aria-busy", "false"); shown = 0; infos = []; if (io) io.disconnect();
     var oldMore = list.querySelector(".grid-more"); if (oldMore) oldMore.remove();
     var mark = null;
     if (shells.length) { mark = el("div", { "aria-hidden": "true" }); list.insertBefore(mark, list.firstChild); }
@@ -281,15 +281,16 @@
           hint.textContent = "Choose a size first"; fs.classList.remove("nudge"); void fs.offsetWidth; fs.classList.add("nudge"); return;
         }
         hint.textContent = "";
+        if (stale) { queueAdd(p.id, pick.key, clamp(inp.value)); add.disabled = true; add.textContent = "Checking stock\u2026"; return; }   // list is from the saved copy: add only against fresh data
         var k = p.id + "|" + pick.key, wantN = (cart[k] || 0) + clamp(inp.value), mx = IENNStock.maxQty(pick);
         var capped = wantN > mx; if (capped) wantN = mx;
         if (wantN <= (cart[k] || 0)) { flash(CAPMSG); return; }
-        cart[k] = Math.min(wantN, 99); lastAdded = k; save(); inp.value = 1; remember(); update(); showInfo(); bumpTray();
+        cart[k] = Math.min(wantN, 99); lastAdded = k; save(); inp.value = 1; remember(); update(); showInfo(); bumpTray(); scheduleRecheck();
         msg.dataset.keep = "1"; msg.className = "incart"; msg.textContent = capped ? "✓ Added. " + CAPMSG : "✓ Added " + wantN + " × " + pick.label;
         clearTimeout(msg._t); msg._t = setTimeout(function () { delete msg.dataset.keep; showInfo(); }, 2600);
       });
       row.appendChild(stp); row.appendChild(add);
-      b.appendChild(row); b.appendChild(msg); showInfo();
+      b.appendChild(row); b.appendChild(msg); showInfo(); infos.push(showInfo);
       card.appendChild(b); return withBasics(card, p, bx);
   }
   /* Plant basics: swipe right-to-left (or tap "Plant basics ›") to a second panel. Data: data/plant-basics.js. */
@@ -483,6 +484,7 @@
     var sb = document.getElementById("summary-body"); if (sb) sb.innerHTML = "";
     if (!sb) {}
     if (sb && clampNote) sb.appendChild(el("p", { class: "clamp-note", role: "status" }, clampNote));
+    if (sb && stale && ls.length) sb.appendChild(el("p", { class: "clamp-note", role: "status" }, "Updating prices and stock\u2026"));
     if (!sb) {}
     else if (!ls.length) sb.appendChild(el("p", { class: "empty" }, "No plants added yet."));
     else {
@@ -638,6 +640,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault(); serr.style.display = "none";
     if (blockPreviewOrderSubmit(form, btn, serr)) return;   // never POST on preview hosts (incl. localhost)
+    if (stale) { serr.textContent = "We\u2019re still updating prices and stock. Give it a moment, then place your order."; serr.style.display = "block"; return; }   // never order from the saved copy
     var ls = update(), ok = true, f = { name: v("name"), email: v("email"), phone: v("phone"), notes: v("notes") };
     ok = fieldErr("name", f.name ? "" : "Please enter your name.") && ok;
     ok = fieldErr("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? "" : "Please enter a valid email so we can confirm pickup.") && ok;
@@ -805,12 +808,54 @@
     return list.filter(function (p) { return seen[String(p.name).toLowerCase()] === p; }); }
   function use(l, msg, d, quick) { BASELINE = IENNStock.hasBaseline(d, l); PLANTS = sortPlants(IENNStock.view(l, IENNStock.hasBaseline(d, l)).filter(function (p) { return !(typeof iennHidden === "function" && iennHidden(p)); })).map(function (p) { var dn = typeof iennDisplayName === "function" && iennDisplayName(p.name); if (dn && dn !== p.name) { p.feedName = p.feedName || p.name; p.name = dn; } if (typeof iennDisplayBotanical === "function" && p.botanical) p.botanical = iennDisplayBotanical(p.botanical); return p; });
     PLANTS = dedupeShown(PLANTS);   // display-name overrides; id/fullName keep the feed name for cart + orders
-    if (!quick) { prefill(); reconcile(); }
-    var sig = JSON.stringify([BASELINE, PLANTS]); if (sig !== lastSig) { lastSig = sig; render(); } else update();   // same data: keep the grid as is
+    if (!quick) { stale = false; prefill(); reconcile(); flushQueued(); }
+    var sig = JSON.stringify([BASELINE, PLANTS]); if (sig !== lastSig) { lastSig = sig; render(); } else { update(); infos.forEach(function (f) { f(); }); }   // same data: keep the grid as is (buttons repainted in place)
     if (!plantLanded) landOnPlant(!quick);   // ?plant=<slug> link
     if (quick) return; status.textContent = msg || ""; status.hidden = !msg;
+    if (flushNote) { var fn = flushNote; flushNote = ""; status.className = "inv-status"; status.textContent = (msg ? msg + " " : "") + fn; status.hidden = false;
+      if (!msg) { clearTimeout(noteTimer); noteTimer = setTimeout(function () { if (!stale && status.textContent === fn) status.hidden = true; }, 7000); } }
     if (params.get("checkout") === "1" && !autoOpened && lines().length) { autoOpened = true; if (window.iennOpenCheckout) window.iennOpenCheckout(); } }
   var autoOpened = false;
+  /* Fast shop (warm loads). The last good feed paints at once from localStorage ("stale" until this visit's own fetch answers):
+     - the status line says when the saved copy is from and that it is updating; the fresh list then replaces it quietly;
+     - Add on a stale card is queued ("Checking stock…") and runs against the fresh list when it arrives, clamped to real stock;
+       the order form won't submit while stale (the server also checks stock and prices on every order);
+     - a saved copy older than CACHE_MAX_AGE_MS is ignored (loading shells instead);
+     - after an Add, one debounced re-check asks the feed for live stock (&nocache=1, only where the feed supports it, never on page load). */
+  var stale = false, queued = [], flushNote = "", noteTimer = null, recheckTimer = null, lastRecheck = 0;
+  function queueAdd(id, key, n) { queued.push({ id: id, key: key, n: n }); }
+  function flushQueued() {
+    if (!queued.length) return; var q = queued; queued = [];
+    var added = [], notes = [];
+    q.forEach(function (x) {
+      var p = byId(x.id), z = sizeOf(p, x.key), k = x.id + "|" + x.key;
+      if (!(p && z && canAdd(z))) { notes.push((p ? p.name : "That plant") + (z ? " (" + z.label + ")" : "") + " is sold out now, so it wasn\u2019t added."); return; }
+      var have = cart[k] || 0, want = Math.min(have + x.n, IENNStock.maxQty(z), 99);
+      if (want > have) { cart[k] = want; lastAdded = k; added.push(want - have + " \u00d7 " + p.name + " (" + z.label + ")"); }
+      else notes.push("That\u2019s all we have of " + p.name + " (" + z.label + ").");
+    });
+    save();
+    flushNote = (added.length ? "Added: " + added.join(", ") + "." : "") + (notes.length ? (added.length ? " " : "Stock changed: ") + notes.join(" ") : "");
+    if (added.length) setTimeout(bumpTray, 0);
+  }
+  function stamp(t) { var d = new Date(t), now = new Date(), same = d.toDateString() === now.toDateString();
+    return same ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); }
+  /* Point-of-sale re-check: only when this feed supports &nocache=1 (preview feed now; production once its backend has it: FEED_NOCACHE = true in shop-settings.js). */
+  function canRecheck() { return !!previewFeed() || (typeof FEED_NOCACHE === "boolean" && FEED_NOCACHE); }
+  function scheduleRecheck() {
+    if (!canRecheck() || recheckTimer || stale) return;
+    var wait = Math.max(1500, lastRecheck + 10000 - Date.now());   // debounce, and stay under the server's 1 rebuild / 10 s
+    recheckTimer = setTimeout(function () { recheckTimer = null; recheck(); }, wait);
+  }
+  function recheck() {
+    if (loadingNow || stale) { scheduleRecheck(); return; } lastRecheck = Date.now();
+    getFeed(true).then(function (d) {
+      var l = fromInventory(d), c = cached();
+      if (!l.length || d.ok === false || d.fallback === true || (c && c.n && rawCount(d) < Math.ceil(c.n * SHORT))) return;   // anything odd: keep what's showing
+      try { localStorage.setItem(CACHE, JSON.stringify({ t: Date.now(), n: rawCount(d), d: d })); } catch (e) {}
+      good = live = true; use(l, "", d);
+    }).catch(function () {});
+  }
   /* Loading the live feed (Apps Script ?view=inventory, typically 5-9 s to respond):
      - First visit (nothing cached): photo-only shells for plants we already have pictures for (static plant-photos.js + plant-basics.js),
        so the first card images can paint before the feed returns. No price, stock, quantity or Add button until live data arrives.
@@ -821,7 +866,9 @@
   var TIMEOUT = typeof FEED_TIMEOUT_MS === "number" ? FEED_TIMEOUT_MS : 25000, RETRIES = typeof FEED_RETRIES === "number" ? FEED_RETRIES : 1;
   var SHORT = typeof FEED_SHORT_RATIO === "number" ? FEED_SHORT_RATIO : 0.7, good = false, live = false, loadingNow = false, retryTimer = null;
   try { localStorage.removeItem("ienn-inventory-v2"); } catch (e) {}   // old cache could hold a short list
-  function cached() { var c = null; try { c = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {} return c && c.d && (c.d.plants || []).length ? c : null; }
+  var CACHE_MAX_AGE_MS = typeof FEED_CACHE_MAX_AGE_MS === "number" ? FEED_CACHE_MAX_AGE_MS : 24 * 3600 * 1000;   // older than this: ignore the saved copy
+  function cached() { var c = null; try { c = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {}
+    return c && c.d && (c.d.plants || []).length && isFinite(c.t) && Date.now() - c.t < CACHE_MAX_AGE_MS && c.t - Date.now() < 300000 ? c : null; }
   function rawCount(d) { return d && Array.isArray(d.plants) ? d.plants.length : 0; }
   function photoShellPlants() {
     var seen = {}, out = [];
@@ -900,10 +947,13 @@
     list.setAttribute("aria-busy", "true"); status.className = "inv-status loading"; status.textContent = "Loading today\u2019s plants\u2026"; status.hidden = false;
   }
   try { window.iennPhotoShellPlants = photoShellPlants; } catch (e0) {}
-  function getFeed() {
+  /* Preview hosts only: the feed can come from a test copy of the backend (window.IENN_PREVIEW_FEED_URL, injected into the preview deploy, never in the repo).
+     It is only ever read with GET ?view=inventory; orders always use APPS_SCRIPT_URL and are blocked on preview hosts. */
+  function previewFeed() { var u = window.IENN_PREVIEW_FEED_URL; return typeof u === "string" && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) && typeof iennIsPreviewHost === "function" && iennIsPreviewHost() ? u : ""; }
+  function getFeed(nocache) {
     var ctl = "AbortController" in window ? new AbortController() : null, timer;
     var t = new Promise(function (_, no) { timer = setTimeout(function () { if (ctl) ctl.abort(); no("timeout"); }, TIMEOUT); });
-    var f = fetch(APPS_SCRIPT_URL + "?view=inventory", { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+    var f = fetch((previewFeed() || APPS_SCRIPT_URL) + "?view=inventory" + (nocache && canRecheck() ? "&nocache=1" : ""), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw "http " + r.status; return r.text(); }).then(function (x) { return JSON.parse(x); });
     return Promise.race([f, t]).then(function (d) { clearTimeout(timer); return d; }, function (e) { clearTimeout(timer); throw e; });
   }
@@ -924,13 +974,14 @@
       retryTimer = setTimeout(function () { load(0); }, 60000);   // keep trying quietly
       var c = cached();
       if (live) return;   // live list already showing: keep it as is
-      if (good && c) { status.textContent = "Couldn\u2019t refresh live stock \u2014 showing the list from " + new Date(c.t).toLocaleString() + ". Stock may be out of date."; status.hidden = false; return; }   // cached list showing: just add the note
+      if (good && c) { use(fromInventory(c.d), "Couldn\u2019t refresh live stock \u2014 showing the list from " + new Date(c.t).toLocaleString() + ". Stock may be out of date.", c.d); return; }   // cached list showing: add the note (and let queued Adds run on it; the server still checks every order)
       if (c) { good = true; use(fromInventory(c.d), "Couldn\u2019t refresh live stock \u2014 showing the list from " + new Date(c.t).toLocaleString() + ". Stock may be out of date.", c.d); }
       else use(fallback(), "Live stock is unavailable right now \u2014 showing our offline plant list. Stock may be out of date; we\u2019ll confirm availability.");
     });
   }
   // Instant first paint from the last good feed (full list); with nothing cached, a loading state (not the short built-in list).
-  (function () { var c = cached(); try { if (c && fromInventory(c.d).length) { use(fromInventory(c.d), "", c.d, true); good = true; } else showLoading(); } catch (e) { showLoading(); } })();
+  (function () { var c = cached(); try { if (c && fromInventory(c.d).length) { stale = true; use(fromInventory(c.d), "", c.d, true); good = true;
+      status.className = "inv-status loading"; status.textContent = "Showing stock from " + stamp(c.t) + " \u00b7 checking for updates\u2026"; status.hidden = false; } else showLoading(); } catch (e) { showLoading(); } })();
   load();
   setInterval(function () { load(0); }, REFRESH_MINUTES * 60000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(0); });
