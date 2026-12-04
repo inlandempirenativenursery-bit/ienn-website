@@ -759,6 +759,7 @@
   function prefill() { // home-page cart link: order.html?white-sage=2 or ?white-sage|1%20gal=1 (slug or slug|size)
     if (prefilled) return; prefilled = true;
     params.forEach(function (v, k) {
+      if (k === "plant") return;   // ?plant=<slug> is a landing link (see landOnPlant), never a tray prefill
       var parts = k.split("|"); parts[0] = SLUG_ALIAS[parts[0]] || parts[0];
       var p = PLANTS.find(function (x) { return x.id === parts[0] || x.id.indexOf(parts[0] + "-") === 0 || parts[0].indexOf(x.id) === 0; }), q = parseInt(v, 10);
       if (!p || !(q > 0)) return;
@@ -766,6 +767,33 @@
       if (canAdd(z)) cart[p.id + "|" + z.key] = Math.min(q, IENNStock.maxQty(z));
     });
     save();
+  }
+  /* Plant link (for Instagram/Facebook stories): index.html?plant=<slug> or order.html?plant=<slug>. <slug> is the card id (data-id on the card),
+     or the slug of the name shown on the card; old renamed slugs (SLUG_ALIAS) work too. Once the first real list renders (cached or live) the
+     page scrolls to that plant's card and glows it briefly (the same ps-hit glow as picking a plant in search). A filtered tab is switched to All.
+     An unknown or hidden plant is ignored: the normal shop, no error. It never touches the tray (prefill() skips "plant"). */
+  var PLANT_PARAM = String(params.get("plant") || "").trim().toLowerCase().slice(0, 80), plantLanded = !PLANT_PARAM, plantTouched = false;
+  ["wheel", "touchmove", "keydown", "mousedown"].forEach(function (t) { window.addEventListener(t, function () { plantTouched = true; }, { passive: true, capture: true }); });
+  function reducedMotion() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function plantByParam(s) {
+    s = SLUG_ALIAS[s] || s;
+    return PLANTS.find(function (x) { return x.id === s; }) || PLANTS.find(function (x) { return slug(x.name) === s; }) || null;
+  }
+  function plantLinkScroll(card) {
+    var header = document.querySelector("header"), sticky = !!header && getComputedStyle(header).position === "sticky";
+    var off = (sticky ? header.getBoundingClientRect().bottom : 0) + 12, y = window.pageYOffset + card.getBoundingClientRect().top - off;
+    return Math.max(0, y);
+  }
+  function landOnPlant(final) {   // final = the live list is showing: if the plant still isn't there, stop trying
+    var p = plantByParam(PLANT_PARAM), card = p && window.iennCardFor ? window.iennCardFor(p.id) : null;
+    if (!card) { if (final) plantLanded = true; return; }
+    plantLanded = true;
+    if (plantTouched) return;   // the visitor already started scrolling: don't yank the page
+    window.scrollTo({ top: plantLinkScroll(card), behavior: reducedMotion() ? "auto" : "smooth" });
+    card.setAttribute("tabindex", "-1"); card.focus({ preventScroll: true });
+    card.addEventListener("blur", function rm() { card.removeAttribute("tabindex"); card.removeEventListener("blur", rm); });
+    setTimeout(function () { card.classList.remove("ps-hit"); void card.offsetWidth; card.classList.add("ps-hit"); setTimeout(function () { card.classList.remove("ps-hit"); }, 1300); }, reducedMotion() ? 0 : 350);
+    setTimeout(function () { if (!plantTouched && card.isConnected) window.scrollTo({ top: plantLinkScroll(card), behavior: "auto" }); }, 900);   // photos above may have settled: re-aim once
   }
   var lastSig = null;
   /* During a sheet rename the feed can briefly carry both the old row and the new one (e.g. "Sticky monkeyflower" and "Southern bush monkeyflower").
@@ -779,6 +807,7 @@
     PLANTS = dedupeShown(PLANTS);   // display-name overrides; id/fullName keep the feed name for cart + orders
     if (!quick) { prefill(); reconcile(); }
     var sig = JSON.stringify([BASELINE, PLANTS]); if (sig !== lastSig) { lastSig = sig; render(); } else update();   // same data: keep the grid as is
+    if (!plantLanded) landOnPlant(!quick);   // ?plant=<slug> link
     if (quick) return; status.textContent = msg || ""; status.hidden = !msg;
     if (params.get("checkout") === "1" && !autoOpened && lines().length) { autoOpened = true; if (window.iennOpenCheckout) window.iennOpenCheckout(); } }
   var autoOpened = false;
