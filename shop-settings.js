@@ -13,6 +13,8 @@ function iennIsPreviewHost(hostname) { return !iennIsLiveShopHost(hostname); }
    adding a plant = add it to the tool's Catalog; stock = the weekly counts minus orders since the last count. */
 var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby_sfzJNwCYq1Sf6qwcBb_batYrvGDR3LUlc5YJFs-C-hbd4vAkH7rvBrkDATWrVX3X/exec";
 var REFRESH_MINUTES = 5;
+/* Point-of-sale stock re-check after an Add (shop.js). Leave false until the live feed supports ?view=inventory&nocache=1 (checked 2026-12-04: it did not, it served its saved copy). */
+var FEED_NOCACHE = false;
 /* Live feed loading: the Apps Script feed usually answers in 5-9 s. Wait this long per try, retry this many times,
    and treat a reply with fewer than FEED_SHORT_RATIO x the last good plant count as a backend fallback (retry / use last good). */
 var FEED_TIMEOUT_MS = 25000;
