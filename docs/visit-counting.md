@@ -14,9 +14,35 @@ Existing Cloudflare Web Analytics page-view beacons on some pages stay as they a
 
 GoatCounter records each custom event under the path `event-name` or `event-name:slug` (for example `plant-link:yarrow`). That path is the event name; it does not start with `/`.
 
+## Story source tags (`src`)
+
+Story and campaign links can add `src` so Instagram, Facebook, email, and QR visits can be told apart. Only these values are counted (case-insensitive): `ig`, `fb`, `email`, `qr`. Anything else is ignored — free text is never recorded.
+
+Link format for Sofi (and anyone writing story links):
+
+```
+https://www.inlandempirenativenursery.com/order.html?plant=yarrow&src=ig
+```
+
+`index.html?plant=yarrow&src=ig` works the same. Use `src=fb`, `src=email`, or `src=qr` for the other sources. The shop treats `src` like `plant`: it is never used to prefill the tray.
+
+When a whitelisted `src` is on the URL, we also send `src:ig` (once for that landing). The value is remembered in `sessionStorage` under `ienn-visit-src` (this tab only, no cookies) so later funnel steps on the same visit stay attributed even after the query string is gone.
+
+Base events still fire, so totals do not depend on filtering by source. The attributed extras are:
+
+| When | Base event (always) | Attributed extra (if `src` is known) |
+|---|---|---|
+| `?src=ig` on the URL | — | `src:ig` |
+| Plant-link landing | `plant-link:yarrow` | `plant-link-ig:yarrow` |
+| Added to tray | `added-to-tray:yarrow` | `added-to-tray-ig:yarrow` |
+| Order form opened | `order-form-opened` | `order-form-opened-ig` |
+| Order submitted | `order-submitted` | `order-submitted-ig` |
+
+The source is a suffix on the event name (`-ig`, `-fb`, `-email`, `-qr`). The plant slug, when there is one, still comes after a colon.
+
 ## What is not counted
 
-- No cookies, no localStorage or fingerprint for analytics, and no cookie banner.
+- No cookies, no fingerprint for analytics, and no cookie banner. The optional story source is stored in sessionStorage only (`ienn-visit-src`), never in a cookie, and only if it is one of `ig`, `fb`, `email`, or `qr`.
 - No names, emails, phone numbers, notes, payment method, or addresses.
 - No pickup details.
 - `confirm.html` is not tagged (its URL carries an order id and a one-time token).
@@ -27,7 +53,7 @@ GoatCounter records each custom event under the path `event-name` or `event-name
 ## How to turn it off
 
 1. In `visit-count.js`, set `IENN_VISIT_COUNT.siteId` to `""` (the default). The helper script still loads (a few kilobytes) but does not fetch GoatCounter or send events.
-2. Or remove the `<script src="visit-count.js?v=vc1205">` tags from the pages.
+2. Or remove the `<script src="visit-count.js?v=vc1205src">` tags from the pages.
 
 ## How to turn it on (after this preview is approved)
 
@@ -49,4 +75,4 @@ Hosted GoatCounter is currently free for reasonable public use, including a smal
 ## Tests
 
 - `node tests/visit-count.test.js`
-- `NODE_PATH=… node tests/visit-count.e2e.js` (Playwright). Confirms event names, no cookies, no personal fields, and no GoatCounter requests from localhost.
+- `NODE_PATH=… node tests/visit-count.e2e.js` (Playwright). Confirms event names, source tagging, non-whitelisted `src` values dropped, no cookies, prefill untouched, no personal fields, and no GoatCounter requests from localhost.

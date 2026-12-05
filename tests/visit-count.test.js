@@ -8,22 +8,34 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'visit-count.js'), 'utf8'
 const settings = fs.readFileSync(path.join(__dirname, '..', 'shop-settings.js'), 'utf8');
 const shop = fs.readFileSync(path.join(__dirname, '..', 'shop.js'), 'utf8');
 
+function memoryStorage() {
+  const m = {};
+  return {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null),
+    setItem: (k, v) => { m[k] = String(v); },
+    removeItem: (k) => { delete m[k]; }
+  };
+}
+
 function load(opts) {
   opts = opts || {};
   const sent = [];
+  const store = opts.store || memoryStorage();
   const ctx = {
     IENN_VISIT_COUNT: undefined,
-    location: { hostname: opts.hostname || 'localhost' },
+    location: { hostname: opts.hostname || 'localhost', search: opts.search || '' },
+    sessionStorage: store,
     window: { goatcounter: { count: (ev) => sent.push(ev) } },
     document: undefined,
     globalThis: undefined
   };
   ctx.window.location = ctx.location;
+  ctx.window.sessionStorage = store;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(settings + '\n' + src, ctx);
   if (opts.siteId !== undefined) ctx.IENN_VISIT_COUNT.siteId = opts.siteId;
-  return { ctx, sent };
+  return { ctx, sent, store };
 }
 
 // siteId starts empty (placeholder)
@@ -90,10 +102,52 @@ assert.ok(!submit.slice(sentAt, sentAt + 80).includes('f.email'));
 const root = path.join(__dirname, '..');
 ['index.html', 'order.html', 'about.html', 'credits.html', 'pickup-info.html', 'plant-care.html'].forEach((f) => {
   const html = fs.readFileSync(path.join(root, f), 'utf8');
-  assert.ok(html.includes('visit-count.js?v=vc1205'), f + ' should load visit-count.js');
+  assert.ok(html.includes('visit-count.js?v=vc1205src'), f + ' should load visit-count.js');
 });
-assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1205'));
+assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1205src'));
 const confirm = fs.readFileSync(path.join(root, 'confirm.html'), 'utf8');
 assert.ok(!confirm.includes('visit-count.js'), 'confirm.html must not load visit counting');
+assert.ok(shop.includes('k === "plant" || k === "src"'), 'prefill skips src the same way it skips plant');
+
+// source tags: whitelist only, never free text; attributed extras; sessionStorage only
+assert.deepStrictEqual(['ig','fb','email','qr'].map((s) => live.ctx.iennVisitSanitizeSrc(s)), ['ig','fb','email','qr']);
+assert.strictEqual(live.ctx.iennVisitSanitizeSrc('IG'), 'ig');
+assert.strictEqual(live.ctx.iennVisitSanitizeSrc(' fb '), 'fb');
+['instagram', 'ig-story', 'https://x', 'campaign-hello', 'yarrow', '1'].forEach((s) => {
+  assert.strictEqual(live.ctx.iennVisitSanitizeSrc(s), '', 'dropped: ' + s);
+});
+
+const tagged = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '?plant=yarrow&src=ig' });
+assert.strictEqual(tagged.ctx.iennVisitCaptureSrc(), 'ig');
+assert.strictEqual(tagged.store.getItem('ienn-visit-src'), 'ig');
+assert.deepStrictEqual(plain(tagged.ctx.__iennVisitLog), [{ name: 'src', src: 'ig' }]);
+assert.deepStrictEqual(plain(tagged.sent), [{ path: 'src:ig', event: true }]);
+const plant = tagged.ctx.iennVisitEvent('plant-link', { slug: 'yarrow', src: 'please-ignore-this' });
+assert.deepStrictEqual(plain(plant), { name: 'plant-link', slug: 'yarrow', src: 'ig' });
+assert.deepStrictEqual(plain(tagged.sent).map((e) => e.path), ['src:ig', 'plant-link:yarrow', 'plant-link-ig:yarrow']);
+tagged.ctx.iennVisitEvent('added-to-tray', { slug: 'yarrow' });
+tagged.ctx.iennVisitEvent('order-form-opened');
+tagged.ctx.iennVisitEvent('order-submitted');
+assert.deepStrictEqual(plain(tagged.sent).map((e) => e.path), [
+  'src:ig', 'plant-link:yarrow', 'plant-link-ig:yarrow',
+  'added-to-tray:yarrow', 'added-to-tray-ig:yarrow',
+  'order-form-opened', 'order-form-opened-ig',
+  'order-submitted', 'order-submitted-ig'
+]);
+assert.ok(!JSON.stringify(tagged.sent).includes('please-ignore'));
+
+// invalid src is ignored and does not overwrite a saved source
+const kept = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '?src=instagram-campaign', store: tagged.store });
+assert.strictEqual(kept.ctx.iennVisitCaptureSrc(), 'ig');
+assert.strictEqual(kept.store.getItem('ienn-visit-src'), 'ig');
+assert.ok(!(kept.ctx.__iennVisitLog || []).some((e) => e.name === 'src'));
+assert.deepStrictEqual(plain(kept.sent), []);
+
+const junk = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '?src=free-text-campaign' });
+assert.strictEqual(junk.ctx.iennVisitCaptureSrc(), '');
+assert.strictEqual(junk.store.getItem('ienn-visit-src'), null);
+assert.deepStrictEqual(junk.ctx.__iennVisitLog || [], []);
+junk.ctx.iennVisitEvent('plant-link', { slug: 'yarrow' });
+assert.deepStrictEqual(plain(junk.sent), [{ path: 'plant-link:yarrow', event: true }]);
 
 console.log('visit-count: all passed');

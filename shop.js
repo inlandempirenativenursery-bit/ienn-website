@@ -764,7 +764,7 @@
   function prefill() { // home-page cart link: order.html?white-sage=2 or ?white-sage|1%20gal=1 (slug or slug|size)
     if (prefilled) return; prefilled = true;
     params.forEach(function (v, k) {
-      if (k === "plant") return;   // ?plant=<slug> is a landing link (see landOnPlant), never a tray prefill
+      if (k === "plant" || k === "src") return;   // ?plant=<slug> is a landing link (see landOnPlant); ?src= is a visit-count tag — never a tray prefill
       var parts = k.split("|"); parts[0] = SLUG_ALIAS[parts[0]] || parts[0];
       var p = PLANTS.find(function (x) { return x.id === parts[0] || x.id.indexOf(parts[0] + "-") === 0 || parts[0].indexOf(x.id) === 0; }), q = parseInt(v, 10);
       if (!p || !(q > 0)) return;
