@@ -286,6 +286,7 @@
         var capped = wantN > mx; if (capped) wantN = mx;
         if (wantN <= (cart[k] || 0)) { flash(CAPMSG); return; }
         cart[k] = Math.min(wantN, 99); lastAdded = k; save(); inp.value = 1; remember(); update(); showInfo(); bumpTray(); scheduleRecheck();
+        if (typeof iennVisitEvent === "function") iennVisitEvent("added-to-tray", { slug: p.id });
         msg.dataset.keep = "1"; msg.className = "incart"; msg.textContent = capped ? "✓ Added. " + CAPMSG : "✓ Added " + wantN + " × " + pick.label;
         clearTimeout(msg._t); msg._t = setTimeout(function () { delete msg.dataset.keep; showInfo(); }, 2600);
       });
@@ -559,6 +560,7 @@
   function openCheckout() {
     opener = document.activeElement; drawer.hidden = false; backdrop.hidden = false; drawer.classList.remove("closing");
     document.body.classList.add("drawer-open"); update();
+    if (typeof iennVisitEvent === "function") iennVisitEvent("order-form-opened");
     setTimeout(function () { document.getElementById("checkout-close").focus(); }, 30);
   }
   function closeCheckout() {
@@ -654,7 +656,7 @@
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (r) {
         btn.disabled = false; btn.textContent = "Place order";
-        if (r.ok) return showConfirm(ls, r.orderId, r.total != null ? r.total : sub, IENNStock.notices(r));
+        if (r.ok) { if (typeof iennVisitEvent === "function") iennVisitEvent("order-submitted"); return showConfirm(ls, r.orderId, r.total != null ? r.total : sub, IENNStock.notices(r)); }
         serr.innerHTML = ""; serr.appendChild(document.createTextNode(r.message || "Sorry, something went wrong. Please try again."));
         if (r.error === "stock") {   // order NOT placed: keep the tray as is so they can adjust; messages are text only
           var pm = IENNStock.problems(r); if (pm.length) { var ul = el("ul", { class: "stock-problems" }); pm.forEach(function (m) { ul.appendChild(el("li", {}, m)); }); serr.appendChild(ul); }
@@ -762,7 +764,7 @@
   function prefill() { // home-page cart link: order.html?white-sage=2 or ?white-sage|1%20gal=1 (slug or slug|size)
     if (prefilled) return; prefilled = true;
     params.forEach(function (v, k) {
-      if (k === "plant") return;   // ?plant=<slug> is a landing link (see landOnPlant), never a tray prefill
+      if (k === "plant" || k === "src") return;   // ?plant=<slug> is a landing link (see landOnPlant); ?src= is a visit-count tag — never a tray prefill
       var parts = k.split("|"); parts[0] = SLUG_ALIAS[parts[0]] || parts[0];
       var p = PLANTS.find(function (x) { return x.id === parts[0] || x.id.indexOf(parts[0] + "-") === 0 || parts[0].indexOf(x.id) === 0; }), q = parseInt(v, 10);
       if (!p || !(q > 0)) return;
@@ -791,6 +793,7 @@
     var p = plantByParam(PLANT_PARAM), card = p && window.iennCardFor ? window.iennCardFor(p.id) : null;
     if (!card) { if (final) plantLanded = true; return; }
     plantLanded = true;
+    if (typeof iennVisitEvent === "function") iennVisitEvent("plant-link", { slug: p.id });
     if (plantTouched) return;   // the visitor already started scrolling: don't yank the page
     window.scrollTo({ top: plantLinkScroll(card), behavior: reducedMotion() ? "auto" : "smooth" });
     card.setAttribute("tabindex", "-1"); card.focus({ preventScroll: true });
@@ -831,7 +834,7 @@
       var p = byId(x.id), z = sizeOf(p, x.key), k = x.id + "|" + x.key;
       if (!(p && z && canAdd(z))) { notes.push((p ? p.name : "That plant") + (z ? " (" + z.label + ")" : "") + " is sold out now, so it wasn\u2019t added."); return; }
       var have = cart[k] || 0, want = Math.min(have + x.n, IENNStock.maxQty(z), 99);
-      if (want > have) { cart[k] = want; lastAdded = k; added.push(want - have + " \u00d7 " + p.name + " (" + z.label + ")"); }
+      if (want > have) { cart[k] = want; lastAdded = k; added.push(want - have + " \u00d7 " + p.name + " (" + z.label + ")"); if (typeof iennVisitEvent === "function") iennVisitEvent("added-to-tray", { slug: x.id }); }
       else notes.push("That\u2019s all we have of " + p.name + " (" + z.label + ").");
     });
     save();
