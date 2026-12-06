@@ -1,6 +1,6 @@
 # Visit counting (preview)
 
-Privacy-friendly counts of shop visits and the order funnel. Recommended provider: **GoatCounter** (see below). This is a preview: the site ID is an empty placeholder until Eric creates a GoatCounter account and pastes the site code in `visit-count.js`. Nothing is sent from preview hosts or localhost, and nothing is sent to production until that site ID is filled in and this change is merged (not part of this preview).
+Privacy-friendly counts of shop visits and the order funnel. Recommended provider: **GoatCounter** (see below). This is a preview: `IENN_VISIT_COUNT.siteId` is set to the public site code `inlandempirenativenursery` (endpoint `https://inlandempirenativenursery.goatcounter.com/count`). Nothing is sent from preview hosts or localhost. Counts go to that endpoint only after this change is merged to `main` (not part of this preview) and only on the live shop hosts.
 
 Existing Cloudflare Web Analytics page-view beacons on some pages stay as they are. They do not cover the custom events below. After GoatCounter is live, Eric can decide whether to keep or remove the Cloudflare snippet.
 
@@ -47,19 +47,18 @@ The source is a suffix on the event name (`-ig`, `-fb`, `-email`, `-qr`). The pl
 - No pickup details.
 - `confirm.html` is not tagged (its URL carries an order id and a one-time token).
 - Apps Script and the inventory feed are untouched. Counts are never sent to the order backend.
-- Preview hosts (Netlify drafts, and any host that is not the live shop) and localhost never send. GoatCounter also ignores localhost unless `allow_local` is set; this code never sets that.
-- Until `IENN_VISIT_COUNT.siteId` is filled in, the GoatCounter script is not loaded at all.
+- Preview hosts (Netlify drafts, and any host that is not the live shop) and localhost never send, even with the site code set. The GoatCounter script is not loaded on those hosts. GoatCounter also ignores localhost unless `allow_local` is set; this code never sets that.
 
 ## How to turn it off
 
-1. In `visit-count.js`, set `IENN_VISIT_COUNT.siteId` to `""` (the default). The helper script still loads (a few kilobytes) but does not fetch GoatCounter or send events.
-2. Or remove the `<script src="visit-count.js?v=vc1205src">` tags from the pages.
+1. In `visit-count.js`, set `IENN_VISIT_COUNT.siteId` to `""`. The helper script still loads (a few kilobytes) but does not fetch GoatCounter or send events.
+2. Or remove the `<script src="visit-count.js?v=vc1205gc">` tags from the pages.
 
 ## How to turn it on (after this preview is approved)
 
-1. Eric creates a GoatCounter account at [goatcounter.com](https://www.goatcounter.com/) (we cannot sign up for him) and adds the live site, `www.inlandempirenativenursery.com`.
-2. Paste the public site code (the subdomain, for example `ienn`) into `IENN_VISIT_COUNT.siteId` in `visit-count.js` — the only config place.
-3. Merge only after a preview and Eric’s OK. Do not deploy with Netlify `--prod`; production is GitHub Pages from `main`.
+The GoatCounter account and public site code are already in `visit-count.js` (`inlandempirenativenursery` → `https://inlandempirenativenursery.goatcounter.com/count`). Merge only after Eric’s OK. Do not deploy with Netlify `--prod`; production is GitHub Pages from `main`. Preview hosts and localhost will still send nothing.
+
+In the GoatCounter dashboard, set the site’s domain (Settings) to `www.inlandempirenativenursery.com` if it is not already, so the “view site” / `#toggle-goatcounter` link points at the live shop. GoatCounter does not need an allowed-domains list for the beacon; this site already sends only from the live hosts. Optionally add your own IP under **Settings → Tracking → Ignore IPs** so your visits are not counted. Custom events do not need to be registered ahead of time: they show up as paths such as `plant-link:yarrow` and `src:ig`.
 
 Hosted GoatCounter is currently free for reasonable public use, including a small or medium business. Sending millions of pageviews a day is not. Donations via GitHub Sponsors are optional. Terms and privacy: [terms](https://www.goatcounter.com/terms), [privacy](https://www.goatcounter.com/help/privacy) (checked 5 Dec 2026).
 

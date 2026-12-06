@@ -55,7 +55,7 @@ function startServer() {
     check(afterLand.log.length === 1 && afterLand.log[0].name === 'plant-link' && afterLand.log[0].slug === 'yarrow',
       'plant-link fires with slug yarrow (' + JSON.stringify(afterLand.log) + ')');
     check(Object.keys(afterLand.log[0]).sort().join(',') === 'name,slug', 'plant-link fields are only name and slug');
-    check(afterLand.siteId === '', 'siteId is the empty placeholder');
+    check(afterLand.siteId === 'inlandempirenativenursery', 'siteId is the public GoatCounter site code (' + afterLand.siteId + ')');
     check(afterLand.wouldSend === false, 'localhost does not send');
     check(afterLand.cookie === '', 'document.cookie stays empty after a plant-link landing');
     const cookies1 = await ctx.cookies();
@@ -103,7 +103,7 @@ function startServer() {
     const cookies2 = await ctx.cookies();
     check(cookies2.length === 0, 'no cookies set after the funnel (' + JSON.stringify(cookies2) + ')');
     check(thirdParty.filter((u) => /gc\.zgo\.at|goatcounter\.com/.test(u)).length === 0,
-      'no GoatCounter requests from localhost (siteId empty): ' + thirdParty.join(' | '));
+      'no GoatCounter requests from localhost (preview/localhost never send): ' + thirdParty.join(' | '));
     check(errs.length === 0, 'no page errors ' + errs.join('|'));
 
     // unknown plant: no plant-link event

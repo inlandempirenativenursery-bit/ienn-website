@@ -38,13 +38,17 @@ function load(opts) {
   return { ctx, sent, store };
 }
 
-// siteId starts empty (placeholder)
+// site code is set; live hosts would send; preview/localhost never send
 const fresh = load();
-assert.strictEqual(fresh.ctx.IENN_VISIT_COUNT.siteId, '');
-assert.strictEqual(fresh.ctx.iennVisitCountShouldSend('www.inlandempirenativenursery.com'), false);
+assert.strictEqual(fresh.ctx.IENN_VISIT_COUNT.siteId, 'inlandempirenativenursery');
+assert.strictEqual(fresh.ctx.iennVisitCountSiteId(), 'inlandempirenativenursery');
+assert.strictEqual(fresh.ctx.iennVisitCountShouldSend('www.inlandempirenativenursery.com'), true);
+assert.strictEqual(fresh.ctx.iennVisitCountShouldSend('inlandempirenativenursery.com'), true);
+assert.strictEqual(fresh.ctx.iennVisitCountShouldSend('inlandempirenativenursery-bit.github.io'), true);
+assert.strictEqual(fresh.ctx.iennVisitCountShouldSend('localhost'), false);
+assert.strictEqual(fresh.ctx.iennVisitCountShouldSend('ienn-pr62-preview-1106.netlify.app'), false);
 
-// live host + siteId: would send; preview/localhost never send
-const live = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn' });
+const live = load({ hostname: 'www.inlandempirenativenursery.com' });
 assert.strictEqual(live.ctx.iennVisitCountShouldSend(), true);
 assert.strictEqual(live.ctx.iennVisitCountShouldSend('www.inlandempirenativenursery.com'), true);
 ['localhost', '127.0.0.1', 'ienn-pr62-preview-1106.netlify.app', 'deploy-preview-99--x.netlify.app', ''].forEach((h) => {
@@ -102,9 +106,9 @@ assert.ok(!submit.slice(sentAt, sentAt + 80).includes('f.email'));
 const root = path.join(__dirname, '..');
 ['index.html', 'order.html', 'about.html', 'credits.html', 'pickup-info.html', 'plant-care.html'].forEach((f) => {
   const html = fs.readFileSync(path.join(root, f), 'utf8');
-  assert.ok(html.includes('visit-count.js?v=vc1205src'), f + ' should load visit-count.js');
+  assert.ok(html.includes('visit-count.js?v=vc1205gc'), f + ' should load visit-count.js');
 });
-assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1205src'));
+assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1205gc'));
 const confirm = fs.readFileSync(path.join(root, 'confirm.html'), 'utf8');
 assert.ok(!confirm.includes('visit-count.js'), 'confirm.html must not load visit counting');
 assert.ok(shop.includes('k === "plant" || k === "src"'), 'prefill skips src the same way it skips plant');

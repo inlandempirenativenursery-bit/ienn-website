@@ -2,14 +2,13 @@
    Page views are built-in. Custom events: plant-link, added-to-tray, order-form-opened, order-submitted.
    Optional story source: ?src=ig|fb|email|qr (whitelist only). A valid src is kept in sessionStorage
    (not a cookie) so later funnel events can be attributed.
-   No cookies, no personal data, no fingerprinting. Nothing is sent on preview hosts or localhost,
-   and nothing is sent until IENN_VISIT_COUNT.siteId is filled in.
+   No cookies, no personal data, no fingerprinting. Nothing is sent on preview hosts or localhost.
    Turn off: set siteId to "" (or remove this script from the pages). */
 var IENN_VISIT_COUNT = {
   provider: "goatcounter",
-  /* Public site code only (not a secret). After Eric creates the GoatCounter account, paste the
-     subdomain here — e.g. "ienn" sends to https://ienn.goatcounter.com/count */
-  siteId: "",
+  /* Public site code only (not a secret). Sends to https://inlandempirenativenursery.goatcounter.com/count
+     on live shop hosts only. */
+  siteId: "inlandempirenativenursery",
   scriptSrc: "https://gc.zgo.at/count.js"
 };
 
