@@ -450,3 +450,21 @@ html.bg-light .pane-basics { --bg-op:.12; } html.bg-strong .pane-basics { --bg-o
 .card.is-pending { height: var(--card-h, 440px); overflow: hidden; }
 .card.is-pending .body { display:flex; flex-direction:column; gap:0.35rem; padding:0.5rem 0.55rem 0.55rem; }
 .card.is-pending .pending-avail { margin:0; font-size:0.85rem; color:#6b7280; }
+
+/* Companion strip under a linked plant card (?plant=<slug>): full-width row in the grid, compact rows with their own Add. */
+.companions { grid-column:1 / -1; margin:0.1rem 0 0.25rem; padding:0.6rem 0.65rem 0.35rem; border:1px solid #dfe6dc; border-radius:12px; background:linear-gradient(#f7faf5,#f1f5ee); }
+.companions h3 { margin:0 0 0.2rem; font-size:0.95rem; color:var(--sage-dark, #3f5a43); }
+.comp-list { list-style:none; margin:0; padding:0; }
+.comp { display:flex; align-items:center; gap:0.6rem; padding:0.4rem 0; border-top:1px solid #e3eadf; }
+.comp:first-child { border-top:none; }
+.comp-ph { flex:0 0 56px; width:56px; height:56px; border-radius:10px; overflow:hidden; background:#e8efe4; display:flex; align-items:center; justify-content:center; }
+.comp-ph img { width:100%; height:100%; object-fit:cover; display:block; }
+.comp-tx { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:0.05rem; }
+.comp-name { font-size:0.95rem; line-height:1.2; color:#2f3d31; }
+.comp-size { font-size:0.8rem; color:#4b5563; }
+.comp-tag { font-size:0.74rem; line-height:1.25; color:#6b7280; }
+.comp-tag.match { color:#2f6b3a; font-weight:600; }
+.comp-add { flex:0 0 auto; min-width:4.6rem; min-height:44px; padding:0 0.7rem; border:none; border-radius:10px; background:#e8b04b; color:#2b2410; font:inherit; font-weight:700; font-size:0.9rem; cursor:pointer; box-shadow:0 2px 0 #c58f2d; }
+.comp-add:disabled { background:#e5e7eb; color:#6b7280; box-shadow:none; cursor:default; }
+.comp-add:focus-visible { outline:2px solid var(--sage, #6b8f6b); outline-offset:2px; }
+

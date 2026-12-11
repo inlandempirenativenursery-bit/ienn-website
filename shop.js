@@ -480,6 +480,7 @@
   }
   function bumpTray() { var cb = document.getElementById("cartbar-count"); cb.classList.remove("bump"); void cb.offsetWidth; cb.classList.add("bump"); }
   function update() {
+    refreshStrip();
     var ls = lines(), count = ls.reduce(function (a, l) { return a + l.q; }, 0), sub = ls.reduce(function (a, l) { return a + l.total; }, 0);
     document.querySelectorAll(".card").forEach(function (c) { c.classList.toggle("in-cart", ls.some(function (l) { return l.p.id === c.dataset.id; })); });
     var sb = document.getElementById("summary-body"); if (sb) sb.innerHTML = "";
@@ -801,6 +802,67 @@
     setTimeout(function () { card.classList.remove("ps-hit"); void card.offsetWidth; card.classList.add("ps-hit"); setTimeout(function () { card.classList.remove("ps-hit"); }, 1300); }, reducedMotion() ? 0 : 350);
     setTimeout(function () { if (!plantTouched && card.isConnected) window.scrollTo({ top: plantLinkScroll(card), behavior: "auto" }); }, 900);   // photos above may have settled: re-aim once
   }
+  /* Companion strip (?plant=<slug> only): 2-3 plants that are in stock right now, in a full-width row right under the row of the linked card.
+     Which plants: plant-companions.js (same sun + water as the linked plant per data/plant-basics.js, else "Also in stock now"; never the
+     linked plant, never sold out, no quantities). Needs a real stock count (BASELINE). Each row has its own Add (one, first available size). */
+  var strip = null, stripSig = "", stripResize = null;
+  function removeStrip() { if (strip && strip.parentNode) strip.parentNode.removeChild(strip); strip = null; stripSig = ""; }
+  function firstAddable(p) { return p.sizes.filter(inStock).filter(canAdd)[0] || null; }
+  function sellable(p) { return !!firstAddable(p); }
+  function stripCards() { return Array.prototype.filter.call(list.children, function (c) { return c.classList && c.classList.contains("card"); }); }
+  function stripAnchor(card) {   // last card in the same grid row as the linked card (phones: 2 per row, so maybe its right-hand neighbour)
+    var a = card, n = card.nextElementSibling;
+    while (n && n.classList.contains("card") && n.offsetTop === card.offsetTop) { a = n; n = n.nextElementSibling; }
+    return a;
+  }
+  function stripAdd(p, btn) {
+    var z = firstAddable(p); if (!z) return;
+    if (stale) { queueAdd(p.id, z.key, 1); btn.disabled = true; btn.textContent = "Checking\u2026"; return; }
+    var k = p.id + "|" + z.key, have = cart[k] || 0, mx = IENNStock.maxQty(z);
+    if (have >= mx) { refreshStrip(); return; }
+    cart[k] = Math.min(have + 1, mx, 99); lastAdded = k; save(); update(); bumpTray(); scheduleRecheck();
+    if (typeof iennVisitEvent === "function") iennVisitEvent("added-to-tray", { slug: p.id });
+    btn.textContent = "Added \u2713"; setTimeout(refreshStrip, 1600);
+  }
+  function refreshStrip() {
+    if (!strip) return;
+    Array.prototype.forEach.call(strip.querySelectorAll(".comp-add"), function (b) {
+      var p = byId(b.dataset.id), z = p && firstAddable(p); if (!z) { b.disabled = true; b.textContent = "Sold out"; return; }
+      var have = cart[p.id + "|" + z.key] || 0, full = have >= IENNStock.maxQty(z);
+      b.disabled = full; b.textContent = full ? "In tray" : have ? "Add more" : "Add";
+    });
+  }
+  function placeStrip() {
+    var linked = PLANT_PARAM && BASELINE ? plantByParam(PLANT_PARAM) : null, card = null;
+    if (linked) stripCards().some(function (c) { if (c.dataset.id === linked.id && !c.classList.contains("is-pending")) { card = c; return true; } return false; });
+    var beside = [];   // cards already in the linked card's row are on screen with their own Add: don't repeat them in the strip
+    if (card) stripCards().forEach(function (c) { if (c !== card && c.offsetTop === card.offsetTop && c.offsetParent) beside.push(c.dataset.id); });
+    var comps = card && typeof IENNCompanions === "object" ? IENNCompanions.pick(linked, PLANTS, { basics: typeof iennBasics === "function" ? iennBasics : null, sellable: sellable, max: 3, exclude: beside }) : [];
+    if (!comps.length) { removeStrip(); return; }
+    var sig = [linked.id, linked.sizes.some(inStock) ? "1" : "0"].concat(comps.map(function (c) { var z = firstAddable(c.plant); return c.plant.id + "|" + c.kind + "|" + z.key + "|" + z.price; })).join(",");
+    if (!strip || sig !== stripSig || !strip.parentNode) {
+      removeStrip(); stripSig = sig;
+      strip = el("section", { class: "companions", "aria-labelledby": "companions-h" });
+      strip.appendChild(el("h3", { id: "companions-h" }, linked.sizes.some(inStock) ? "Also available now" : "Available now"));
+      var ul = el("ul", { class: "comp-list" });
+      comps.forEach(function (c) {
+        var p = c.plant, z = firstAddable(p), li = el("li", { class: "comp" }), th = el("span", { class: "comp-ph", "aria-hidden": "true" });
+        var thumb = p.srcset ? String(p.srcset).split(",")[0].trim().split(/\s+/)[0] : p.image;
+        if (thumb) { var g = el("img", { src: thumb, alt: "", width: "56", height: "56", loading: "lazy", decoding: "async" }); th.appendChild(g); } else th.appendChild(el("span", { class: "leaf" }, "\ud83c\udf3f"));
+        var tx = el("span", { class: "comp-tx" });
+        tx.appendChild(el("b", { class: "comp-name" }, p.name));
+        tx.appendChild(el("span", { class: "comp-size" }, z.label + " \u00b7 $" + z.price));
+        tx.appendChild(el("span", { class: "comp-tag " + c.kind }, c.kind === "match" ? "Same sun & water: " + c.traits : "Also in stock now"));
+        var b = el("button", { type: "button", class: "comp-add", "data-id": p.id, "aria-label": "Add 1 " + p.name + ", " + z.label + ", $" + z.price + ", to tray" }, "Add");
+        b.addEventListener("click", function () { stripAdd(p, b); });
+        li.appendChild(th); li.appendChild(tx); li.appendChild(b); ul.appendChild(li);
+      });
+      strip.appendChild(ul);
+    }
+    var at = stripAnchor(card); if (at.nextElementSibling !== strip) list.insertBefore(strip, at.nextElementSibling);
+    refreshStrip();
+    if (!stripResize) { stripResize = 1; var rt = null; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(placeStrip, 150); }); }
+  }
   var lastSig = null;
   /* During a sheet rename the feed can briefly carry both the old row and the new one (e.g. "Sticky monkeyflower" and "Southern bush monkeyflower").
      Both then show under the same display name: keep one card, preferring the row already named that way, then the one with stock. */
@@ -814,6 +876,7 @@
     if (!quick) { stale = false; prefill(); reconcile(); flushQueued(); }
     var sig = JSON.stringify([BASELINE, PLANTS]); if (sig !== lastSig) { lastSig = sig; render(); } else { update(); infos.forEach(function (f) { f(); }); }   // same data: keep the grid as is (buttons repainted in place)
     if (!plantLanded) landOnPlant(!quick);   // ?plant=<slug> link
+    placeStrip();   // ?plant=<slug> only: companion strip under the linked card
     if (quick) return; status.textContent = msg || ""; status.hidden = !msg;
     if (flushNote) { var fn = flushNote; flushNote = ""; status.className = "inv-status"; status.textContent = (msg ? msg + " " : "") + fn; status.hidden = false;
       if (!msg) { clearTimeout(noteTimer); noteTimer = setTimeout(function () { if (!stale && status.textContent === fn) status.hidden = true; }, 7000); } }
@@ -931,6 +994,12 @@
     card.appendChild(b);
     return card;
   }
+  /* ?plant=<slug> link: if the linked plant has a photo shell, show it first so the first screen is the plant they tapped, not another one. */
+  function linkedFirst(plants) {
+    if (!PLANT_PARAM) return plants; var id = SLUG_ALIAS[PLANT_PARAM] || PLANT_PARAM, i = -1;
+    plants.some(function (p, k) { if (p.id === id) { i = k; return true; } return false; });
+    return i > 0 ? [plants[i]].concat(plants.slice(0, i), plants.slice(i + 1)) : plants;
+  }
   function showPhotoShells(plants) {
     preloadShellPhotos(plants);
     list.innerHTML = "";
@@ -945,7 +1014,7 @@
       return;
     }
     var plants = photoShellPlants();
-    if (plants.length) { showPhotoShells(plants); return; }
+    if (plants.length) { showPhotoShells(linkedFirst(plants)); return; }
     if (list.querySelectorAll(".skel").length < 6) { list.innerHTML = ""; for (var i = 0; i < 6; i++) list.appendChild(el("div", { class: "card skel", "aria-hidden": "true" })); }
     list.setAttribute("aria-busy", "true"); status.className = "inv-status loading"; status.textContent = "Loading today\u2019s plants\u2026"; status.hidden = false;
   }
