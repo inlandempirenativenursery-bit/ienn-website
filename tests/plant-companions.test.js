@@ -37,6 +37,10 @@ ok(JSON.stringify(r.filter((x) => x.kind === 'match').map((x) => x.plant.id)) ==
 // no quantities leak
 ok(!/qty|stock count/i.test(JSON.stringify(r.map((x) => ({ k: x.kind, t: x.traits })))), 'result carries no quantities');
 
+// exclude: ids already shown beside the linked card are skipped
+const ex = C.pick(linked, pl, { basics, sellable, exclude: [r[0].plant.id] });
+ok(ex.every((x) => x.plant.id !== r[0].plant.id) && ex.length === r.length, 'exclude skips given ids and the strip refills from other in-stock plants');
+
 // max + custom
 ok(C.pick(linked, pl, { basics, sellable, max: 2 }).length <= 2, 'max option respected');
 ok(C.pick(linked, pl, { basics, sellable }).length <= 3, 'default max is 3');

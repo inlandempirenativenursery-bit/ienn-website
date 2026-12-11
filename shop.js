@@ -835,7 +835,9 @@
   function placeStrip() {
     var linked = PLANT_PARAM && BASELINE ? plantByParam(PLANT_PARAM) : null, card = null;
     if (linked) stripCards().some(function (c) { if (c.dataset.id === linked.id && !c.classList.contains("is-pending")) { card = c; return true; } return false; });
-    var comps = card && typeof IENNCompanions === "object" ? IENNCompanions.pick(linked, PLANTS, { basics: typeof iennBasics === "function" ? iennBasics : null, sellable: sellable, max: 3 }) : [];
+    var beside = [];   // cards already in the linked card's row are on screen with their own Add: don't repeat them in the strip
+    if (card) stripCards().forEach(function (c) { if (c !== card && c.offsetTop === card.offsetTop && c.offsetParent) beside.push(c.dataset.id); });
+    var comps = card && typeof IENNCompanions === "object" ? IENNCompanions.pick(linked, PLANTS, { basics: typeof iennBasics === "function" ? iennBasics : null, sellable: sellable, max: 3, exclude: beside }) : [];
     if (!comps.length) { removeStrip(); return; }
     var sig = [linked.id, linked.sizes.some(inStock) ? "1" : "0"].concat(comps.map(function (c) { var z = firstAddable(c.plant); return c.plant.id + "|" + c.kind + "|" + z.key + "|" + z.price; })).join(",");
     if (!strip || sig !== stripSig || !strip.parentNode) {

@@ -14,13 +14,15 @@ var IENNCompanions = (function () {
   function waterLabel(x) { var w = waterRange(x); if (!w) return ""; return w[0] === w[1] ? WAT[w[0]] : WAT[w[0]].replace(/ water$/, "") + "\u2013" + WAT[w[1]].replace(/ water$/, "").toLowerCase() + " water"; }
   function traits(x) { return [sunLabel(x), waterLabel(x)].filter(Boolean).join(" \u00b7 "); }
   /* linked: a shop plant; plants: the shown list (hidden plants already removed); opts.basics(botanical) -> basics or null;
-     opts.sellable(plant) -> true only when the plant has a size customers can add right now; opts.max default 3. */
+     opts.sellable(plant) -> true only when the plant has a size customers can add right now; opts.max default 3;
+     opts.exclude = ids to skip (e.g. the cards already sitting beside the linked card). */
   function pick(linked, plants, opts) {
     opts = opts || {}; var max = opts.max || 3, basics = opts.basics || function () { return null; }, sellable = opts.sellable || function () { return false; };
     if (!linked || !plants) return [];
+    var skip = {}; (opts.exclude || []).forEach(function (id) { skip[id] = 1; });
     var lb = basics(linked.botanical), ls = sunKey(lb), lw = waterKey(lb), match = [], also = [], seen = {};
     plants.forEach(function (p) {
-      if (!p || p.id === linked.id || seen[p.id] || !sellable(p)) return; seen[p.id] = 1;
+      if (!p || p.id === linked.id || skip[p.id] || seen[p.id] || !sellable(p)) return; seen[p.id] = 1;
       var b = basics(p.botanical);
       if (ls && lw && b && sunKey(b) === ls && waterKey(b) === lw) match.push({ plant: p, kind: "match", traits: traits(b) });
       else also.push({ plant: p, kind: "also", traits: "" });

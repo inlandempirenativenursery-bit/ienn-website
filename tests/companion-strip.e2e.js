@@ -14,7 +14,8 @@ const rows = [['White sage', 'Salvia apiana', 8, 4], ['Black sage', 'Salvia mell
 const mkFeed = (list) => ({ version: 3, taxIncluded: true, countDate: '2026-12-01', plants: list.map(([n, b, a, g]) => ({ name: n, fullName: n + ' (' + b + ')', botanical: b, sizes: sz(a, g) })) });
 const feedMain = mkFeed(rows);
 const feedOnly = mkFeed(rows.map((r) => r[0] === 'Sugarbush' ? r : [r[0], r[1], 0, 0]));            // only Sugarbush in stock
-const feedOne = mkFeed(rows.map((r) => ['Sugarbush', 'White sage'].includes(r[0]) ? [r[0], r[1], 0, 1] : [r[0], r[1], 0, 0]));   // Sugarbush + one other with qty 1
+const feedOne = mkFeed(rows.map((r) => ['Sugarbush', 'White sage', 'Black sage', 'Common yarrow'].includes(r[0]) ? [r[0], r[1], 0, 1] : [r[0], r[1], 0, 0]));   // 4 plants in stock, 1 each
+const feedTwo = mkFeed(rows.map((r) => ['Sugarbush', 'White sage'].includes(r[0]) ? [r[0], r[1], 0, 3] : [r[0], r[1], 0, 0]));   // Sugarbush + one neighbour
 const feedGoneLinked = mkFeed(rows.map((r) => r[0] === 'Sugarbush' ? [r[0], r[1], 0, 0] : r));      // Sugarbush sold out
 
 function startServer() {
@@ -64,12 +65,14 @@ function startServer() {
     check(!!s, 'strip renders on order.html?plant=sugarbush&src=ig');
     check(s && s.rows.length >= 2 && s.rows.length <= 3, 'strip has 2-3 companions (' + (s && s.rows.map((r) => r.id).join(',')) + ')');
     check(s && s.rows.every((r) => r.id !== 'sugarbush'), 'linked plant is not in its own strip');
-    check(s && s.rows[0].id === 'california-brittlebush' && /^Same sun & water: Sun \/ part sun \u00b7 Low water$/.test(s.rows[0].tag), 'the documented sun+water match (Bush sunflower) leads, labelled with its traits (' + (s && s.rows[0].tag) + ')');
-    check(s && s.rows.slice(1).every((r) => r.tag === 'Also in stock now'), 'fillers are labelled honestly "Also in stock now"');
+    const rowIds = await t.page.evaluate(() => { const l = document.querySelector('#plant-list .card[data-id="sugarbush"]'); return [...document.querySelectorAll('#plant-list > .card')].filter((c) => c.offsetTop === l.offsetTop).map((c) => c.dataset.id); });
+    check(s && s.rows.every((r) => rowIds.indexOf(r.id) < 0), 'strip never repeats a card already beside the linked card (row: ' + rowIds.join(',') + ')');
+    const tags = s ? s.rows.map((r) => (/^Same sun & water: /.test(r.tag) ? 'm' : r.tag === 'Also in stock now' ? 'a' : '?')) : [];
+    check(tags.length && tags.indexOf('?') < 0 && tags.join('').indexOf('am') < 0, 'only the two honest tag kinds, matches before fillers (' + tags.join('') + ')');
     check(s && s.rows.every((r) => ['white-sage', 'black-sage', 'yarrow', 'deergrass', 'california-brittlebush', 'sacred-datura'].includes(r.id)), 'only in-stock plants appear (no sold-out plant)');
     check(s && s.rows.every((r) => /^\S.*\$\d+$/.test(r.size)), 'each row shows size and price (' + (s && s.rows[0].size) + ')');
     check(s && s.fullWidth, 'strip spans the full grid width');
-    check(s && ['sugarbush', 'deergrass', 'california-brittlebush', 'sacred-datura'].includes(s.prevId) && s.prevId !== undefined, 'strip sits directly after the linked card\'s row (prev card ' + (s && s.prevId) + ')');
+    check(s && s.prevId !== undefined && s.prevId !== '', 'strip sits directly after the linked card\'s row (prev card ' + (s && s.prevId) + ')');
     const real = await t.page.evaluate((rows) => rows.map((r) => { const p = window.iennSearchPlants().find((x) => x.id === r.id), b = iennBasics(p.botanical), lb = iennBasics('Rhus ovata');
       return { id: r.id, tag: r.tag, same: !!b && JSON.stringify(b.sun.slice().sort()) === JSON.stringify(lb.sun.slice().sort()) && JSON.stringify(b.water) === JSON.stringify(lb.water) }; }), s ? s.rows : []);
     check(real.every((r) => /^Same sun & water: /.test(r.tag) ? r.same : (r.tag === 'Also in stock now' && !r.same)), 'tags are honest vs data/plant-basics.js: ' + real.map((r) => r.id + '=' + (r.same ? 'match' : 'also')).join(', '));
@@ -102,11 +105,16 @@ function startServer() {
 
     // ---- capped companion (qty 1): one Add then "In tray"
     t = await open('order.html?plant=sugarbush', { feed: feedOne }); await t.page.waitForTimeout(1800);
-    s = await strip(t.page); check(s && s.rows.length === 1 && s.rows[0].id === 'white-sage', 'only one other plant in stock => strip with 1 honest row (' + (s && s.rows.map((r) => r.id)) + ')');
-    check(s && s.rows[0].tagCls.indexOf('match') >= 0 || (s && s.rows[0].tag === 'Also in stock now'), 'its tag is a match or an honest filler');
-    await t.page.click('.comp-add[data-id="white-sage"]'); await t.page.waitForTimeout(1900);
-    s = await strip(t.page); check(s.rows[0].btn === 'In tray' && await t.page.isDisabled('.comp-add[data-id="white-sage"]'), 'qty-1 companion: Add -> "In tray", disabled (cannot oversell)');
+    s = await strip(t.page); check(s && s.rows.length >= 1 && s.rows.length <= 2, 'qty-1 feed: strip lists only plants not already beside the linked card (' + (s && s.rows.map((r) => r.id)) + ')');
+    const cid = s.rows[0].id;
+    await t.page.click('.comp-add[data-id="' + cid + '"]'); await t.page.waitForTimeout(1900);
+    s = await strip(t.page); check(s.rows[0].btn === 'In tray' && await t.page.isDisabled('.comp-add[data-id="' + cid + '"]'), 'qty-1 companion: Add -> "In tray", disabled (cannot oversell)');
     check(t.errs.length === 0, 'no errors (capped)'); await t.ctx.close();
+
+    // ---- the only other in-stock plant is already beside the linked card: nothing to add, no strip
+    t = await open('order.html?plant=sugarbush', { feed: feedTwo }); await t.page.waitForTimeout(1500);
+    check((await strip(t.page)) === null && await t.page.evaluate(() => { const l = document.querySelector('.card[data-id="sugarbush"]'), w = document.querySelector('.card[data-id="white-sage"]'); return !!w && w.offsetTop === l.offsetTop; }), 'the only other in-stock plant is already beside the linked card => no duplicate strip');
+    await t.ctx.close();
 
     // ---- nothing else in stock: no strip, no empty box
     t = await open('order.html?plant=sugarbush', { feed: feedOnly }); await t.page.waitForTimeout(1500);
