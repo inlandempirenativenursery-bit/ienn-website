@@ -30,12 +30,21 @@ function startServer() {
   const browser = await pw[ENGINE].launch(ENGINE === 'chromium' ? { executablePath: process.env.CHROME || '/usr/bin/google-chrome' } : {});
   let fail = 0, n = 0;
   const check = (ok, msg) => { n++; if (!ok) { fail++; console.error('FAIL: ' + msg); } else console.log('ok: ' + msg); };
+  // Expected Saturdays, computed independently in America/Los_Angeles (rolls forward after Sat 2 PM PT).
+  function expectedSats(now) {
+    const P = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now).forEach((p) => { P[p.type] = p.value; });
+    const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(P.weekday); let add = (6 - dow + 7) % 7;
+    if (dow === 6 && (+P.hour) * 60 + (+P.minute) >= 840) add = 7;
+    const f = (n) => { const d = new Date(Date.UTC(+P.year, +P.month - 1, +P.day + n, 12)); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+    return { t: f(add), n: f(add + 7) };
+  }
+  const labelsOf = (page) => page.evaluate(() => [...document.getElementById('pickup-day').options].map((o) => o.value + '|' + o.textContent));
   const tag = ENGINE === 'webkit' ? ' [webkit/iPhone 13]' : ' [chromium]';
 
   async function open(opts) {
     opts = opts || {};
     const dev = ENGINE === 'webkit' ? pw.devices['iPhone 13'] : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-    const ctx = await browser.newContext(dev);
+    const ctx = await browser.newContext({ ...dev, ...(opts.tz ? { timezoneId: opts.tz } : {}) });
     await require('./stub-analytics')(ctx);
     const live = opts.live !== false, posts = [], outbound = [];
     if (live) {   // serve the local checkout under the live host name; nothing leaves the machine
@@ -83,7 +92,8 @@ function startServer() {
         h: r.height, fs: getComputedStyle(s).fontSize, w: r.width, payW: pay.getBoundingClientRect().width, pickup: document.querySelector('.co-pickup').textContent };
     });
     check(info && info.label === 'Preferred pickup day (optional)', 'label is exactly "Preferred pickup day (optional)"' + tag);
-    check(info && JSON.stringify(info.opts) === JSON.stringify(['|No preference', 'this-saturday|This Saturday', 'next-saturday|Next Saturday', 'another-time|Another time (tell us in Notes)']), 'options: No preference / This Saturday / Next Saturday / Another time (tell us in Notes) ' + JSON.stringify(info && info.opts) + tag);
+    const ex = expectedSats(new Date());
+    check(info && JSON.stringify(info.opts) === JSON.stringify(['|No preference', 'this-saturday|This Saturday, ' + ex.t, 'next-saturday|Next Saturday, ' + ex.n, 'another-time|Another time (tell us in Notes)']), 'dated options: No preference / This Saturday, ' + ex.t + ' / Next Saturday, ' + ex.n + ' / Another time (tell us in Notes) ' + JSON.stringify(info && info.opts) + tag);
     check(info && info.val === '' && info.inForm && info.beforeNotes && info.afterPay, 'default empty, inside the form, between payment and Notes' + tag);
     check(info && info.h >= 44, 'select tap target >= 44px (' + (info && info.h) + ')' + tag);
     check(info && parseFloat(info.fs) >= 16, 'select font >= 16px so iPhone Safari does not zoom (' + (info && info.fs) + ')' + tag);
@@ -97,10 +107,10 @@ function startServer() {
   const cases = [
     ['', '', ''],
     ['', 'Please call when ready.', 'Please call when ready.'],
-    ['this-saturday', '', 'Preferred pickup: This Saturday'],
-    ['this-saturday', 'Leave by the gate.', 'Preferred pickup: This Saturday\nLeave by the gate.'],
-    ['next-saturday', 'Two 1-gal, thanks', 'Preferred pickup: Next Saturday\nTwo 1-gal, thanks'],
-    ['another-time', 'Sunday afternoon?', 'Preferred pickup: Another time\nSunday afternoon?'],
+    ['this-saturday', '', 'T'],
+    ['this-saturday', 'Leave by the gate.', 'T\nLeave by the gate.'],
+    ['next-saturday', 'Two 1-gal, thanks', 'N\nTwo 1-gal, thanks'],
+    ['another-time', 'Sunday afternoon?', 'Preferred pickup: Another time (see notes)\nSunday afternoon?'],
     ['next-saturday', 'x'.repeat(1200), null],
   ];
   for (const [choice, notes, want] of cases) {
@@ -112,15 +122,57 @@ function startServer() {
     await page.waitForFunction(() => true);
     for (let i = 0; i < 40 && !posts.length; i++) await page.waitForTimeout(100);
     let p = null; try { p = JSON.parse(posts[0]); } catch (e) {}
+    const exd = expectedSats(new Date());
+    const w = want === null || want === undefined ? want : want.replace(/^T/, 'Preferred pickup: Sat, ' + exd.t).replace(/^N/, 'Preferred pickup: Sat, ' + exd.n);
     const desc = 'choice=' + (choice || '(none)') + ' notes=' + (notes.length > 30 ? notes.length + ' chars' : JSON.stringify(notes));
     if (want === null) {
-      check(p && p.notes.startsWith('Preferred pickup: Next Saturday\n') && p.notes.length <= 1000, desc + ': pickup line kept, notes within 1000 (' + (p && p.notes.length) + ')' + tag);
+      check(p && p.notes.startsWith('Preferred pickup: Sat, ' + exd.n + '\n') && p.notes.length <= 1000, desc + ': pickup line kept, notes within 1000 (' + (p && p.notes.length) + ')' + tag);
     } else {
-      check(p && p.notes === want, desc + ': payload notes = ' + JSON.stringify(p && p.notes) + tag);
+      check(p && p.notes === w, desc + ': payload notes = ' + JSON.stringify(p && p.notes) + ' (want ' + JSON.stringify(w) + ')' + tag);
     }
     check(p && !('pickup-day' in p) && !('pickupDay' in p) && Object.keys(p).sort().join(',') === 'email,items,name,notes,payment,phone,pickup', desc + ': payload keys unchanged ' + (p && Object.keys(p).sort().join(',')) + tag);
     check(outbound.length === 0, desc + ': no other outbound POST / GoatCounter count ' + outbound.join('|') + tag);
     check(errs.length === 0, desc + ': no page errors ' + errs.join('|') + tag);
+    await ctx.close();
+  }
+
+  // 2b. fake clocks (page clock) incl. device timezone mismatch, and recompute when the form opens
+  const clocks = [
+    ['Tue Dec 15 9:46 AM PT', '2026-12-15T17:46:00Z', undefined, 'Dec 19', 'Dec 26'],
+    ['Sat Dec 19 1:59 PM PT', '2026-12-19T21:59:00Z', undefined, 'Dec 19', 'Dec 26'],
+    ['Sat Dec 19 2:00 PM PT', '2026-12-19T22:00:00Z', undefined, 'Dec 26', 'Jan 2'],
+    ['Sun Dec 20 PT', '2026-12-20T20:00:00Z', undefined, 'Dec 26', 'Jan 2'],
+    ['Sat Dec 26 2:00 PM PT -> Jan 2, 2027', '2026-12-26T22:00:00Z', undefined, 'Jan 2', 'Jan 9'],
+    ['Sat Dec 19 1:59 PM PT, device in UTC', '2026-12-19T21:59:00Z', 'UTC', 'Dec 19', 'Dec 26'],
+    ['Sat Dec 19 2:30 PM PT, device in Pacific/Kiritimati (already Sunday there)', '2026-12-19T22:30:00Z', 'Pacific/Kiritimati', 'Dec 26', 'Jan 2'],
+    ['Tue Dec 15, device in Asia/Tokyo', '2026-12-15T17:46:00Z', 'Asia/Tokyo', 'Dec 19', 'Dec 26'],
+  ];
+  for (const [name, iso, tz, t, nx] of clocks) {
+    const { ctx, page, posts, errs } = await open({ tz });
+    await page.clock.install({ time: new Date(iso) });
+    await page.reload(); await page.waitForSelector('#plant-list button.add', { timeout: 20000 });
+    await toCheckout(page);
+    const got = await labelsOf(page);
+    check(JSON.stringify(got) === JSON.stringify(['|No preference', 'this-saturday|This Saturday, ' + t, 'next-saturday|Next Saturday, ' + nx, 'another-time|Another time (tell us in Notes)']), name + ': ' + JSON.stringify(got) + tag);
+    await page.selectOption('#pickup-day', 'this-saturday');
+    await submit(page, 'Clock test.');
+    for (let i = 0; i < 40 && !posts.length; i++) await page.waitForTimeout(100);
+    let p = null; try { p = JSON.parse(posts[0]); } catch (e) {}
+    check(p && p.notes === 'Preferred pickup: Sat, ' + t + '\nClock test.', name + ': notes = ' + JSON.stringify(p && p.notes) + tag);
+    check(errs.length === 0, name + ': no page errors ' + errs.join('|') + tag);
+    await ctx.close();
+  }
+  {
+    // page loaded Sat 1:00 PM PT, form opened after 2 PM PT: labels must roll forward on open
+    const { ctx, page } = await open({});
+    await page.clock.install({ time: new Date('2026-12-19T21:00:00Z') });
+    await page.reload(); await page.waitForSelector('#plant-list button.add', { timeout: 20000 });
+    const before = await labelsOf(page);
+    check(before[1] === 'this-saturday|This Saturday, Dec 19', 'loaded Sat 1 PM PT: ' + before[1] + tag);
+    await page.clock.setFixedTime(new Date('2026-12-19T22:05:00Z'));
+    await toCheckout(page);
+    const after = await labelsOf(page);
+    check(after[1] === 'this-saturday|This Saturday, Dec 26' && after[2] === 'next-saturday|Next Saturday, Jan 2', 'opened after Sat 2 PM PT: recomputed ' + JSON.stringify(after) + tag);
     await ctx.close();
   }
 
