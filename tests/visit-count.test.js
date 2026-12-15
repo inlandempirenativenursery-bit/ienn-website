@@ -106,15 +106,17 @@ assert.ok(!submit.slice(sentAt, sentAt + 80).includes('f.email'));
 const root = path.join(__dirname, '..');
 ['index.html', 'order.html', 'about.html', 'credits.html', 'pickup-info.html', 'plant-care.html'].forEach((f) => {
   const html = fs.readFileSync(path.join(root, f), 'utf8');
-  assert.ok(html.includes('visit-count.js?v=vc1205gc'), f + ' should load visit-count.js');
+  assert.ok(html.includes('visit-count.js?v=vc1215card'), f + ' should load visit-count.js');
 });
-assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1205gc'));
+assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1215card'));
 const confirm = fs.readFileSync(path.join(root, 'confirm.html'), 'utf8');
 assert.ok(!confirm.includes('visit-count.js'), 'confirm.html must not load visit counting');
 assert.ok(shop.includes('k === "plant" || k === "src"'), 'prefill skips src the same way it skips plant');
 
 // source tags: whitelist only, never free text; attributed extras; sessionStorage only
-assert.deepStrictEqual(['ig','fb','email','qr'].map((s) => live.ctx.iennVisitSanitizeSrc(s)), ['ig','fb','email','qr']);
+assert.deepStrictEqual(Array.from(live.ctx.IENN_VISIT_SOURCES), ['ig', 'fb', 'email', 'qr', 'card']);
+assert.deepStrictEqual(['ig','fb','email','qr','card'].map((s) => live.ctx.iennVisitSanitizeSrc(s)), ['ig','fb','email','qr','card']);
+assert.strictEqual(live.ctx.iennVisitSanitizeSrc(' CARD '), 'card');
 assert.strictEqual(live.ctx.iennVisitSanitizeSrc('IG'), 'ig');
 assert.strictEqual(live.ctx.iennVisitSanitizeSrc(' fb '), 'fb');
 ['instagram', 'ig-story', 'https://x', 'campaign-hello', 'yarrow', '1'].forEach((s) => {
@@ -139,6 +141,35 @@ assert.deepStrictEqual(plain(tagged.sent).map((e) => e.path), [
   'order-submitted', 'order-submitted-ig'
 ]);
 assert.ok(!JSON.stringify(tagged.sent).includes('please-ignore'));
+
+// business card QR scans: ?src=card is remembered and attributed like ig
+const card = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '?plant=yarrow&src=card' });
+assert.strictEqual(card.ctx.iennVisitCaptureSrc(), 'card');
+assert.strictEqual(card.store.getItem('ienn-visit-src'), 'card');
+assert.deepStrictEqual(plain(card.ctx.__iennVisitLog), [{ name: 'src', src: 'card' }]);
+assert.deepStrictEqual(plain(card.sent), [{ path: 'src:card', event: true }]);
+card.ctx.iennVisitEvent('plant-link', { slug: 'yarrow' });
+card.ctx.iennVisitEvent('added-to-tray', { slug: 'yarrow' });
+card.ctx.iennVisitEvent('order-form-opened');
+card.ctx.iennVisitEvent('order-submitted');
+assert.deepStrictEqual(plain(card.sent).map((e) => e.path), [
+  'src:card', 'plant-link:yarrow', 'plant-link-card:yarrow',
+  'added-to-tray:yarrow', 'added-to-tray-card:yarrow',
+  'order-form-opened', 'order-form-opened-card',
+  'order-submitted', 'order-submitted-card'
+]);
+const cardOnly = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '?src=card' });
+assert.strictEqual(cardOnly.ctx.iennVisitCaptureSrc(), 'card');
+assert.strictEqual(cardOnly.store.getItem('ienn-visit-src'), 'card');
+assert.deepStrictEqual(plain(cardOnly.sent), [{ path: 'src:card', event: true }]);
+const cardNext = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '', store: cardOnly.store });
+assert.strictEqual(cardNext.ctx.iennVisitCaptureSrc(), 'card');
+cardNext.ctx.iennVisitEvent('added-to-tray', { slug: 'yarrow' });
+assert.deepStrictEqual(plain(cardNext.sent).map((e) => e.path), ['added-to-tray:yarrow', 'added-to-tray-card:yarrow']);
+const cardPreview = load({ hostname: 'ienn-pr62-preview-1106.netlify.app', search: '?src=card' });
+assert.strictEqual(cardPreview.ctx.iennVisitCaptureSrc(), 'card');
+assert.strictEqual(cardPreview.store.getItem('ienn-visit-src'), 'card');
+assert.deepStrictEqual(plain(cardPreview.sent), []);
 
 // invalid src is ignored and does not overwrite a saved source
 const kept = load({ hostname: 'www.inlandempirenativenursery.com', siteId: 'ienn', search: '?src=instagram-campaign', store: tagged.store });

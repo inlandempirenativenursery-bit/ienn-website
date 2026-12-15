@@ -191,6 +191,57 @@ function startServer() {
     await ctxIg.close();
 
 
+    // business card QR scan (?src=card) behaves like the ig landing
+    const ctxCard = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await require('./stub-analytics')(ctxCard);
+    const cardGc = [];
+    ctxCard.on('request', (rq) => { if (/goatcounter|gc\.zgo\.at/.test(rq.url())) cardGc.push(rq.url()); });
+    t = await shopPage('order.html?plant=yarrow&src=card', ctxCard);
+    await t.pg.waitForFunction(() => (window.__iennVisitLog || []).some((e) => e.name === 'plant-link'), null, { timeout: 8000 });
+    const cardLand = await t.pg.evaluate(() => ({
+      log: (window.__iennVisitLog || []).slice(),
+      src: sessionStorage.getItem('ienn-visit-src'),
+      cookie: document.cookie,
+      tray: localStorage.getItem('ienn-cart-v2')
+    }));
+    const cardNames = cardLand.log.map((e) => e.name + (e.slug ? ':' + e.slug : ''));
+    check(cardNames[0] === 'src' && cardLand.log[0].src === 'card' && !cardLand.log[0].slug, 'src:card fires on a business card landing (' + cardNames.join(', ') + ')');
+    check(cardNames.includes('plant-link:yarrow') && cardNames.includes('plant-link-card:yarrow'), 'plant-link and plant-link-card:yarrow both fire');
+    check(cardLand.src === 'card' && cardLand.cookie === '' && (await ctxCard.cookies()).length === 0, 'card src is stored in sessionStorage only');
+    check(!cardLand.tray || cardLand.tray === '{}', 'card plant-link does not prefill the tray (' + cardLand.tray + ')');
+    await t.pg.locator('.card[data-id="yarrow"] .chip[data-key="4\\""]').click();
+    await t.pg.locator('.card[data-id="yarrow"] button.add').click();
+    await t.pg.waitForFunction(() => (window.__iennVisitLog || []).some((e) => e.name === 'added-to-tray-card'), null, { timeout: 4000 });
+    await t.pg.locator('#cartbar-go').click();
+    await t.pg.waitForSelector('#checkout:not([hidden])', { timeout: 4000 });
+    const cardMid = await t.pg.evaluate(() => {
+      iennVisitEvent('order-submitted');
+      return { log: (window.__iennVisitLog || []).slice(), src: sessionStorage.getItem('ienn-visit-src') };
+    });
+    const cardAll = cardMid.log.map((e) => e.name + (e.slug ? ':' + e.slug : ''));
+    check(cardAll.includes('added-to-tray:yarrow') && cardAll.includes('added-to-tray-card:yarrow'), 'added-to-tray is attributed with -card');
+    check(cardAll.includes('order-form-opened') && cardAll.includes('order-form-opened-card'), 'order-form-opened is attributed with -card');
+    check(cardAll.includes('order-submitted') && cardAll.includes('order-submitted-card'), 'order-submitted is attributed with -card');
+    check(cardMid.src === 'card', 'sessionStorage still holds card through the funnel');
+    check(cardGc.length === 0, 'no GoatCounter requests from localhost for src=card (' + cardGc.length + ')');
+    check(t.pageErrs.length === 0, 'no page errors on card landing ' + t.pageErrs.join('|'));
+    await t.pg.close();
+    await ctxCard.close();
+
+    const ctxCardOnly = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await require('./stub-analytics')(ctxCardOnly);
+    t = await shopPage('order.html?src=card', ctxCardOnly);
+    const cardOnly = await t.pg.evaluate(() => ({ tray: localStorage.getItem('ienn-cart-v2'), src: sessionStorage.getItem('ienn-visit-src'), log: (window.__iennVisitLog || []).slice() }));
+    check(!cardOnly.tray || cardOnly.tray === '{}', 'order.html?src=card does not prefill a plant (' + cardOnly.tray + ')');
+    check(cardOnly.src === 'card', 'src=card-only link stores card');
+    check(cardOnly.log.length === 1 && cardOnly.log[0].name === 'src' && cardOnly.log[0].src === 'card', 'src=card-only link logs src:card (' + JSON.stringify(cardOnly.log) + ')');
+    await t.pg.goto(url + 'order.html', { waitUntil: 'domcontentloaded' });
+    await t.pg.waitForSelector('#plant-list .card[data-id="white-sage"] button.add', { timeout: 15000 });
+    const cardCarried = await t.pg.evaluate(() => sessionStorage.getItem('ienn-visit-src'));
+    check(cardCarried === 'card', 'card is remembered after a same-tab navigation (' + cardCarried + ')');
+    await t.pg.close();
+    await ctxCardOnly.close();
+
     // non-whitelisted src is ignored (never recorded as free text)
     const ctxBad = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     await require('./stub-analytics')(ctxBad);
