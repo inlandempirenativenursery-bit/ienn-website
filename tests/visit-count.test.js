@@ -106,9 +106,9 @@ assert.ok(!submit.slice(sentAt, sentAt + 80).includes('f.email'));
 const root = path.join(__dirname, '..');
 ['index.html', 'order.html', 'about.html', 'credits.html', 'pickup-info.html', 'plant-care.html'].forEach((f) => {
   const html = fs.readFileSync(path.join(root, f), 'utf8');
-  assert.ok(html.includes('visit-count.js?v=vc1215card'), f + ' should load visit-count.js');
+  assert.ok(html.includes('visit-count.js?v=vc1215pd'), f + ' should load visit-count.js');
 });
-assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1215card'));
+assert.ok(fs.readFileSync(path.join(root, 'care/index.html'), 'utf8').includes('/visit-count.js?v=vc1215pd'));
 const confirm = fs.readFileSync(path.join(root, 'confirm.html'), 'utf8');
 assert.ok(!confirm.includes('visit-count.js'), 'confirm.html must not load visit counting');
 assert.ok(shop.includes('k === "plant" || k === "src"'), 'prefill skips src the same way it skips plant');
