@@ -1,5 +1,5 @@
 /* IENN visit counting (GoatCounter). All config lives here.
-   Page views are built-in. Custom events: plant-link, added-to-tray, order-form-opened, order-submitted.
+   Page views are built-in. Custom events: plant-link, added-to-tray, order-form-opened, order-submitted, pickup-day-selected.
    Optional story source: ?src=ig|fb|email|qr|card (whitelist only). A valid src is kept in sessionStorage
    (not a cookie) so later funnel events can be attributed.
    No cookies, no personal data, no fingerprinting. Nothing is sent on preview hosts or localhost.
@@ -12,7 +12,7 @@ var IENN_VISIT_COUNT = {
   scriptSrc: "https://gc.zgo.at/count.js"
 };
 
-var IENN_VISIT_EVENT_NAMES = ["plant-link", "added-to-tray", "order-form-opened", "order-submitted"];
+var IENN_VISIT_EVENT_NAMES = ["plant-link", "added-to-tray", "order-form-opened", "order-submitted", "pickup-day-selected"];
 var IENN_VISIT_SOURCES = ["ig", "fb", "email", "qr", "card"];
 var IENN_VISIT_SRC_KEY = "ienn-visit-src";
 var IENN_VISIT_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

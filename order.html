@@ -97,7 +97,7 @@
     .lead { margin:0 1rem 0.25rem; font-size:0.95rem; color:#444; }
     .lead b { color:var(--sage-dark); }
     .summary .rm { padding:0 0.75rem; }
-    input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible { outline:3px solid var(--sage-dark); outline-offset:2px; }
+    input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible { outline:3px solid var(--sage-dark); outline-offset:2px; }
     .info .lead { font-size:0.85rem; }
     .hint { font-size:0.8rem; margin-top:0.4rem; }
     .details { margin:1rem; }
@@ -388,6 +388,8 @@
         <div class="field-err" id="phone-err"></div>
         <label for="payment">Pay at pickup with (optional)</label>
         <select id="payment" name="payment"><option value="">Either</option><option>Cash</option><option>Zelle</option></select>
+        <label for="pickup-day">Preferred pickup day (optional)</label>
+        <select id="pickup-day" name="pickup-day"><option value="">No preference</option><option value="this-saturday">This Saturday</option><option value="next-saturday">Next Saturday</option><option value="another-time">Another time (tell us in Notes)</option></select>
         <label for="notes">Notes (optional)</label>
         <textarea id="notes" name="notes" placeholder="Example: 2-inch white sage, or a different pickup time."></textarea>
         <p class="fine-print tray-privacy">Privacy: we only use your info to fill your order and never sell it.</p>
@@ -412,11 +414,11 @@
   <script src="stock-view.js?v=gf30a1"></script>
   <script src="feed-order.js?v=gf30a1"></script>
   <script src="shop-settings.js?v=live1204"></script>
-  <script src="visit-count.js?v=vc1215card"></script>
+  <script src="visit-count.js?v=vc1215pd"></script>
   <script src="data/plant-basics.js?v=care15-1120"></script>
   <script src="data/plant-seals.js?v=gf30a1"></script>
   <script src="plant-companions.js?v=mc1211"></script>
-  <script src="shop.js?v=mc1211"></script>
+  <script src="shop.js?v=pd1215b"></script>
   <script src="plant-search.js?v=about1116"></script>
   <script>window.IENN_PROMO_OPTS = { cta: "Shop now", onShop: function () { var g = document.getElementById("plant-list"); if (g) { g.scrollIntoView({ behavior: "smooth" }); var b = g.querySelector("button:not([disabled])"); if (b) b.focus({ preventScroll: true }); } } };</script>
   <script src="promo.js?v=gf30a1"></script>

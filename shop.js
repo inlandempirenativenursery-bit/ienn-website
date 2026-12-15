@@ -561,6 +561,7 @@
   function openCheckout() {
     opener = document.activeElement; drawer.hidden = false; backdrop.hidden = false; drawer.classList.remove("closing");
     document.body.classList.add("drawer-open"); update();
+    refreshPickupDayLabels();   // recompute the Saturday dates each time the form opens
     if (typeof iennVisitEvent === "function") iennVisitEvent("order-form-opened");
     setTimeout(function () { document.getElementById("checkout-close").focus(); }, 30);
   }
@@ -591,6 +592,11 @@
 
 
   var form = document.getElementById("order-form"), btn = form.querySelector(".submit-btn"), serr = document.getElementById("server-error");
+  (function () {   // count-only: which pickup-day option was picked (never notes or other form values)
+    var pd = document.getElementById("pickup-day"); if (!pd) return;
+    refreshPickupDayLabels();
+    pd.addEventListener("change", function () { if (PICKUP_DAY_KINDS[pd.value] && typeof iennVisitEvent === "function") iennVisitEvent("pickup-day-selected", { slug: pd.value }); });
+  })();
   if (iennIsPreviewHost() && btn) { btn.disabled = true; btn.textContent = "Orders disabled (preview)"; btn.setAttribute("aria-disabled", "true"); }
   function confirmCareSlugFor(item) {
     var bot = item && (item.botanical || (item.p && item.p.botanical) || "");
@@ -635,6 +641,43 @@
     cart = {}; save(); update();
     openConfirm();
   }
+  /* Optional preferred pickup day: folded into the existing notes string (no backend change).
+     Backend keeps the first 1000 characters of notes, so the customer's notes are trimmed to fit, never the pickup line. */
+  var PICKUP_DAY_KINDS = { "this-saturday": 1, "next-saturday": 1, "another-time": 1 }, NOTES_MAX = 1000;
+  /* Saturday dates in America/Los_Angeles, whatever the device timezone. Once Saturday's 2 p.m. PT pickup window
+     closes, "This Saturday" rolls to the next Saturday, so a past Saturday never shows. Pure: takes a Date. */
+  function pickupSaturdays(now) {
+    var parts = {}, wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", weekday: "short", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+      .formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+    var dow = wd[parts.weekday], add = (6 - dow + 7) % 7;
+    if (dow === 6 && (+parts.hour) * 60 + (+parts.minute) >= 14 * 60) add = 7;
+    function sat(n) {
+      var d = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + n, 12));
+      var mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+      return { label: mon + " " + d.getUTCDate(), short: "Sat, " + mon + " " + d.getUTCDate() };
+    }
+    return { "this-saturday": sat(add), "next-saturday": sat(add + 7) };
+  }
+  var pickupShown = null;   // the Saturdays the labels currently show, so the notes line matches the label the customer picked
+  function refreshPickupDayLabels(now) {
+    var sel = document.getElementById("pickup-day"); if (!sel) return null;
+    pickupShown = pickupSaturdays(now || new Date());
+    ["this-saturday", "next-saturday"].forEach(function (k) {
+      var o = sel.querySelector('option[value="' + k + '"]');
+      if (o) o.textContent = (k === "this-saturday" ? "This Saturday, " : "Next Saturday, ") + pickupShown[k].label;
+    });
+    return pickupShown;
+  }
+  function notesWithPickupDay(notes) {
+    var sel = document.getElementById("pickup-day"), k = sel ? sel.value : "", day = "";
+    if (PICKUP_DAY_KINDS[k]) day = k === "another-time" ? "Another time (see notes)" : (pickupShown || pickupSaturdays(new Date()))[k].short;
+    if (!day) return notes;
+    var line = "Preferred pickup: " + day;
+    if (!notes) return line;
+    var room = NOTES_MAX - line.length - 1;
+    return line + "\n" + (notes.length > room ? notes.slice(0, Math.max(0, room)).trim() : notes);
+  }
   function mailtoHref(ls, f) {
     var body = "Name: " + f.name + "\nPickup: " + PICKUP + "\nPayment: " + v("payment") + "\nRef: " + f.name + "\nEmail: " + f.email + "\nPhone: " + f.phone + "\n\n" + ls.map(function (l) { return l.q + " x " + l.p.name + " (" + l.z.label + ") $" + l.z.price; }).join("\n") +
       "\n\nNotes: " + f.notes;
@@ -644,7 +687,7 @@
     e.preventDefault(); serr.style.display = "none";
     if (blockPreviewOrderSubmit(form, btn, serr)) return;   // never POST on preview hosts (incl. localhost)
     if (stale) { serr.textContent = "We\u2019re still updating prices and stock. Give it a moment, then place your order."; serr.style.display = "block"; return; }   // never order from the saved copy
-    var ls = update(), ok = true, f = { name: v("name"), email: v("email"), phone: v("phone"), notes: v("notes") };
+    var ls = update(), ok = true, f = { name: v("name"), email: v("email"), phone: v("phone"), notes: notesWithPickupDay(v("notes")) };
     ok = fieldErr("name", f.name ? "" : "Please enter your name.") && ok;
     ok = fieldErr("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? "" : "Please enter a valid email so we can confirm pickup.") && ok;
     ok = fieldErr("phone", !f.phone || f.phone.replace(/\D/g, "").length >= 10 ? "" : "Please enter a 10-digit phone number or leave it blank.") && ok;
