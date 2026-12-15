@@ -16,7 +16,7 @@ GoatCounter records each custom event under the path `event-name` or `event-name
 
 ## Story source tags (`src`)
 
-Story and campaign links can add `src` so Instagram, Facebook, email, and QR visits can be told apart. Only these values are counted (case-insensitive): `ig`, `fb`, `email`, `qr`. Anything else is ignored — free text is never recorded.
+Story and campaign links can add `src` so Instagram, Facebook, email, QR, and business card visits can be told apart. Only these values are counted (case-insensitive): `ig`, `fb`, `email`, `qr`, `card`. Anything else is ignored — free text is never recorded.
 
 Link format for Sofi (and anyone writing story links):
 
@@ -24,7 +24,7 @@ Link format for Sofi (and anyone writing story links):
 https://www.inlandempirenativenursery.com/order.html?plant=yarrow&src=ig
 ```
 
-`index.html?plant=yarrow&src=ig` works the same. Use `src=fb`, `src=email`, or `src=qr` for the other sources. The shop treats `src` like `plant`: it is never used to prefill the tray.
+`index.html?plant=yarrow&src=ig` works the same. Use `src=fb`, `src=email`, `src=qr`, or `src=card` for the other sources. Business card QR codes use `order.html?src=card`. The shop treats `src` like `plant`: it is never used to prefill the tray.
 
 When a whitelisted `src` is on the URL, we also send `src:ig` (once for that landing). The value is remembered in `sessionStorage` under `ienn-visit-src` (this tab only, no cookies) so later funnel steps on the same visit stay attributed even after the query string is gone.
 
@@ -38,11 +38,11 @@ Base events still fire, so totals do not depend on filtering by source. The attr
 | Order form opened | `order-form-opened` | `order-form-opened-ig` |
 | Order submitted | `order-submitted` | `order-submitted-ig` |
 
-The source is a suffix on the event name (`-ig`, `-fb`, `-email`, `-qr`). The plant slug, when there is one, still comes after a colon.
+The source is a suffix on the event name (`-ig`, `-fb`, `-email`, `-qr`, `-card`). The plant slug, when there is one, still comes after a colon.
 
 ## What is not counted
 
-- No cookies, no fingerprint for analytics, and no cookie banner. The optional story source is stored in sessionStorage only (`ienn-visit-src`), never in a cookie, and only if it is one of `ig`, `fb`, `email`, or `qr`.
+- No cookies, no fingerprint for analytics, and no cookie banner. The optional story source is stored in sessionStorage only (`ienn-visit-src`), never in a cookie, and only if it is one of `ig`, `fb`, `email`, `qr`, or `card`.
 - No names, emails, phone numbers, notes, payment method, or addresses.
 - No pickup details.
 - `confirm.html` is not tagged (its URL carries an order id and a one-time token).
@@ -52,7 +52,7 @@ The source is a suffix on the event name (`-ig`, `-fb`, `-email`, `-qr`). The pl
 ## How to turn it off
 
 1. In `visit-count.js`, set `IENN_VISIT_COUNT.siteId` to `""`. The helper script still loads (a few kilobytes) but does not fetch GoatCounter or send events.
-2. Or remove the `<script src="visit-count.js?v=vc1205gc">` tags from the pages.
+2. Or remove the `<script src="visit-count.js?v=vc1215card">` tags from the pages.
 
 ## How to turn it on (after this preview is approved)
 
