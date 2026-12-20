@@ -630,13 +630,25 @@
     });
     setConfirmCareLink(items);
   }
-  function showConfirm(ls, orderId, total, notes) {
+  /* On-page confirmation: repeat the exact preferred pickup day the customer picked (same text as the notes line).
+     No preference shows nothing extra. Never an address. */
+  function pickupDayConfirmText() {
+    var sel = document.getElementById("pickup-day"), k = sel ? sel.value : "";
+    if (!PICKUP_DAY_KINDS[k]) return "";
+    return "Preferred pickup: " + (k === "another-time" ? "Another time (see notes)" : (pickupShown || pickupSaturdays(new Date()))[k].short);
+  }
+  function setConfirmPickupDay(text) {
+    var e = document.getElementById("confirm-pickup-day"); if (!e) return;
+    e.textContent = text || ""; e.hidden = !text;
+  }
+  function showConfirm(ls, orderId, total, notes, pickupDayText) {
+    setConfirmPickupDay(pickupDayText);
     document.getElementById("confirm-id").textContent = orderId ? "Order number: " + orderId : "";
     fillConfirmItems((ls || []).map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }));
     var cn = document.getElementById("confirm-notices"); cn.innerHTML = ""; (notes || []).forEach(function (m) { cn.appendChild(el("p", { class: "stock-note" }, m)); }); cn.hidden = !(notes && notes.length);
     var ct = document.getElementById("confirm-total"); ct.textContent = "Total: " + money(total) + " ";
     ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
-    saveLastOrder(ls, orderId, total);
+    saveLastOrder(ls, orderId, total, pickupDayText);
     document.getElementById("last-order-link").hidden = true; form.reset(); closeCheckout();
     cart = {}; save(); update();
     openConfirm();
@@ -695,12 +707,12 @@
     if (!ok) { (form.querySelector("[aria-invalid=true]") || document.getElementById("review")).focus(); return; }
     btn.disabled = true; btn.textContent = "Sending…";
     var payload = { name: f.name, email: f.email, phone: f.phone, notes: f.notes, pickup: PICKUP, payment: v("payment"), items: ls.map(function (l) { return { plant: l.p.fullName, sizeKey: l.z.key, qty: l.q }; }) };
-    var sub = ls.reduce(function (a, l) { return a + l.total; }, 0);
+    var sub = ls.reduce(function (a, l) { return a + l.total; }, 0), pickupDayText = pickupDayConfirmText();   // read before the form resets
     fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })   // text/plain = no CORS preflight
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (r) {
         btn.disabled = false; btn.textContent = "Place order";
-        if (r.ok) { if (typeof iennVisitEvent === "function") iennVisitEvent("order-submitted"); return showConfirm(ls, r.orderId, r.total != null ? r.total : sub, IENNStock.notices(r)); }
+        if (r.ok) { if (typeof iennVisitEvent === "function") iennVisitEvent("order-submitted"); return showConfirm(ls, r.orderId, r.total != null ? r.total : sub, IENNStock.notices(r), pickupDayText); }
         serr.innerHTML = ""; serr.appendChild(document.createTextNode(r.message || "Sorry, something went wrong. Please try again."));
         if (r.error === "stock") {   // order NOT placed: keep the tray as is so they can adjust; messages are text only
           var pm = IENNStock.problems(r); if (pm.length) { var ul = el("ul", { class: "stock-problems" }); pm.forEach(function (m) { ul.appendChild(el("li", {}, m)); }); serr.appendChild(ul); }
@@ -718,12 +730,13 @@
   });
   /* Last order (this tab only): plants, sizes, quantities, order id. No address, no stock counts. */
   var LAST = "ienn-last-order";
-  function saveLastOrder(ls, orderId, total) { try { sessionStorage.setItem(LAST, JSON.stringify({ orderId: orderId || "", total: total, items: ls.map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }) })); } catch (e) {} }
+  function saveLastOrder(ls, orderId, total, pickupDayText) { try { sessionStorage.setItem(LAST, JSON.stringify({ orderId: orderId || "", total: total, pickupDay: pickupDayText || "", items: ls.map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }) })); } catch (e) {} }
   function lastOrder() { try { return JSON.parse(sessionStorage.getItem(LAST)); } catch (e) { return null; } }
   function showLastOrder() {
     var o = lastOrder(); if (!o) return;
     document.getElementById("confirm-id").textContent = o.orderId ? "Order number: " + o.orderId : "";
     fillConfirmItems(o.items || []);
+    setConfirmPickupDay(typeof o.pickupDay === "string" ? o.pickupDay : "");
     document.getElementById("confirm-notices").hidden = true;
     var ct = document.getElementById("confirm-total"); ct.textContent = "Total: " + money(o.total) + " "; ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
     document.getElementById("last-order-link").hidden = true;
@@ -772,6 +785,7 @@
       PLANTS.some(function (p) { var z = (p.sizes || []).filter(function (z) { return isFinite(z.price) && ASK_KEYS.indexOf(z.key) < 0; })[0]; if (z) ex.push({ qty: ex.length ? 1 : 2, name: p.name, size: z.label, total: (ex.length ? 1 : 2) * z.price, botanical: p.botanical || "" }); return ex.length >= 3; });
       ex.forEach(function (x) { tot += x.total; });
       fillConfirmItems(ex);
+      setConfirmPickupDay("");
       document.getElementById("confirm-notices").hidden = true;
       var ct = document.getElementById("confirm-total"); ct.textContent = "Total: " + money(tot) + " "; ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
       openConfirm();

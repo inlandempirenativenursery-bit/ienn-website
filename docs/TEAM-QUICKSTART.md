@@ -19,7 +19,7 @@
 ## 4. Printable plant list
 **Print plant list** (or IENN menu): Print, Export PDF, Export CSV, or save to Drive / Google Sheet.
 
-Customer questions: call or text Andrew, (909) 609-9373.
+Customer questions: call or text Andrew, (909) 333-0550.
 
 ## Run a sale (pop-up on the website)
 
