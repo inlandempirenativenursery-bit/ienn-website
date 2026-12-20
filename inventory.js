@@ -11,7 +11,7 @@ var IENN_TAX_PCT = 8.75;
 /* Sizes not tracked in weekly counts: shown on every plant as "Available on request" (no stock check). */
 var IENN_REQUEST_SIZES = ['2"', "Tree pot"];
 function ienIsRequest(size) { return IENN_REQUEST_SIZES.indexOf(ienNormSize(size) || size) >= 0; }
-var IENN_PHONE = "(909) 609-9373", IENN_TEL = "+19096099373"; // Andrew — call/text
+var IENN_PHONE = "(909) 333-0550", IENN_TEL = "+19093330550"; // nursery line — call/text
 var IENN_PRINTLIST_URL = "https://script.google.com/macros/s/AKfycby_sfzJNwCYq1Sf6qwcBb_batYrvGDR3LUlc5YJFs-C-hbd4vAkH7rvBrkDATWrVX3X/exec?view=print";
 function ienTax(total) { var sub = total / (1 + IENN_TAX_PCT / 100); return { subtotal: Math.round(sub * 100) / 100, tax: Math.round((total - sub) * 100) / 100, total: total }; }
 function ienNormSize(s) {

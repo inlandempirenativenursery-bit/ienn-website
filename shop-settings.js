@@ -30,7 +30,7 @@ var PRICES = { '2"': 3, '4"': 6, 'Tree pot': 10, '1 gal': 15 };
 var SIZE_LABELS = { '2"': "2-inch pot", '4"': "4-inch pot", 'Tree pot': "Quarter tree pot", '1 gal': "1-gallon" };
 /* All prices INCLUDE tax ($3/$6/$10/$15 are final). The server backs tax out for its records only. */
 var ON_REQUEST = "Available on request";   // 2" and Tree pot (not counted yet)
-var CONTACT_PHONE = "(909) 609-9373", CONTACT_TEL = "+19096099373";   // Andrew, call/text fallback
+var CONTACT_PHONE = "(909) 333-0550", CONTACT_TEL = "+19093330550";   // nursery line, call/text
 /* Appeal sort (earlier keyword = shown first); plants with stock come first, not available last. */
 /* Default order (an explicit feed/sheet rank still wins): popular + colorful first. */
 var APPEAL_KEYWORDS = ["white sage", "salvia apiana", "sticky monkeyflower", "southern bush monkeyflower", "diplacus aurantiacus", "diplacus longiflorus", "rock monkeyflower", "diplacus calycinus",

@@ -16,7 +16,7 @@ Keep this file and `RESPONSE_TEMPLATE` in `IENN_Drafts.gs` in sync.
 | `{{PAYMENT_TERMS}}` / `{{PAYMENT_CHOICE}}` | "Cash or Zelle at time of pickup." plus the customer's choice |
 | `{{PAID_STATUS}}` | Paid column / Status |
 | `{{CUSTOMER_NOTES}}`, `{{OUR_RESPONSE}}` | Customer's notes; the "Our response" column |
-| `{{OWNER}}`, `{{PHONE}}` | Andrew, (909) 609-9373 |
+| `{{OWNER}}`, `{{PHONE}}` | Andrew, (909) 333-0550 |
 | `{{PICKUP_FINE_PRINT}}` | Grand Terrace / other pickup times fine print |
 
 ---

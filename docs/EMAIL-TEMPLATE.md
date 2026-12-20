@@ -36,7 +36,7 @@ Never contains an exact address or ZIP.
 Subject: Your Inland Empire Native Nursery order — IEN-2026-003
 
 Inland Empire Native Nursery
-Fontana, CA · 1 (909) 609-9373 · plants@inlandempirenativenursery.com
+Fontana, CA · 1 (909) 333-0550 · plants@inlandempirenativenursery.com
 
 Thanks for your order! Here is your copy.
 
@@ -61,7 +61,7 @@ Near Sierra & Baseline in Fontana, about 10 minutes from the 210. The exact addr
 PAYMENT
 Cash or Zelle at time of pickup. You chose: Zelle.
 
-Questions? Call or text Andrew: (909) 609-9373, or email plants@inlandempirenativenursery.com
+Questions? Call or text Andrew: (909) 333-0550, or email plants@inlandempirenativenursery.com
 
 All sales are final. Plants are sold as-is. No returns, exchanges, or refunds after pickup.
 Identity is as marked on this receipt. No warranty beyond defects obvious at the time of pickup.
@@ -93,7 +93,7 @@ Payment: Cash or Zelle at time of pickup (you chose Zelle).
 
 Your notes: Sat 11
 
-If you have any questions, don't hesitate to reach out. Call or text Andrew: (909) 609-9373
+If you have any questions, don't hesitate to reach out. Call or text Andrew: (909) 333-0550
 
 Thank you for supporting native plants!
 Inland Empire Native Nursery

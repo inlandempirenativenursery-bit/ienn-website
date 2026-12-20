@@ -35,7 +35,7 @@ carries it). Kobe's styling stays as-is. The only additions are a few usability 
 | order: Submit (ok) | pickup ticket with order #, form hidden, focus on ticket ✅ |
 | order: Submit (server error) | cart kept; tel / sms (pre-filled order) / mailto links ✅ |
 | order: Start a new order | form back, ticket hidden ✅ |
-| order: tel:/sms: links (pickup box, ticket, privacy, footer) | `tel:+19096099373` / `sms:+19096099373` ✅ |
+| order: tel:/sms: links (pickup box, ticket, privacy, footer) | `tel:+19093330550` / `sms:+19093330550` ✅ |
 | index: logo | was `#` (dead end) → `index.html` ✅ fixed |
 | index: Shop plants ×2, Reserve for pickup | order.html (200) ✅ |
 | index: Add to cart → cart bar → Checkout | `order.html?white-sage|4"=1` prefill ✅; Clear hides bar ✅ |
