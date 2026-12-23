@@ -60,7 +60,7 @@
      While it overlaps (or nearly touches) any card control, step aside; come back as soon as the spot is clear. Checked on scroll/resize/re-render. */
   var AVOID = ".card .add, .card .stepper button, .card .stepper input, .card .chip, .comp-add, .card .photo-credit, .cartbar button, .cartbar a", avoidQ = 0;
   function avoid() { avoidQ = 0; if (place !== "header") return;
-    if (open || btn.classList.contains("ps-off") || document.documentElement.clientWidth > 760) { btn.classList.remove("ps-avoid"); return; }
+    if (open || btn.classList.contains("ps-off")) { btn.classList.remove("ps-avoid"); return; }
     var b = btn.getBoundingClientRect(), m = 6, hit = false;
     Array.prototype.some.call(document.querySelectorAll(AVOID), function (c) { var r = c.getBoundingClientRect(); if (!r.width || !r.height) return false;
       if (r.left < b.right + m && r.right > b.left - m && r.top < b.bottom + m && r.bottom > b.top - m) { hit = true; return true; } return false; });
