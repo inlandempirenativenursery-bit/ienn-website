@@ -53,6 +53,10 @@
     .pickup-faq details p { margin:0 0 0.55rem; font-size:0.88rem; line-height:1.45; color:#3d4b3d; }
     .pickup-faq .faq-print { margin:0.5rem 0 0; }
     .pickup-faq .faq-print a { display:inline-flex; align-items:center; min-height:44px; font-weight:700; color:var(--sage-dark); }
+    /* Plant Health & Pickup Policy (Option B, backlog #17): white card like the FAQ entries */
+    .plant-health-policy { margin:0.75rem 0 0; background:#fff; border:1px solid #e6e2da; border-radius:8px; padding:0.5rem 0.65rem; }
+    .plant-health-policy h3 { margin:0 0 0.25rem; font-size:0.9rem; color:var(--sage-dark); }
+    .plant-health-policy p { margin:0; font-size:0.88rem; line-height:1.45; color:#3d4b3d; }
     .hint { margin:0 1rem; font-size:0.9rem; color:#555; }
     .notice { background:var(--cream); border-left:4px solid var(--sage); margin:1rem; padding:1rem; border-radius:8px; font-size:0.95rem; }
     .notice h2 { margin:0 0 0.5rem; }
@@ -290,6 +294,10 @@
     <h2 id="info-title">Pickup &amp; payment</h2>
     <p class="lead"><b>Connecting people to native plants.</b> Grown in Fontana · pickup Saturdays 10 a.m. – 2 p.m. · Cash or Zelle at pickup, nothing charged online.</p>
     <p class="pickup-policy" data-pickup-policy></p>
+    <section class="plant-health-policy" aria-labelledby="plant-health-title">
+      <h3 id="plant-health-title">Plant Health &amp; Pickup Policy</h3>
+      <p>Each plant leaves healthy and well-rooted—please inspect your plants with us at pickup. Once they go home, no warranties, guarantees, or refunds apply.</p>
+    </section>
     <div class="pickup-faq" aria-label="Pickup FAQ">
       <h3>Pickup FAQ</h3>
       <details>
@@ -396,6 +404,10 @@
         <p class="fine-print tray-privacy">Privacy: we only use your info to fill your order and never sell it.</p>
         <p class="fine-print tray-contact">Questions? Email <a href="mailto:plants@inlandempirenativenursery.com">plants@inlandempirenativenursery.com</a> or call/text Andrew at <a href="tel:+19093330550">(909)&nbsp;333&#8209;0550</a></p>
         <p class="pickup-policy" data-pickup-policy></p>
+        <section class="plant-health-policy ph-checkout" aria-labelledby="co-plant-health-title">
+          <h3 id="co-plant-health-title">Plant Health &amp; Pickup Policy</h3>
+          <p>Each plant leaves healthy and well-rooted—please inspect your plants with us at pickup. Once they go home, no warranties, guarantees, or refunds apply.</p>
+        </section>
         <p class="error" id="qty-error" role="alert">Please add at least one plant to your order.</p>
         <p class="error" id="server-error" role="alert"></p>
         <button type="submit" class="submit-btn">Place order</button>
