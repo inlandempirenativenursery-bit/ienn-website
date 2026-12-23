@@ -56,7 +56,20 @@
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; sync(); }, { rootMargin: "0px 0px -60% 0px" }).observe(list); else inView = true;
     var cbEl = document.getElementById("cartbar"); if (cbEl && "MutationObserver" in window) new MutationObserver(lift).observe(cbEl, { attributes: true, attributeFilter: ["hidden"] });
   }
-  function layout() { fitHeader(); lift(); }
+  /* Header placement on phones: the pinned top-right button can land on a right-column card's "+" / "Add to tray" / size chip while scrolling.
+     While it overlaps (or nearly touches) any card control, step aside; come back as soon as the spot is clear. Checked on scroll/resize/re-render. */
+  var AVOID = ".card .add, .card .stepper button, .card .stepper input, .card .chip, .comp-add, .card .photo-credit, .cartbar button, .cartbar a", avoidQ = 0;
+  function avoid() { avoidQ = 0; if (place !== "header") return;
+    if (open || btn.classList.contains("ps-off") || document.documentElement.clientWidth > 760) { btn.classList.remove("ps-avoid"); return; }
+    var b = btn.getBoundingClientRect(), m = 6, hit = false;
+    Array.prototype.some.call(document.querySelectorAll(AVOID), function (c) { var r = c.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      if (r.left < b.right + m && r.right > b.left - m && r.top < b.bottom + m && r.bottom > b.top - m) { hit = true; return true; } return false; });
+    btn.classList.toggle("ps-avoid", hit); }
+  function queueAvoid() { if (!avoidQ) avoidQ = requestAnimationFrame(avoid); }
+  window.addEventListener("scroll", queueAvoid, { passive: true }); window.addEventListener("resize", queueAvoid); window.addEventListener("load", queueAvoid);
+  if ("MutationObserver" in window && list) new MutationObserver(queueAvoid).observe(list, { childList: true, subtree: true });
+  document.addEventListener("click", function () { setTimeout(queueAvoid, 50); }, true);
+  function layout() { fitHeader(); lift(); queueAvoid(); }
   window.addEventListener("resize", layout); if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout); window.addEventListener("load", layout);
 
   /* Keep the bar (and its list) pinned to the top of what's actually visible. With the iOS keyboard open, Safari can pan the visual viewport
