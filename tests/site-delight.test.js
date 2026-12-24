@@ -70,6 +70,7 @@ ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-deligh
   ok(/if \(!btn \|\| btn\.disabled\) return;/.test(blk), 'a button already disabled before the click is still ignored');
   ok(/\/\^\\u2713 Added\/\.test\(msg\.textContent/.test(blk), 'sprout only after a real add (msg starts with "\u2713 Added")');
   ok(/btn\.textContent = btn\.disabled \? "In your tray" :/.test(blk), 'stock-cap add settles into disabled "In your tray" after the hold');
+  ok(/guard = new MutationObserver/.test(blk) && /if \(guard\) guard\.disconnect\(\); \}, 1500\);/.test(blk), 'hold survives a background stock refresh repaint (guard re-applies Added + sprout, then disconnects)');
   ok(/btn\.classList\.contains\("add-request"\) \? "Add request to tray"/.test(blk), 'PR 99: request label restored after the hold');
   ok(/"\.add-sprout\{[^"]*width:18px;height:18px/.test(js) && /"\.add-sprout svg\{display:block;width:18px;height:18px/.test(js), 'Add-to-tray sprout drawn at 18px (was 14px)');
   ok(/"\.add-sprout\{[^"]*drop-shadow\(0 0 \.5px #2c3b2c\)/.test(js), 'Add-to-tray sprout gets a deeper forest-green edge for contrast');
