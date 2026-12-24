@@ -113,4 +113,19 @@ files.forEach(f => ok(!new RegExp('171' + '05[ ]*El' + 'aine|224' + '30[ ]*Pi' +
   ok(e4 && e4.plant === true, 'fully sold-out non-requestable plant keeps plant-level "Notify me when available"');
 }
 
+// ---- 7. floating search button never covers the 1-tap trait filters or type tabs (Dec 24)
+{
+  const ps3 = read('plant-search.js');
+  const avoidList = (ps3.match(/var AVOID = "([^"]*)"/) || [])[1] || '';
+  const sels = avoidList.split(',').map(x => x.trim());
+  ok(sels.includes('.trait-pill'), 'search overlap check covers trait-filter pills (#trait-filters .trait-pill, e.g. "Low water")');
+  ok(sels.includes('.type-chip'), 'search overlap check covers type tabs (.type-tabs .type-chip)');
+  ['.card .add', '.card .stepper button', '.card .stepper input', '.card .chip', '.comp-add', '.notify-btn', '.card .photo-credit', '.cartbar button', '.cartbar a']
+    .forEach(sel => ok(sels.includes(sel), 'existing avoidance kept: ' + sel));
+  ok(/document\.addEventListener\("scroll", queueAvoid, \{ passive: true, capture: true \}\)/.test(ps3), 'sideways swipes inside the filter rows re-check overlap');
+  ok(/observe\(list\.parentNode, \{ childList: true \}\)/.test(ps3), 're-checks when the trait-filter row is inserted beside the grid');
+  ok(/className = "trait-pill"/.test(read("site-delight.js")), 'trait pills still use class trait-pill');
+  ok(/class: "type-chip"/.test(read('shop.js')), 'type tabs still use class type-chip');
+}
+
 console.log('mobile-order-ux unit tests: ' + n + ' checks passed');

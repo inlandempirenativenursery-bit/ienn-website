@@ -105,4 +105,21 @@ ok(!ADDR.test(js + index + order), 'no pickup street addresses');
 ok((order.match(/Plant Health &amp; Pickup Policy/g) || []).length === 2, 'PR 98 policy intact in both spots');
 ok(/notify-me\.js/.test(order) && /notify-me\.js/.test(index), 'PR 100 notify-me.js still loaded');
 
+
+// ---- 4. 1-tap thumb filters on the home page (index.html) + floating search clearance (Dec 24) ----
+ok(/if \(isIndex\(\) \|\| isOrder\(\)\) filters\(\);/.test(js), 'index.html mounts the same 1-tap trait filters as order.html');
+ok(/if \(isIndex\(\)\) bench\(\);/.test(js), '"Fresh on the bench" still mounted on index.html');
+ok(/if \(isOrder\(\)\) \{ blooms\(\); addSprout\(\); notifySprout\(\); \}/.test(js), 'order.html blooms + sprout unchanged');
+ok(/function orderRows\(\)/.test(js) && /insertBefore\(tabs, bar\)/.test(js) && /new MutationObserver\(orderRows\)\.observe\(list\.parentNode, \{ childList: true \}\)/.test(js), 'index.html: type tabs kept before the trait-filter row even when the grid renders later');
+{
+  const ps = read('plant-search.js');
+  const sels = ((ps.match(/var AVOID = "([^"]*)"/) || [])[1] || '').split(',').map(x => x.trim());
+  ok(sels.includes('.trait-pill'), 'index.html search button steps aside over trait-filter pills (e.g. "Low water")');
+  ok(sels.includes('.type-chip'), 'index.html search button steps aside over type tabs');
+  ['.card .add', '.notify-btn', '.cartbar button'].forEach(sel => ok(sels.includes(sel), 'existing search avoidance kept: ' + sel));
+  ok(/document\.addEventListener\("scroll", queueAvoid, \{ passive: true, capture: true \}\)/.test(ps), 'sideways swipes inside the home-page filter row re-check overlap');
+  ok(index.includes('plant-search.js'), 'index.html loads the floating search button script');
+}
+ok(!/[\u{1F300}-\u{1FAFF}]/u.test(js), 'zero emoji');
+
 console.log('site-delight: ' + n + '/' + n + ' passed');
