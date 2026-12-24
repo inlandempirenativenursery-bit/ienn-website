@@ -166,7 +166,7 @@
         var w = btn.getBoundingClientRect().width; btn.style.minWidth = w + "px";   // no layout shift while label changes
         var orig = btn.textContent; btn.dataset.sprout = "1"; btn.classList.add("is-added"); btn.textContent = "Added";
         var sp = sproutEl("add-sprout"); btn.appendChild(sp);
-        setTimeout(function () { if (btn.isConnected) { btn.textContent = orig; btn.classList.remove("is-added"); if (sp.parentNode) sp.parentNode.removeChild(sp); btn.style.minWidth = ""; } delete btn.dataset.sprout; }, 500);
+        setTimeout(function () { if (btn.isConnected) { btn.textContent = btn.classList.contains("add-request") ? "Add request to tray" : orig; /* PR 99: keep the request label if a request chip is selected */ btn.classList.remove("is-added"); if (sp.parentNode) sp.parentNode.removeChild(sp); btn.style.minWidth = ""; } delete btn.dataset.sprout; }, 500);
       }, 0);
     }, false);
   }
