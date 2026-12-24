@@ -57,8 +57,8 @@
     var cbEl = document.getElementById("cartbar"); if (cbEl && "MutationObserver" in window) new MutationObserver(lift).observe(cbEl, { attributes: true, attributeFilter: ["hidden"] });
   }
   /* Header placement on phones: the pinned top-right button can land on a right-column card's "+" / "Add to tray" / size chip while scrolling.
-     While it overlaps (or nearly touches) any card control, step aside; come back as soon as the spot is clear. Checked on scroll/resize/re-render. */
-  var AVOID = ".card .add, .card .stepper button, .card .stepper input, .card .chip, .comp-add, .notify-btn, .card .photo-credit, .cartbar button, .cartbar a", avoidQ = 0;
+     While it overlaps (or nearly touches) any card control, trait-filter pill or type tab, step aside; come back as soon as the spot is clear. Checked on scroll/resize/re-render. */
+  var AVOID = ".card .add, .card .stepper button, .card .stepper input, .card .chip, .comp-add, .notify-btn, .card .photo-credit, .cartbar button, .cartbar a, .trait-pill, .type-chip", avoidQ = 0;
   function avoid() { avoidQ = 0; if (place !== "header") return;
     if (open || btn.classList.contains("ps-off")) { btn.classList.remove("ps-avoid"); return; }
     var b = btn.getBoundingClientRect(), m = 6, hit = false;
@@ -67,7 +67,9 @@
     btn.classList.toggle("ps-avoid", hit); }
   function queueAvoid() { if (!avoidQ) avoidQ = requestAnimationFrame(avoid); }
   window.addEventListener("scroll", queueAvoid, { passive: true }); window.addEventListener("resize", queueAvoid); window.addEventListener("load", queueAvoid);
+  document.addEventListener("scroll", queueAvoid, { passive: true, capture: true });   // sideways swipes inside the trait-filter / type-tab rows don't bubble
   if ("MutationObserver" in window && list) new MutationObserver(queueAvoid).observe(list, { childList: true, subtree: true });
+  if ("MutationObserver" in window && list.parentNode) new MutationObserver(queueAvoid).observe(list.parentNode, { childList: true });   // trait-filter row is inserted beside the grid after load
   document.addEventListener("click", function () { setTimeout(queueAvoid, 50); }, true);
   function layout() { fitHeader(); lift(); queueAvoid(); }
   window.addEventListener("resize", layout); if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout); window.addEventListener("load", layout);
