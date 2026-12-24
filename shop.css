@@ -307,7 +307,8 @@ html.ty-open, html.ty-open body { overflow:hidden; }
 html.bg-light .pane-basics { --bg-op:.12; } html.bg-strong .pane-basics { --bg-op:.3; }
 
 /* Clean photo panel (third panel) */
-.pane-clean { flex:0 0 100%; position:relative; min-width:0; height:100%; overflow:hidden; cursor:pointer; background:var(--cream,#faf7f0); }
+/* height:auto + align-self:stretch (not height:100%): when the track's height is auto (notify-me size rows, or index.html request-size cards), a % height can't resolve, and WebKit then treats it as 0 instead of stretching, so the clean photo panel collapsed to 0 px (white card, no touch target, stuck). */
+.pane-clean { flex:0 0 100%; position:relative; min-width:0; height:auto; align-self:stretch; overflow:hidden; cursor:pointer; background:var(--cream,#faf7f0); }
 .pane-clean img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .pane-clean .flip-dots.on-clean { position:absolute; left:0; right:0; bottom:8px; padding:0; }
 .pane-clean .flip-dots i { background:rgba(255,255,255,.7); } .pane-clean .flip-dots i.on { background:var(--sage); }
