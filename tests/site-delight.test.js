@@ -62,6 +62,26 @@ ok(/notify-sprout/.test(js) && !/notify-me\.js/.test(''), 'notify confirmation g
 for (const f of ['notify-me.js', 'shop.js', 'shop.css']) { let same = true; try { require('child_process').execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; } ok(same, f + ' unchanged vs origin/main (PR 100 / shop logic intact)'); }
 ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-delight.js never POSTs');
 
+// ---- 5. Add-to-tray sprout polish (Dec 24): 1.5 s hold, stock-cap adds, crisper sprout ----
+{
+  const blk = js.slice(js.indexOf('function addSprout()'), js.indexOf('function notifySprout()'));
+  ok(/\}, 1500\);/.test(blk) && !/\}, 500\);/.test(blk), 'Added + pixel sprout held for 1500 ms (was 500 ms)');
+  ok(/list\.addEventListener\("click", function \(ev\) \{[\s\S]*\}, true\);/.test(blk), 'Add click is read in the capture phase (before shop.js disables a stock-cap button)');
+  ok(/if \(!btn \|\| btn\.disabled\) return;/.test(blk), 'a button already disabled before the click is still ignored');
+  ok(/\/\^\\u2713 Added\/\.test\(msg\.textContent/.test(blk), 'sprout only after a real add (msg starts with "\u2713 Added")');
+  ok(/btn\.textContent = btn\.disabled \? "In your tray" :/.test(blk), 'stock-cap add settles into disabled "In your tray" after the hold');
+  ok(/btn\.classList\.contains\("add-request"\) \? "Add request to tray"/.test(blk), 'PR 99: request label restored after the hold');
+  ok(/"\.add-sprout\{[^"]*width:18px;height:18px/.test(js) && /"\.add-sprout svg\{display:block;width:18px;height:18px/.test(js), 'Add-to-tray sprout drawn at 18px (was 14px)');
+  ok(/"\.add-sprout\{[^"]*drop-shadow\(0 0 \.5px #2c3b2c\)/.test(js), 'Add-to-tray sprout gets a deeper forest-green edge for contrast');
+  ok(/"\.notify-msg \.notify-sprout\{[^"]*width:14px/.test(js), 'Notify-me sprout unchanged (14px)');
+  const sproutRects = (D.ART.sprout.match(/<rect /g) || []).length;
+  ok(sproutRects === 26 && /#7d9470/.test(D.ART.sprout) && /#5f7556/.test(D.ART.sprout), 'approved pixel sprout SVG art unchanged (same rects and colors)');
+  for (const [f, h] of [['order.html', order], ['index.html', index]]) {
+    ok(h.includes('site-delight.js?v=sd1224c') && !h.includes('sd1224b'), f + ' cache-busts site-delight.js?v=sd1224c');
+    ok(h.includes('shop.css?v=cc1224') && h.includes('plant-search.js?v=ps1224') && h.includes('site-links.js?v=fb1224'), f + ' keeps shop.css cc1224, plant-search ps1224, site-links fb1224');
+  }
+}
+
 // ---- 3. 1-tap trait filters ----
 eq(D.TRAITS.map(t => t[1]), ['Pollinators', 'Fragrant', 'Full sun', 'Low water'], 'exact 4 pill labels');
 ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(D.TRAITS.map(t => t[1]).join('') + index + js.replace(/\\u2713/g, '')), 'zero emoji in pills/feature code');

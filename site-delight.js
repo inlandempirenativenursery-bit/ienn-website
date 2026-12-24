@@ -102,8 +102,8 @@
       ".ty-poppy .px-bloom{width:auto;height:104px;display:inline-block;image-rendering:pixelated}",
       /* sprout */
       ".card .add{position:relative}",
-      ".add-sprout{position:absolute;right:6px;top:50%;width:14px;height:14px;margin-top:-7px;pointer-events:none;image-rendering:pixelated}",
-      ".add-sprout svg{display:block;width:14px;height:14px;image-rendering:pixelated}",
+      ".add-sprout{position:absolute;right:5px;top:50%;width:18px;height:18px;margin-top:-9px;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 0 .5px #2c3b2c) drop-shadow(0 0 .5px #2c3b2c)}",
+      ".add-sprout svg{display:block;width:18px;height:18px;image-rendering:pixelated}",
       ".card .add.is-added{background:#dfe8da;color:#3f5143;box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 3px 0 #b9c7b3}",
       "@media (prefers-reduced-motion:no-preference){.px-sprout-anim{animation:px-sprout 480ms ease-out both;transform-origin:50% 100%}}",
       "@keyframes px-sprout{0%{opacity:0;transform:translateY(5px) scaleY(.35)}100%{opacity:1;transform:none}}",
@@ -158,7 +158,10 @@
   function addSprout() {
     var list = document.getElementById("plant-list"); if (!list) return;
     list.addEventListener("click", function (ev) {
-      var btn = ev.target && ev.target.closest ? ev.target.closest("button.add") : null; if (!btn || btn.disabled) return;
+      var btn = ev.target && ev.target.closest ? ev.target.closest("button.add") : null;
+      // capture phase: runs BEFORE shop.js's own click handler, so btn.disabled is the pre-click state.
+      // (shop.js disables the button synchronously when the add reaches the stock cap, which used to hide the sprout.)
+      if (!btn || btn.disabled) return;
       var row = btn.parentNode, msg = row && row.parentNode ? row.parentNode.querySelector(".incart") : null;
       setTimeout(function () {
         if (!msg || !/^\u2713 Added/.test(msg.textContent || "")) return;   // only after a real add (not "choose a size" / capped)
@@ -166,9 +169,9 @@
         var w = btn.getBoundingClientRect().width; btn.style.minWidth = w + "px";   // no layout shift while label changes
         var orig = btn.textContent; btn.dataset.sprout = "1"; btn.classList.add("is-added"); btn.textContent = "Added";
         var sp = sproutEl("add-sprout"); btn.appendChild(sp);
-        setTimeout(function () { if (btn.isConnected) { btn.textContent = btn.classList.contains("add-request") ? "Add request to tray" : orig; /* PR 99: keep the request label if a request chip is selected */ btn.classList.remove("is-added"); if (sp.parentNode) sp.parentNode.removeChild(sp); btn.style.minWidth = ""; } delete btn.dataset.sprout; }, 500);
+        setTimeout(function () { if (btn.isConnected) { btn.textContent = btn.disabled ? "In your tray" : btn.classList.contains("add-request") ? "Add request to tray" : (orig === "In your tray" ? "Add to tray" : orig); /* capped add settles into disabled "In your tray"; PR 99: keep the request label if a request chip is selected */ btn.classList.remove("is-added"); if (sp.parentNode) sp.parentNode.removeChild(sp); btn.style.minWidth = ""; } delete btn.dataset.sprout; }, 1500);
       }, 0);
-    }, false);
+    }, true);   // capture
   }
   function notifySprout() {
     if (!("MutationObserver" in window)) return;
