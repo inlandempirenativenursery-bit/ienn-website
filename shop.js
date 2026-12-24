@@ -18,14 +18,18 @@
   function sizeOf(p, k) { return p && p.sizes.find(function (z) { return z.key === k; }); }
   function lines() {
     return Object.keys(cart).map(function (k) { var i = k.lastIndexOf("|"), p = byId(k.slice(0, i)), z = sizeOf(p, k.slice(i + 1));
-      if (!(p && z && canAdd(z))) return null; var q = Math.min(cart[k], IENNStock.maxQty(z)); if (!(q > 0)) return null;   // never send more than ready stock
-      return { key: k, p: p, z: z, q: q, total: q * z.price }; }).filter(Boolean);
+      if (!(p && z && canAdd(z))) return null; var q = Math.min(cart[k], IENNStock.maxQty(z)); if (!(q > 0)) return null;   // never send more than ready stock (request sizes: more than the young stock on hand)
+      return { key: k, p: p, z: z, q: q, total: q * z.price, req: youngReq(z) }; }).filter(Boolean);
   }
   function appeal(p) { var t = (p.name + " " + p.botanical).toLowerCase(); for (var i = 0; i < APPEAL_KEYWORDS.length; i++) if (t.indexOf(APPEAL_KEYWORDS[i]) >= 0) return i; return 999; }
   function rk(p) { return p.rank == null || p.rank === "" || isNaN(Number(p.rank)) ? 1e9 : Number(p.rank); }
   /* Primary sort key: same test the card uses. With a stock baseline a plant is "in stock" if any size has qty > 0 or canRequest (otherwise it shows "Coming soon"); without a baseline, anything not fully out. */
-  /* Front shows only in-stock sizes: never on-request (2", Tree pot); with a baseline qty must be > 0. */
+  /* Front shows in-stock sizes plus young-stock sizes that are "Available on request" (qty 0, canRequest); never the untracked on-request sizes (2", Tree pot). */
   function inStock(z) { return !!z && !askSize(z) && (BASELINE ? z.qty > 0 : (z.qty == null || z.qty > 0)); }
+  /* Young stock: counted size, qty 0, canRequest => "Available on request", addable to the tray as a request (incl. counted 2" young stock). */
+  function youngReq(z) { return !!z && BASELINE && IENNStock.youngReq(z); }
+  function shownSize(z) { return inStock(z) || youngReq(z); }   // sizes shown on the card front: in-stock sizes + requestable young-stock sizes
+  function keepSize(z) { return inStock(z) || youngReq(z); }    // tray lines kept on reconcile
   function hasStock(p) { return p.sizes.some(inStock); }
   function sortPlants(a) {   // stable: plants with inventory before zero-inventory ones; within each group photo first, then feed order (feed-order.js)
     return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : 1, f: p.image ? 0 : 1 }; })
@@ -197,7 +201,7 @@
           else kept.removeAttribute("fetchpriority");
         } else ph.appendChild(plantPhotoEl(p, idx));
       }
-      var lo = p.sizes.filter(function (z) { return inStock(z) && isFinite(z.price); }).map(function (z) { return z.price; });
+      var lo = p.sizes.filter(function (z) { return shownSize(z) && isFinite(z.price); }).map(function (z) { return z.price; });
       if (lo.length) ph.appendChild(el("span", { class: "price-tag", "aria-hidden": "true" }, (lo.length > 1 ? "from $" : "$") + Math.min.apply(null, lo)));
       if (p.badge) ph.appendChild(el("span", { class: "pick-badge" + (p.badgeAuto ? " auto-" + p.badgeAuto : "") }, String(p.badge)));
       if (p.badge) ph.removeAttribute("aria-hidden");
@@ -218,22 +222,26 @@
       var bx = typeof iennBasics === "function" && iennBasics(p.botanical);
 
       /* With a stock baseline, a size is available only if qty > 0 or canRequest; show only those. No available size => "Coming soon". */
-      var sizes = p.sizes.filter(inStock);
+      var sizes = p.sizes.filter(shownSize), reqOnly = sizes.length > 0 && !sizes.some(inStock);
       if (!sizes.length) { card.classList.add("coming-soon"); b.appendChild(el("span", { class: "soon-pill" }, "Coming soon")); card.appendChild(b); return withBasics(card, p, bx); }
-      var badge = el("span", { class: "badge " + ps }, ps === "ok" ? "Available · Get yours now" : ps === "ask" ? "We'll confirm availability" : ON_REQUEST);
+      if (reqOnly) card.classList.add("request-only");
+      if (sizes.some(youngReq)) card.classList.add("has-young");
+      var badge = reqOnly ? el("span", { class: "badge ask req-badge" }, ON_REQUEST) : el("span", { class: "badge " + ps }, ps === "ok" ? "Available · Get yours now" : ps === "ask" ? "We'll confirm availability" : ON_REQUEST);
       b.appendChild(badge);
-      var pick = null, only = sizes.filter(function (z) { return canAdd(z); }); if (BASELINE ? only.length : only.length === 1) pick = only[0];   // default: first available size
+      var pick = null, only = sizes.filter(function (z) { return canAdd(z); }), ready = only.filter(inStock); if (BASELINE ? only.length : only.length === 1) pick = ready.length ? ready[0] : only[0];   // default: first in-stock size, else first requestable size
       var fs = el("fieldset", { class: "chips" }); fs.appendChild(el("legend", {}, "Size"));
       var info = el("span", { class: "price" }), ask = askNote(); ask.hidden = true;
       var add, minus, inp, plus, msg;
       function want() { return clamp(inp ? inp.value : 1); }
       function room() { return pick ? Math.max(0, IENNStock.maxQty(pick) - (cart[p.id + "|" + pick.key] || 0)) : 99; }
-      var CAPMSG = "That's all we have for now";
+      function addLabel() { return pick && youngReq(pick) ? "Add request to tray" : "Add to tray"; }   // request size selected => "Add request to tray"
+      var CAPMSG = "That's all we have for now", REQCAP = "That's all we can take as a request for now";
+      function capMsg() { return pick && youngReq(pick) ? REQCAP : CAPMSG; }
       function showInfo() {
         var ok = canAdd(pick), st = pick ? IENNStock.sizeState(pick, (cart[p.id + "|" + pick.key] || 0) + want()) : null;
         info.textContent = "";
         ask.hidden = !(st === "ask");
-        if (add) { add.disabled = false; add.textContent = "Add to tray"; add.dataset.ready = ok ? "1" : "0"; }
+        if (add) { add.disabled = false; add.textContent = addLabel(); add.classList.toggle("add-request", !!(pick && youngReq(pick))); add.dataset.ready = ok ? "1" : "0"; }
         if (pick) hint.textContent = "";
         var rm = room();
         if (inp && pick) inp.max = String(Math.max(1, rm));
@@ -242,19 +250,23 @@
         if (add && ok && rm <= 0) { add.disabled = true; add.textContent = "In your tray"; [minus, inp, plus].forEach(function (x) { if (x) x.disabled = true; }); }
         if (msg && !msg.dataset.keep) { msg.className = "incart"; msg.textContent = "";
           if (ok && rm <= 0) { msg.classList.add("cap-msg"); msg.textContent = CAPMSG; }
+          else if (ok && youngReq(pick)) { msg.classList.add("stock-tag", "req-tag"); msg.textContent = ON_REQUEST; }
           else if (ok && IENNStock.lowStock(pick)) { msg.classList.add("stock-tag", "low-tag"); msg.textContent = "Only a few left"; }
           else if (ok && pick && !IENNStock.isAsk(pick) && pick.qty != null && pick.qty > 0) { msg.classList.add("stock-tag", "in-tag"); msg.textContent = "In stock"; } }
       }
       var saved = UI[p.id], savedZ = saved && sizes.find(function (z) { return z.key === saved.key && canAdd(z); });
       if (savedZ) pick = savedZ;
       sizes.forEach(function (z) {
-        var rq = askSize(z) && !canAdd(z), c = el("button", { type: "button", class: "chip" + (rq ? " chip-request" : ""), "data-key": z.key, "aria-pressed": (BASELINE || savedZ) && z === pick ? "true" : "false" },
+        var yr = youngReq(z), rq = askSize(z) && !canAdd(z), c = el("button", { type: "button", class: "chip" + (rq || yr ? " chip-request" : "") + (yr ? " chip-young" : ""), "data-key": z.key, "aria-pressed": (BASELINE || savedZ) && z === pick ? "true" : "false" },
           (SHORT[z.key] || z.label) + " $" + z.price + (rq ? " · ask" : ""));
-        c.setAttribute("aria-label", z.label + ", $" + z.price + (rq ? ", available on request" : ""));
+        if (yr) c.appendChild(el("small", { class: "chip-req-lbl" }, ON_REQUEST));
+        c.setAttribute("aria-label", z.label + ", $" + z.price + (rq || yr ? ", available on request" : ""));
         c.addEventListener("click", function () {
+          var again = yr && c.getAttribute("aria-pressed") === "true";   // tapping the already-selected request chip: point to the button instead of doing nothing
           fs.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
           if (rq) { pick = null; showInfo(); info.textContent = ON_REQUEST + ": add \u201c" + z.label + "\u201d in Notes and we'll confirm."; return; }
           pick = z; inp.value = Math.min(want(), IENNStock.maxQty(z)); remember(); showInfo();
+          if (again) pulseRequest();
         });
         fs.appendChild(c);
       });
@@ -270,11 +282,13 @@
       function cap(v) { return Math.min(clamp(v), Math.max(1, room())); }
       function flash(t) { if (!msg) return; msg.dataset.keep = "1"; msg.className = "incart cap-msg"; msg.textContent = t; clearTimeout(msg._t); msg._t = setTimeout(function () { delete msg.dataset.keep; showInfo(); }, 2600); }
       minus.addEventListener("click", function () { inp.value = cap(inp.value - 1); remember(); showInfo(); });
-      plus.addEventListener("click", function () { var nv = clamp(+inp.value + 1); inp.value = cap(nv); remember(); showInfo(); if (pick && nv > room()) flash(CAPMSG); });
+      plus.addEventListener("click", function () { var nv = clamp(+inp.value + 1); inp.value = cap(nv); remember(); showInfo(); if (pick && nv > room()) flash(capMsg()); });
       inp.addEventListener("input", function () { remember(); showInfo(); });
-      inp.addEventListener("change", function () { var raw = clamp(inp.value); inp.value = cap(raw); remember(); showInfo(); if (pick && raw > room()) flash(CAPMSG); });
+      inp.addEventListener("change", function () { var raw = clamp(inp.value); inp.value = cap(raw); remember(); showInfo(); if (pick && raw > room()) flash(capMsg()); });
       add = el("button", { type: "button", class: "add" }, "Add to tray");
       msg = el("div", { class: "incart", "aria-live": "polite" });
+      function pulseRequest() { if (!add) return; add.classList.remove("req-pulse"); void add.offsetWidth; add.classList.add("req-pulse");
+        clearTimeout(add._pulse); add._pulse = setTimeout(function () { add.classList.remove("req-pulse"); }, 1200); }
       add.addEventListener("click", function () {
         if (!canAdd(pick)) {
           if (fs.querySelector('.chip-request[aria-pressed="true"]')) { hint.textContent = "This size is by request: add it in Notes and we'll confirm."; return; }
@@ -284,10 +298,10 @@
         if (stale) { queueAdd(p.id, pick.key, clamp(inp.value)); add.disabled = true; add.textContent = "Checking stock\u2026"; return; }   // list is from the saved copy: add only against fresh data
         var k = p.id + "|" + pick.key, wantN = (cart[k] || 0) + clamp(inp.value), mx = IENNStock.maxQty(pick);
         var capped = wantN > mx; if (capped) wantN = mx;
-        if (wantN <= (cart[k] || 0)) { flash(CAPMSG); return; }
+        if (wantN <= (cart[k] || 0)) { flash(capMsg()); return; }
         cart[k] = Math.min(wantN, 99); lastAdded = k; save(); inp.value = 1; remember(); update(); showInfo(); bumpTray(); scheduleRecheck();
         if (typeof iennVisitEvent === "function") iennVisitEvent("added-to-tray", { slug: p.id });
-        msg.dataset.keep = "1"; msg.className = "incart"; msg.textContent = capped ? "✓ Added. " + CAPMSG : "✓ Added " + wantN + " × " + pick.label;
+        msg.dataset.keep = "1"; msg.className = "incart"; msg.textContent = capped ? "✓ Added. " + capMsg() : "✓ Added " + wantN + " × " + pick.label + (youngReq(pick) ? " as a request" : "");
         clearTimeout(msg._t); msg._t = setTimeout(function () { delete msg.dataset.keep; showInfo(); }, 2600);
       });
       row.appendChild(stp); row.appendChild(add);
@@ -474,7 +488,7 @@
   function reconcile() {
     if (!BASELINE) return; var trimmed = false, gone = false;
     Object.keys(cart).forEach(function (k) { var i = k.lastIndexOf("|"), p = byId(k.slice(0, i)), z = sizeOf(p, k.slice(i + 1));
-      if (!p || !z || !inStock(z)) { delete cart[k]; gone = true; return; }
+      if (!p || !z || !keepSize(z)) { delete cart[k]; gone = true; return; }
       var mx = IENNStock.maxQty(z); if (cart[k] > mx) { cart[k] = mx; trimmed = true; } });
     if (trimmed || gone) { save(); clampNote = gone && trimmed ? "Stock changed since you visited, so we trimmed your tray to what's ready now." : gone ? "Some plants in your tray just sold out, so we took them off." : "Stock changed since you visited, so we trimmed your tray to what's ready now."; }
   }
@@ -498,7 +512,8 @@
         dm.addEventListener("click", function () { if (l.q <= 1) delete cart[l.key]; else cart[l.key] = l.q - 1; lastAdded = null; save(); update(); });
         dp.addEventListener("click", function () { cart[l.key] = Math.min(l.q + 1, mx); lastAdded = null; save(); update(); });
         dp.disabled = l.q >= mx; tq.appendChild(dm); tq.appendChild(el("span", { "aria-live": "polite" }, String(l.q))); tq.appendChild(dp); li.appendChild(tq);
-        if (l.q >= mx && l.z.qty != null) li.appendChild(el("small", { class: "tray-cap" }, "That's all we have"));
+        if (l.req) li.appendChild(el("small", { class: "tray-req" }, ON_REQUEST + " · we'll confirm"));
+        if (l.q >= mx && l.z.qty != null) li.appendChild(el("small", { class: "tray-cap" }, l.req ? "That's all we can take as a request for now" : "That's all we have"));
         var rm = el("button", { type: "button", class: "rm", "aria-label": "Remove " + l.p.name + " " + l.z.label }, "Remove");
         rm.addEventListener("click", function () { delete cart[l.key]; save(); update(); });
         li.appendChild(rm); ul.appendChild(li);
@@ -508,7 +523,8 @@
       tot.appendChild(el("small", { class: "tax-note" }, "Taxes included")); sb.appendChild(tot);
       var qe = document.getElementById("qty-error"); if (qe) qe.style.display = "none";
     }
-    document.getElementById("cartbar").hidden = count === 0;
+    var cbar = document.getElementById("cartbar"); cbar.hidden = count === 0;
+    document.body.classList.toggle("tray-open", count > 0);   // bottom clearance so the tray bar never covers the companion strip / bottom cards
     coState(count);
     var cb = document.getElementById("cartbar-count"); cb.textContent = count + (count === 1 ? " item" : " items") + " · " + money(sub) + " "; cb.appendChild(el("small", {}, "tax incl."));
     return ls;
@@ -721,7 +737,7 @@
       })
       .catch(function () {   // order NOT placed: keep the cart, offer call/text and email
         btn.disabled = false; btn.textContent = "Place order";
-        serr.innerHTML = ""; serr.appendChild(document.createTextNode("We couldn't send your order just now. Your cart is saved. Please try again, or call or text Andrew: "));
+        serr.innerHTML = ""; serr.appendChild(document.createTextNode("We couldn't send your order just now. Your cart is saved. Please try again, or call or text us: "));
         serr.appendChild(el("a", { class: "contact-tel", href: "tel:" + CONTACT_TEL }, CONTACT_PHONE)); serr.appendChild(document.createTextNode(" · "));
         serr.appendChild(el("a", { class: "contact-sms", href: "sms:" + CONTACT_TEL + "?&body=" + encodeURIComponent("Plant order: " + ls.map(function (l) { return l.q + " x " + l.p.name + " (" + l.z.label + ")"; }).join(", ")) }, "Text your order"));
         serr.appendChild(document.createTextNode(" · ")); serr.appendChild(el("a", { class: "contact-mail", href: mailtoHref(ls, f) }, "Email your order"));
@@ -826,8 +842,8 @@
       var parts = k.split("|"); parts[0] = SLUG_ALIAS[parts[0]] || parts[0];
       var p = PLANTS.find(function (x) { return x.id === parts[0] || x.id.indexOf(parts[0] + "-") === 0 || parts[0].indexOf(x.id) === 0; }), q = parseInt(v, 10);
       if (!p || !(q > 0)) return;
-      var z = (parts[1] && p.sizes.find(function (s) { return s.key === parts[1] || s.label === parts[1]; })) || p.sizes.find(canAdd);
-      if (canAdd(z)) cart[p.id + "|" + z.key] = Math.min(q, IENNStock.maxQty(z));
+      var z = (parts[1] && p.sizes.find(function (s) { return s.key === parts[1] || s.label === parts[1]; })) || p.sizes.find(inStock) || p.sizes.find(youngReq);
+      if (canAdd(z) && keepSize(z)) cart[p.id + "|" + z.key] = Math.min(q, IENNStock.maxQty(z));
     });
     save();
   }
