@@ -169,7 +169,19 @@
         var w = btn.getBoundingClientRect().width; btn.style.minWidth = w + "px";   // no layout shift while label changes
         var orig = btn.textContent; btn.dataset.sprout = "1"; btn.classList.add("is-added"); btn.textContent = "Added";
         var sp = sproutEl("add-sprout"); btn.appendChild(sp);
-        setTimeout(function () { if (btn.isConnected) { btn.textContent = btn.disabled ? "In your tray" : btn.classList.contains("add-request") ? "Add request to tray" : (orig === "In your tray" ? "Add to tray" : orig); /* capped add settles into disabled "In your tray"; PR 99: keep the request label if a request chip is selected */ btn.classList.remove("is-added"); if (sp.parentNode) sp.parentNode.removeChild(sp); btn.style.minWidth = ""; } delete btn.dataset.sprout; }, 1500);
+        // shop.js repaints the button in place after a background stock refresh (showInfo), which would wipe
+        // "Added" + sprout early. While the hold is running, put them back; shop.js's disabled state is left alone.
+        var guard = null;
+        if ("MutationObserver" in window) {
+          guard = new MutationObserver(function () {
+            if (btn.dataset.sprout !== "1" || !btn.isConnected) return;
+            if (btn.textContent !== "Added") btn.textContent = "Added";
+            if (!btn.contains(sp)) btn.appendChild(sp);
+            if (!btn.classList.contains("is-added")) btn.classList.add("is-added");
+          });
+          guard.observe(btn, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+        }
+        setTimeout(function () { if (btn.isConnected) { btn.textContent = btn.disabled ? "In your tray" : btn.classList.contains("add-request") ? "Add request to tray" : (orig === "In your tray" ? "Add to tray" : orig); /* capped add settles into disabled "In your tray"; PR 99: keep the request label if a request chip is selected */ btn.classList.remove("is-added"); if (sp.parentNode) sp.parentNode.removeChild(sp); btn.style.minWidth = ""; } delete btn.dataset.sprout; if (guard) guard.disconnect(); }, 1500);
       }, 0);
     }, true);   // capture
   }
