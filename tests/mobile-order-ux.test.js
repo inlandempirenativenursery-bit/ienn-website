@@ -75,4 +75,42 @@ ok((order.match(new RegExp(B, 'g')) || []).length === 2, 'Option B Plant Health 
 const files = ['order.html', 'index.html', 'shop.js', 'shop.css', 'stock-view.js', 'plant-search.js', 'about.html', 'pickup-info.html'];
 files.forEach(f => ok(!new RegExp('171' + '05[ ]*El' + 'aine|224' + '30[ ]*Pi' + 'co', 'i').test(read(f)), f + ': no pickup street address'));
 
+// ---- 6. "Add request to tray" label + already-selected request chip feedback (Dec 23 evening)
+{
+  const shop2 = read('shop.js'), css2 = read('shop.css');
+  ok(/function addLabel\(\) \{ return pick && youngReq\(pick\) \? "Add request to tray" : "Add to tray"; \}/.test(shop2), 'button label: request size selected => "Add request to tray", else "Add to tray"');
+  ok(shop2.includes('add.textContent = addLabel(); add.classList.toggle("add-request"'), 'showInfo sets the label on every size change (chip switch updates it immediately)');
+  ok(shop2.includes('var again = yr && c.getAttribute("aria-pressed") === "true";'), 'chip click remembers whether the request chip was already selected');
+  ok(shop2.includes('if (again) pulseRequest();'), 'tapping the already-selected request chip triggers the feedback');
+  ok(/function pulseRequest\(\) \{ if \(!add\) return; add\.classList\.remove\("req-pulse"\); void add\.offsetWidth; add\.classList\.add\("req-pulse"\);/.test(shop2), 'feedback hook adds .req-pulse to the action button');
+  ok(/\.card \.add\.req-pulse \{ animation:req-pulse/.test(css2) && /@keyframes req-pulse/.test(css2), 'pulse animation styled');
+  ok(/@media \(prefers-reduced-motion: reduce\) \{ \.card \.add\.req-pulse \{ animation:none; outline:3px solid/.test(css2), 'reduced motion: no animation, static highlight ring');
+  // behaviour of the label rule, mirrored from addLabel
+  const S2 = require('../stock-view.js');
+  const label = (z, baseline) => (z && baseline && S2.youngReq(z)) ? 'Add request to tray' : 'Add to tray';
+  ok(label(z('4"', 0, 3), true) === 'Add request to tray', 'request size => Add request to tray');
+  ok(label(z('2"', 0, 45), true) === 'Add request to tray', 'counted 2" young stock => Add request to tray');
+  ok(label(z('4"', 5, 4), true) === 'Add to tray', 'in-stock size => Add to tray');
+  ok(label(z('1 gal', 27, 0), true) === 'Add to tray', 'in-stock size without extra => Add to tray');
+  ok(label(null, true) === 'Add to tray', 'no size selected => Add to tray');
+  // coexistence with PR 100 notify-me.js
+  ok(read('order.html').includes('notify-me.js') && read('index.html').includes('notify-me.js'), 'notify-me.js still included on order.html and index.html after merging main');
+  const N = require('../notify-me.js');
+  const cy = { sizes: [z('2"', 0, 0, false), z('4"', 0, 3), z('Tree pot', null, null, false), z('1 gal', 0, 1)] };
+  const e1 = N.eligibility(cy, true);
+  ok(e1 === null, 'Chaparral yucca: requestable sizes => no plant-level notify; untracked-style sold-out 2" is not a notify size (notify-me rule)');
+  const cy2 = { sizes: [z('2"', 0, 0, false), z('4"', 0, 3), z('Tree pot', null, null, false), z('1 gal', 0, 0, false)] };
+  const e1b = N.eligibility(cy2, true);
+  ok(e1b && !e1b.plant && e1b.sizes.join() === '1 gal', 'requestable 4" + truly sold-out 1 gal => size notify for 1 gal only');
+  const cb = { sizes: [z('2"', 0, 1), z('4"', 0, 0, false), z('Tree pot', null, null, false), z('1 gal', 0, 0, false)] };
+  const e2 = N.eligibility(cb, true);
+  ok(e2 && !e2.plant && e2.sizes.join() === '4",1 gal', 'California buckwheat: requestable 2" + sold-out 4"/1 gal => size notify for the sold-out sizes only');
+  const ws = { sizes: [z('2"', 0, 0, false), z('4"', 0, 0, false), z('Tree pot', null, null, false), z('1 gal', 27, 0, false)] };
+  const e3 = N.eligibility(ws, true);
+  ok(e3 && !e3.plant && e3.sizes.includes('4"'), 'White sage: sold-out 4" keeps its notify button');
+  const gone = { sizes: [z('2"', 0, 0, false), z('4"', 0, 0, false), z('Tree pot', null, null, false), z('1 gal', 0, 0, false)] };
+  const e4 = N.eligibility(gone, true);
+  ok(e4 && e4.plant === true, 'fully sold-out non-requestable plant keeps plant-level "Notify me when available"');
+}
+
 console.log('mobile-order-ux unit tests: ' + n + ' checks passed');

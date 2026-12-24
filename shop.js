@@ -234,13 +234,14 @@
       var add, minus, inp, plus, msg;
       function want() { return clamp(inp ? inp.value : 1); }
       function room() { return pick ? Math.max(0, IENNStock.maxQty(pick) - (cart[p.id + "|" + pick.key] || 0)) : 99; }
+      function addLabel() { return pick && youngReq(pick) ? "Add request to tray" : "Add to tray"; }   // request size selected => "Add request to tray"
       var CAPMSG = "That's all we have for now", REQCAP = "That's all we can take as a request for now";
       function capMsg() { return pick && youngReq(pick) ? REQCAP : CAPMSG; }
       function showInfo() {
         var ok = canAdd(pick), st = pick ? IENNStock.sizeState(pick, (cart[p.id + "|" + pick.key] || 0) + want()) : null;
         info.textContent = "";
         ask.hidden = !(st === "ask");
-        if (add) { add.disabled = false; add.textContent = "Add to tray"; add.dataset.ready = ok ? "1" : "0"; }
+        if (add) { add.disabled = false; add.textContent = addLabel(); add.classList.toggle("add-request", !!(pick && youngReq(pick))); add.dataset.ready = ok ? "1" : "0"; }
         if (pick) hint.textContent = "";
         var rm = room();
         if (inp && pick) inp.max = String(Math.max(1, rm));
@@ -261,9 +262,11 @@
         if (yr) c.appendChild(el("small", { class: "chip-req-lbl" }, ON_REQUEST));
         c.setAttribute("aria-label", z.label + ", $" + z.price + (rq || yr ? ", available on request" : ""));
         c.addEventListener("click", function () {
+          var again = yr && c.getAttribute("aria-pressed") === "true";   // tapping the already-selected request chip: point to the button instead of doing nothing
           fs.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
           if (rq) { pick = null; showInfo(); info.textContent = ON_REQUEST + ": add \u201c" + z.label + "\u201d in Notes and we'll confirm."; return; }
           pick = z; inp.value = Math.min(want(), IENNStock.maxQty(z)); remember(); showInfo();
+          if (again) pulseRequest();
         });
         fs.appendChild(c);
       });
@@ -284,6 +287,8 @@
       inp.addEventListener("change", function () { var raw = clamp(inp.value); inp.value = cap(raw); remember(); showInfo(); if (pick && raw > room()) flash(capMsg()); });
       add = el("button", { type: "button", class: "add" }, "Add to tray");
       msg = el("div", { class: "incart", "aria-live": "polite" });
+      function pulseRequest() { if (!add) return; add.classList.remove("req-pulse"); void add.offsetWidth; add.classList.add("req-pulse");
+        clearTimeout(add._pulse); add._pulse = setTimeout(function () { add.classList.remove("req-pulse"); }, 1200); }
       add.addEventListener("click", function () {
         if (!canAdd(pick)) {
           if (fs.querySelector('.chip-request[aria-pressed="true"]')) { hint.textContent = "This size is by request: add it in Notes and we'll confirm."; return; }
