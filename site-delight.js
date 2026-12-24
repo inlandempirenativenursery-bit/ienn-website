@@ -2,7 +2,7 @@
    1. index.html  "Fresh on the bench" slim card below the header/hero, stock-aware from the live inventory feed (GET ?view=inventory only).
    2. order.html  rotating pixel thank-you blooms (California Poppy, White Sage, California Buckwheat, Penstemon) + tiny pixel sprout on
       "Add to tray" and beside the "Notify me" confirmation. notify-me.js is not modified (preview-host disablement + payload unchanged).
-   3. order.html  1-tap thumb trait filters (Pollinators, Fragrant, Full sun, Low water), multi-select AND, combined with the plant-type tabs.
+   3. order.html + index.html  1-tap thumb trait filters (Pollinators, Fragrant, Full sun, Low water), multi-select AND, combined with the plant-type tabs.
    Traits come only from data/plant-basics.js (iennBasics: sun, water, wild tags, desc + approved care copy). Nothing invented. */
 (function (root) {
   "use strict";
@@ -182,7 +182,7 @@
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
   }
 
-  /* ---------------- 3. trait filters (order.html) ---------------- */
+  /* ---------------- 3. trait filters (order.html + index.html) ---------------- */
   var selected = [];
   function cardTraits(card) {
     if (card._traits) return card._traits;
@@ -231,13 +231,22 @@
     document.addEventListener("ienn-grid-rendered", function () { setTimeout(applyTraits, 0); });
     if ("MutationObserver" in window) new MutationObserver(function () { if (selected.length) applyTraits(); }).observe(list, { attributes: true, attributeFilter: ["data-type"] });
     var tabs = document.querySelector(".type-tabs"); if (tabs) tabs.addEventListener("click", function () { setTimeout(applyTraits, 0); });
+    /* index.html renders its grid (and type tabs) after this runs, and buildTypes() inserts .type-tabs right before the list,
+       which would land the tabs between the filter row and the grid. Keep the order type tabs -> trait filters -> count -> grid. */
+    function orderRows() {
+      var tabs = list.parentNode.querySelector(":scope > .type-tabs"); if (!tabs) return;
+      if (tabs.compareDocumentPosition(bar) & 2) list.parentNode.insertBefore(tabs, bar);   // tabs after the filter row -> move tabs before it
+    }
+    orderRows();
+    if ("MutationObserver" in window) new MutationObserver(orderRows).observe(list.parentNode, { childList: true });
     applyTraits();
   }
 
   function start() {
     css();
     if (isIndex()) bench();
-    if (isOrder()) { blooms(); addSprout(); notifySprout(); filters(); }
+    if (isIndex() || isOrder()) filters();
+    if (isOrder()) { blooms(); addSprout(); notifySprout(); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })(this);
