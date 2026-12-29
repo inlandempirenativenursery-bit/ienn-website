@@ -15,7 +15,7 @@ const B = 'Each plant leaves healthy and well-rooted\u2014please inspect your pl
 const order = read('order.html');
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-const re = /<section class="plant-health-policy[^"]*" aria-labelledby="([^"]+)">\s*<h3 id="\1">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>\s*<\/section>/g;
+const re = /<section class="plant-health-policy[^"]*" aria-labelledby="([^"]+)">\s*(?:<details[^>]*>\s*<summary[^>]*>\s*)?<h3 id="\1"[^>]*>([\s\S]*?)<\/h3>(?:\s*<span[^>]*><\/span>\s*<\/summary>\s*<div class="fold-body">)?\s*<p>([\s\S]*?)<\/p>\s*(?:<\/div>\s*<\/details>\s*)?<\/section>/g;
 const found = [...order.matchAll(re)];
 ok(found.length === 2, 'order.html has the policy in the Pickup & payment card and in the checkout drawer (found ' + found.length + ')');
 found.forEach((m, i) => {
