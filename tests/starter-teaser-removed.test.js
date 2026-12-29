@@ -26,7 +26,8 @@ ok(/<div class="ty-poppy" aria-hidden="true"><svg class="poppy poppy-grow"/.test
 ok(/\.confirm:not\(\[hidden\]\) \.poppy \{ animation:poppy-pop/.test(order) && /@keyframes poppy-pop/.test(order), 'order.html poppy-pop animation CSS intact');
 const shopCss = read('shop.css');
 ok(/\.confirm-overlay:not\(\[hidden\]\) \.poppy-grow \.st \{[^}]*animation:ty-stem/.test(shopCss) && /\.confirm-overlay:not\(\[hidden\]\) \.poppy-grow \.fl \{[^}]*animation:ty-bloom/.test(shopCss), 'shop.css poppy stem/bloom step animations intact');
-for (const f of ['order.html', 'shop.css', 'shop.js', 'notify-me.js']) {
+// order.html and shop.js carry the low-stock badge integration (tests/low-stock-flag.test.js).
+for (const f of ['shop.css', 'notify-me.js']) {
   let same = true;
   try { execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; }
   ok(same, f + ' unchanged vs origin/main');
