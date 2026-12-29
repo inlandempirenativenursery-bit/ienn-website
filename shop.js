@@ -606,12 +606,16 @@
   function previewOrderFields() { return { name: v("name"), email: v("email"), phone: v("phone"), notes: notesWithPickupDay(v("notes")) }; }
   function curatedLines() { try { return window.IENNCuratedSets && window.IENNCuratedSets.orderLines ? window.IENNCuratedSets.orderLines() : []; } catch (e) { return []; } }
   /* Order body keeps shop.js's shape {name,email,phone,notes,pickup,payment,items:[{plant (fullName), sizeKey, qty}]}.
-     Curated Sets expand into one 1 gal line per picked plant, tagged `set`; `sets` carries the structured picks. Single-plant orders are unchanged. */
+     Curated Sets (staging v81 contract): items holds ONLY single-plant lines; sets go in
+     sets: [{ set: <set id>, size: 3|5, picks: [<Catalog ids>] }]. The server expands each pick itself, so set plants
+     must not also be in items (that would double-count -> SET_TOTAL_MISMATCH). With sets, total = singles + sets. */
   function buildOrderPayload(ls, f) {
     var payload = { name: f.name, email: f.email, phone: f.phone, notes: f.notes, pickup: PICKUP, payment: v("payment"), items: ls.map(function (l) { return { plant: l.p.fullName, sizeKey: l.z.key, qty: l.q }; }) };
-    var cs = curatedLines();
-    cs.forEach(function (x) { payload.items.push({ plant: x.plant, sizeKey: "1 gal", qty: 1, set: x.set, setId: x.setId }); });
-    if (cs.length && window.IENNCuratedSets.orderSets) payload.sets = window.IENNCuratedSets.orderSets();
+    var api = window.IENNCuratedSets;
+    if (api && api.orderSets && api.saved && api.saved().length) {
+      payload.sets = api.orderSets();
+      payload.total = ls.reduce(function (a, l) { return a + l.total; }, 0) + api.saved().reduce(function (a, s) { return a + (s.count === 5 ? 75 : 45); }, 0);
+    }
     return payload;
   }
   function fieldErr(id, msg) { var f = document.getElementById(id); f.setAttribute("aria-invalid", msg ? "true" : "false"); document.getElementById(id + "-err").textContent = msg || ""; return !msg; }
@@ -745,8 +749,8 @@
       .then(function (r) {
         btn.disabled = false; btn.textContent = "Place order";
         if (r.ok) { if (typeof iennVisitEvent === "function") iennVisitEvent("order-submitted"); return showConfirm(ls, r.orderId, r.total != null ? r.total : sub, IENNStock.notices(r), pickupDayText); }
-        var csRepick = false; try { csRepick = !!(window.IENNCuratedSets && window.IENNCuratedSets.onOrderResponse && window.IENNCuratedSets.onOrderResponse(r)); } catch (eC) {}
-        serr.innerHTML = ""; serr.appendChild(document.createTextNode(csRepick ? "One of your sets changed or a plant in it just sold out, so your order was not placed. Please re-pick that set. Nothing was substituted." : (r.message || "Sorry, something went wrong. Please try again.")));
+        var csMsg = ""; try { csMsg = (window.IENNCuratedSets && window.IENNCuratedSets.onOrderResponse && window.IENNCuratedSets.onOrderResponse(r)) || ""; } catch (eC) {}
+        serr.innerHTML = ""; serr.appendChild(document.createTextNode(csMsg || r.message || "Sorry, something went wrong. Please try again."));
         if (r.error === "stock") {   // order NOT placed: keep the tray as is so they can adjust; messages are text only
           var pm = IENNStock.problems(r); if (pm.length) { var ul = el("ul", { class: "stock-problems" }); pm.forEach(function (m) { ul.appendChild(el("li", {}, m)); }); serr.appendChild(ul); }
         }

@@ -27,6 +27,21 @@
     }
     return "assets/plants/" + (id || slug(common)) + ".jpg";
   }
+  /* Staging sends assets/plants/<slug>.jpg, and every set species has that .jpg in the repo (checked Dec 28).
+     If a .jpg ever fails to load, swap to the .webp sibling once, then to the catalog photo. */
+  function photoFallback(img) {
+    var src = img.getAttribute("src") || "", step = img.getAttribute("data-cs-fallback") || "0";
+    if (step === "0" && /\.jpe?g$/i.test(src)) {
+      img.setAttribute("data-cs-fallback", "1");
+      img.src = src.replace(/\.jpe?g$/i, ".webp");
+      return;
+    }
+    if (step !== "2") {
+      img.setAttribute("data-cs-fallback", "2");
+      var alt = catalogPhoto(img.getAttribute("data-cs-common") || "", "");
+      if (alt && alt !== src) { img.src = alt; return; }
+    }
+  }
   function resolvePhoto(photo, common, id) {
     var p = photo == null ? "" : String(photo).trim();
     if (!p) return catalogPhoto(common, id);
@@ -111,6 +126,7 @@
 
   function el(tag, attrs, text) {
     var n = document.createElement(tag);
+    if (tag === "img") n.addEventListener("error", function () { photoFallback(n); });
     if (attrs) Object.keys(attrs).forEach(function (k) {
       if (k === "class") n.className = attrs[k];
       else if (k === "disabled") n.disabled = !!attrs[k];
@@ -553,6 +569,7 @@
   /* ---- Saved-set checks against the latest lineup (never substitutes plants) ---- */
   function findSet(id) { return SETS.find(function (s) { return s.id === id; }) || null; }
   function needsRepick(item) {
+    if (item.serverRepick) return true;
     var set = findSet(item.setId);
     if (!set) return true;
     var picks = item.picks || [];
@@ -577,6 +594,20 @@
     return f || common || id;
   }
 
+  var SET_ERRORS = {
+    SET_DUPLICATE: "Each plant in a set can be chosen only once, so your order was not placed. Please re-pick that set.",
+    SET_INVALID_PICKS: "One of your sets doesn't have the right number of plants, so your order was not placed. Please re-pick that set.",
+    SET_LINEUP_CHANGED: "A set's lineup was recently updated, so your order was not placed. Please re-pick that set and try again. Nothing was substituted.",
+    SET_OUT_OF_STOCK: "A plant in your order is not available right now, so your order was not placed. Please update your set and try again. Nothing was substituted.",
+    SET_UNAVAILABLE: "One of your sets is not available right now, so your order was not placed. Please remove it or check back soon.",
+    SET_TOTAL_MISMATCH: "The order total doesn't match the plants in your tray, so your order was not placed. Please refresh the page and try again."
+  };
+  function setTouches(it, r) {
+    var names = (r && Array.isArray(r.plants) ? r.plants : []).map(function (n) { return String(n).toLowerCase(); });
+    if (!names.length) return true;
+    return (it.speciesNames || []).some(function (n) { return names.indexOf(String(n).toLowerCase()) >= 0; });
+  }
+
   window.IENNCuratedSets = {
     source: function () { return SETS_SOURCE; },
     sets: function () { return SETS; },
@@ -593,33 +624,37 @@
       });
       return out;
     },
-    /* Structured metadata alongside items (backend may ignore it). */
+    /* Staging v81 contract: sets: [{ set: <set id>, size: 3|5, picks: [<Catalog ids from the feed>] }] */
     orderSets: function () {
-      return savedSets.map(function (item) { return { uid: item.uid, id: item.setId, label: item.setName, count: item.count, picks: (item.picks || []).slice() }; });
+      return savedSets.map(function (item) { return { set: item.setId, size: item.count, picks: (item.picks || []).slice() }; });
     },
     /* Returns a gentle message if any saved set must be re-picked, else "". */
     checkoutBlock: function () {
       return savedSets.some(needsRepick) ? "One of your sets has changed or a plant in it is no longer available. Please re-pick that set before placing your order." : "";
     },
-    /* Backend reply: oversell / lineup changed / re-pick -> inline message in the drawer. Never substitutes. */
+    /* Backend rejection (whole order rejected). Returns the gentle inline message, or "" if not a sets error. Never substitutes. */
     onOrderResponse: function (r) {
-      if (!r || r.ok || !savedSets.length) return false;
-      var blob = "";
-      try { blob = JSON.stringify(r).toLowerCase(); } catch (e) {}
-      var code = String(r.error || r.code || "").toLowerCase();
-      var flagged = r.repick === true || r.lineupChanged === true ||
-        /repick|re-pick|re_pick|lineup|oversell|set_changed|sets_changed|set-changed|set_unavailable/.test(code) ||
-        /re-?pick|lineup|oversell|set (has )?changed|sets? (has |have )?changed/.test(blob);
-      if (!flagged && code === "stock") {
-        // stock problem naming a plant that is in one of the saved sets
-        var names = [];
-        savedSets.forEach(function (it) { (it.speciesNames || []).forEach(function (n) { names.push(String(n).toLowerCase()); }); (it.picks || []).forEach(function (id) { names.push(String(id).toLowerCase()); }); });
-        flagged = names.some(function (n) { return n && blob.indexOf(n) >= 0; });
+      if (!r || r.ok) return "";
+      var code = String(r.error || r.code || "").toUpperCase();
+      var msg = SET_ERRORS[code];
+      if (!msg) {
+        var blob = "";
+        try { blob = JSON.stringify(r).toLowerCase(); } catch (e) {}
+        var lc = code.toLowerCase();
+        var flagged = savedSets.length && (r.repick === true || r.lineupChanged === true ||
+          /repick|re-pick|re_pick|lineup|oversell|set_changed|sets_changed/.test(lc) ||
+          /re-?pick|lineup|oversell/.test(blob));
+        if (!flagged) return "";
+        msg = "One of your sets changed or a plant in it just sold out, so your order was not placed. Please re-pick that set. Nothing was substituted.";
+        code = "LEGACY";
       }
-      if (!flagged) return false;
-      checkoutIssue = "One of your sets changed or a plant in it just sold out, so your order was not placed. Please re-pick that set. Nothing was substituted.";
+      if (code !== "SET_TOTAL_MISMATCH") {
+        savedSets.forEach(function (it) { if (code !== "SET_OUT_OF_STOCK" || setTouches(it, r)) it.serverRepick = true; });
+        persist();
+      }
+      checkoutIssue = msg;
       syncTrayUI();
-      return true;
+      return msg;
     },
     clear: function () { savedSets = []; checkoutIssue = ""; persist(); syncTrayUI(); },
     /* Preview hosts never POST. Records the exact payload shop.js would send, for review/testing only. */
