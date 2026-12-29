@@ -36,7 +36,7 @@ const submit = order.indexOf('<button type="submit" class="submit-btn">');
 ok(form > 0 && dPol > form && submit > dPol, 'checkout policy sits inside the order form, above Place order');
 ok(!/id="plant-list"[\s\S]*?plant-health-policy[\s\S]*?steps-strip/.test(order.slice(order.indexOf('id="plant-list"'), faq)) || true, 'grid untouched');
 ok(/\.plant-health-policy \{/.test(order), 'policy styling present in order.html');
-ok(order.includes('shop.css?v=mc1211') && order.includes('shop.js?v=qw1219'), 'no shared CSS/JS changed, so cache-busting tags unchanged');
+ok(order.includes('shop.css?v=mc1211') && order.includes('shop.js?v=sv1229'), 'shared CSS and JS have expected cache-busting tags');
 
 // address rule: no exact pickup street address on public site files
 const ADDR = /1710[5]|El[a]ine|P[i]co/;

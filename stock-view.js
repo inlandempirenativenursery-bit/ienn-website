@@ -50,8 +50,13 @@ var IENNStock = (function () {
      Request cap = the smaller plants on hand (extra), never shown; 99 when the feed gives no extra count. */
   function youngReq(z) { return !!z && z.qty != null && Number(z.qty) <= 0 && canReq(z); }
   function reqMax(z) { var x = Number(z && z.extra); return x > 0 ? Math.min(99, x) : 99; }
-  /* "Only a few left": tracked size with 1..LOW_STOCK ready (never shows the number). */
-  function lowStock(z) { var L = typeof LOW_STOCK === "number" ? LOW_STOCK : LOW; return !!z && !isAsk(z) && z.qty != null && z.qty > 0 && z.qty <= L; }
+  /* "Only a few left": tracked size with ready stock and the feed's boolean flag; older feeds fall back to LOW_STOCK (never shows the number). */
+  function lowStock(z) {
+    var L = typeof LOW_STOCK === "number" ? LOW_STOCK : LOW;
+    if (!z || isAsk(z) || z.qty == null || z.qty <= 0) return false;
+    if (typeof z.lowStock === "boolean") return z.lowStock;
+    return z.qty <= L;
+  }
   function txt(v) { return v == null ? "" : String(v).trim(); }
   /* POST success notices / stock-rejection problems -> plain-text messages (render with textContent only) */
   function notices(r) { return ((r && r.notices) || []).map(function (n) { return txt(n && n.message); }).filter(Boolean); }

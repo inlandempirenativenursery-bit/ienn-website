@@ -59,7 +59,8 @@ ok(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*?\.px-sprout-anim\{animatio
 ok(/btn\.textContent = "Added"/.test(js) && /is-added/.test(js), 'Add to tray shows "Added"');
 ok(/minWidth = w \+ /.test(js) && /\.add-sprout\{position:absolute/.test(js), 'sprout is absolutely placed and width pinned: no layout shift');
 ok(/notify-sprout/.test(js) && !/notify-me\.js/.test(''), 'notify confirmation gets the sprout');
-for (const f of ['notify-me.js', 'shop.js', 'shop.css']) { let same = true; try { require('child_process').execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; } ok(same, f + ' unchanged vs origin/main (PR 100 / shop logic intact)'); }
+// shop.js now preserves the feed's lowStock flag (covered by tests/low-stock-flag.test.js).
+for (const f of ['notify-me.js', 'shop.css']) { let same = true; try { require('child_process').execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; } ok(same, f + ' unchanged vs origin/main (PR 100 / shop logic intact)'); }
 ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-delight.js never POSTs');
 
 // ---- 5. Add-to-tray sprout polish (Dec 24): 1.5 s hold, stock-cap adds, crisper sprout ----

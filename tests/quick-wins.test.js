@@ -29,7 +29,7 @@ ok(read('shop.js').includes('call or text Andrew: ') && read('shop.js').includes
 // the frontend never renders contactPhone from the feed, so a feed still carrying the old number cannot show it
 ['shop.js', 'stock-view.js', 'inventory.js', 'feed-order.js', 'shop-settings.js'].forEach((f) => ok(!/contactPhone/i.test(read(f)), f + ' does not read feed contactPhone'));
 ['index.html', 'order.html'].forEach((f) => {
-  ok(read(f).includes('shop-settings.js?v=qw1219') && read(f).includes('shop.js?v=qw1219'), f + ' cache-busting bumped to qw1219');
+  ok(read(f).includes('shop-settings.js?v=qw1219') && read(f).includes('shop.js?v=sv1229'), f + ' cache-busting bumped to qw1219');
 });
 
 // ---- 2. confirmation shows the picked pickup day
