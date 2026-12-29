@@ -13,6 +13,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="shop.css?v=cc1224">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="curated-sets.css?v=cs1228i">
   <link rel="preload" as="image" type="image/webp" href="assets/plants/yarrow-400.webp" imagesrcset="assets/plants/yarrow-400.webp 400w, assets/plants/yarrow.webp 800w" imagesizes="(max-width: 600px) 48vw, 260px" fetchpriority="high">
   <style>
     :root { --lilac:#d4c4e0; --sage:#6b7c6a; --sage-dark:#4a5a4a; --cream:#f8f6f3; --red:#c0392b; --text:#2c2c2c; --green:#2e7d32; }
@@ -289,7 +293,9 @@
   <h2 id="shop-title" class="sr-only">Select your plants</h2>
   <p class="inv-status" id="inv-status" role="status" hidden></p>
   <p class="last-order" id="last-order-link" hidden><button type="button" id="view-order-2" class="tk-btn tk-btn-alt">View my order</button></p>
+  <section class="cs-section" id="curated-sets" aria-labelledby="cs-heading"></section>
   <div class="grid" id="plant-list" aria-busy="false"></div>
+  <section class="cs-section cs-bottom" id="curated-sets-bottom" aria-labelledby="cs-bottom-heading"></section>
   <ol class="steps-strip" aria-label="3 easy steps: 1. Click, 2. Order, 3. Pick up"><li class="lead">3 easy steps:</li><li><b>1.</b> Click</li><li><b>2.</b> Order</li><li><b>3.</b> Pick up</li></ol>
   <section class="info" id="pickup-info" aria-labelledby="info-title">
     <div class="fold-card">
@@ -450,7 +456,8 @@
   <script src="data/plant-basics.js?v=care15-1120"></script>
   <script src="data/plant-seals.js?v=gf30a1"></script>
   <script src="plant-companions.js?v=mc1211"></script>
-  <script src="shop.js?v=qw1219"></script>
+  <script src="shop.js?v=cs1228i"></script>
+  <script src="curated-sets.js?v=cs1228i"></script>
   <script src="notify-me.js?v=nm1223"></script>
   <script src="site-delight.js?v=sd1224c"></script>
   <script src="plant-search.js?v=ps1224"></script>

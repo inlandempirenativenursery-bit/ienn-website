@@ -603,6 +603,21 @@
     head.addEventListener("touchmove", function (e) { if (y0 == null) return; var d = Math.max(0, e.touches[0].clientY - y0); drawer.style.transform = "translateY(" + d + "px)"; }, { passive: true });
     head.addEventListener("touchend", function (e) { var d = y0 == null ? 0 : e.changedTouches[0].clientY - y0; y0 = null; drawer.style.transform = ""; if (d > 80) closeCheckout(); });
   })();
+  function previewOrderFields() { return { name: v("name"), email: v("email"), phone: v("phone"), notes: notesWithPickupDay(v("notes")) }; }
+  function curatedLines() { try { return window.IENNCuratedSets && window.IENNCuratedSets.orderLines ? window.IENNCuratedSets.orderLines() : []; } catch (e) { return []; } }
+  /* Order body keeps shop.js's shape {name,email,phone,notes,pickup,payment,items:[{plant (fullName), sizeKey, qty}]}.
+     Curated Sets (staging v81 contract): items holds ONLY single-plant lines; sets go in
+     sets: [{ set: <set id>, size: 3|5, picks: [<Catalog ids>] }]. The server expands each pick itself, so set plants
+     must not also be in items (that would double-count -> SET_TOTAL_MISMATCH). With sets, total = singles + sets. */
+  function buildOrderPayload(ls, f) {
+    var payload = { name: f.name, email: f.email, phone: f.phone, notes: f.notes, pickup: PICKUP, payment: v("payment"), items: ls.map(function (l) { return { plant: l.p.fullName, sizeKey: l.z.key, qty: l.q }; }) };
+    var api = window.IENNCuratedSets;
+    if (api && api.orderSets && api.saved && api.saved().length) {
+      payload.sets = api.orderSets();
+      payload.total = ls.reduce(function (a, l) { return a + l.total; }, 0) + api.saved().reduce(function (a, s) { return a + (s.count === 5 ? 75 : 45); }, 0);
+    }
+    return payload;
+  }
   function fieldErr(id, msg) { var f = document.getElementById(id); f.setAttribute("aria-invalid", msg ? "true" : "false"); document.getElementById(id + "-err").textContent = msg || ""; return !msg; }
   function v(id) { return document.getElementById(id).value.trim(); }
 
@@ -660,13 +675,14 @@
   function showConfirm(ls, orderId, total, notes, pickupDayText) {
     setConfirmPickupDay(pickupDayText);
     document.getElementById("confirm-id").textContent = orderId ? "Order number: " + orderId : "";
-    fillConfirmItems((ls || []).map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }));
+    fillConfirmItems((ls || []).map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }).concat(curatedLines().map(function (x) { return { name: String(x.plant).replace(/\s*\(.*\)\s*$/, "") + " (" + x.set + ")", size: "1-gallon", qty: 1, total: 15, botanical: (String(x.plant).match(/\((.*)\)/) || [])[1] || "" }; })));
     var cn = document.getElementById("confirm-notices"); cn.innerHTML = ""; (notes || []).forEach(function (m) { cn.appendChild(el("p", { class: "stock-note" }, m)); }); cn.hidden = !(notes && notes.length);
     var ct = document.getElementById("confirm-total"); ct.textContent = "Total: " + money(total) + " ";
     ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
     saveLastOrder(ls, orderId, total, pickupDayText);
     document.getElementById("last-order-link").hidden = true; form.reset(); closeCheckout();
     cart = {}; save(); update();
+    try { if (window.IENNCuratedSets && window.IENNCuratedSets.clear) window.IENNCuratedSets.clear(); } catch (eS) {}
     openConfirm();
   }
   /* Optional preferred pickup day: folded into the existing notes string (no backend change).
@@ -713,23 +729,28 @@
   }
   form.addEventListener("submit", function (e) {
     e.preventDefault(); serr.style.display = "none";
+    try { if (typeof iennIsPreviewHost === "function" && iennIsPreviewHost() && window.IENNCuratedSets && window.IENNCuratedSets.previewPayload) window.IENNCuratedSets.previewPayload(buildOrderPayload(lines(), previewOrderFields())); } catch (eP) {}   // preview only: record what would be sent (nothing is POSTed)
     if (blockPreviewOrderSubmit(form, btn, serr)) return;   // never POST on preview hosts (incl. localhost)
     if (stale) { serr.textContent = "We\u2019re still updating prices and stock. Give it a moment, then place your order."; serr.style.display = "block"; return; }   // never order from the saved copy
     var ls = update(), ok = true, f = { name: v("name"), email: v("email"), phone: v("phone"), notes: notesWithPickupDay(v("notes")) };
     ok = fieldErr("name", f.name ? "" : "Please enter your name.") && ok;
     ok = fieldErr("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email) ? "" : "Please enter a valid email so we can confirm pickup.") && ok;
     ok = fieldErr("phone", !f.phone || f.phone.replace(/\D/g, "").length >= 10 ? "" : "Please enter a 10-digit phone number or leave it blank.") && ok;
-    if (!ls.length) { document.getElementById("qty-error").style.display = "block"; ok = false; }
+    var csLines = curatedLines();
+    if (!ls.length && !csLines.length) { document.getElementById("qty-error").style.display = "block"; ok = false; }
+    var csBlock = window.IENNCuratedSets && window.IENNCuratedSets.checkoutBlock ? window.IENNCuratedSets.checkoutBlock() : "";
+    if (csBlock) { serr.textContent = csBlock; serr.style.display = "block"; ok = false; }
     if (!ok) { (form.querySelector("[aria-invalid=true]") || document.getElementById("review")).focus(); return; }
     btn.disabled = true; btn.textContent = "Sending…";
-    var payload = { name: f.name, email: f.email, phone: f.phone, notes: f.notes, pickup: PICKUP, payment: v("payment"), items: ls.map(function (l) { return { plant: l.p.fullName, sizeKey: l.z.key, qty: l.q }; }) };
-    var sub = ls.reduce(function (a, l) { return a + l.total; }, 0), pickupDayText = pickupDayConfirmText();   // read before the form resets
+    var payload = buildOrderPayload(ls, f);
+    var sub = ls.reduce(function (a, l) { return a + l.total; }, 0) + csLines.length * 15, pickupDayText = pickupDayConfirmText();   // read before the form resets
     fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })   // text/plain = no CORS preflight
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (r) {
         btn.disabled = false; btn.textContent = "Place order";
         if (r.ok) { if (typeof iennVisitEvent === "function") iennVisitEvent("order-submitted"); return showConfirm(ls, r.orderId, r.total != null ? r.total : sub, IENNStock.notices(r), pickupDayText); }
-        serr.innerHTML = ""; serr.appendChild(document.createTextNode(r.message || "Sorry, something went wrong. Please try again."));
+        var csMsg = ""; try { csMsg = (window.IENNCuratedSets && window.IENNCuratedSets.onOrderResponse && window.IENNCuratedSets.onOrderResponse(r)) || ""; } catch (eC) {}
+        serr.innerHTML = ""; serr.appendChild(document.createTextNode(csMsg || r.message || "Sorry, something went wrong. Please try again."));
         if (r.error === "stock") {   // order NOT placed: keep the tray as is so they can adjust; messages are text only
           var pm = IENNStock.problems(r); if (pm.length) { var ul = el("ul", { class: "stock-problems" }); pm.forEach(function (m) { ul.appendChild(el("li", {}, m)); }); serr.appendChild(ul); }
         }
@@ -944,7 +965,11 @@
     list.forEach(function (p) { var k = String(p.name).toLowerCase(), o = seen[k];
       if (!o || (o.feedName && !p.feedName) || (!!o.feedName === !!p.feedName && stock(p) > stock(o))) seen[k] = p; });
     return list.filter(function (p) { return seen[String(p.name).toLowerCase()] === p; }); }
-  function use(l, msg, d, quick) { BASELINE = IENNStock.hasBaseline(d, l); PLANTS = sortPlants(IENNStock.view(l, IENNStock.hasBaseline(d, l)).filter(function (p) { return !(typeof iennHidden === "function" && iennHidden(p)); })).map(function (p) { var dn = typeof iennDisplayName === "function" && iennDisplayName(p.name); if (dn && dn !== p.name) { p.feedName = p.feedName || p.name; p.name = dn; } if (typeof iennDisplayBotanical === "function" && p.botanical) p.botanical = iennDisplayBotanical(p.botanical); return p; });
+  function publishInventory(d) {   // Curated Sets (preview): share the raw ?view=inventory reply, including any `sets`
+    if (!d || typeof d !== "object") return;
+    try { window.IENN_LAST_INVENTORY = d; document.dispatchEvent(new CustomEvent("ienn-inventory", { detail: d })); } catch (e) {}
+  }
+  function use(l, msg, d, quick) { publishInventory(d); BASELINE = IENNStock.hasBaseline(d, l); PLANTS = sortPlants(IENNStock.view(l, IENNStock.hasBaseline(d, l)).filter(function (p) { return !(typeof iennHidden === "function" && iennHidden(p)); })).map(function (p) { var dn = typeof iennDisplayName === "function" && iennDisplayName(p.name); if (dn && dn !== p.name) { p.feedName = p.feedName || p.name; p.name = dn; } if (typeof iennDisplayBotanical === "function" && p.botanical) p.botanical = iennDisplayBotanical(p.botanical); return p; });
     PLANTS = dedupeShown(PLANTS);   // display-name overrides; id/fullName keep the feed name for cart + orders
     if (!quick) { stale = false; prefill(); reconcile(); flushQueued(); }
     var sig = JSON.stringify([BASELINE, PLANTS]); if (sig !== lastSig) { lastSig = sig; render(); } else { update(); infos.forEach(function (f) { f(); }); }   // same data: keep the grid as is (buttons repainted in place)
