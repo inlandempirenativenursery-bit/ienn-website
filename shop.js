@@ -31,8 +31,8 @@
   function shownSize(z) { return inStock(z) || youngReq(z); }   // sizes shown on the card front: in-stock sizes + requestable young-stock sizes
   function keepSize(z) { return inStock(z) || youngReq(z); }    // tray lines kept on reconcile
   function hasStock(p) { return p.sizes.some(inStock); }
-  function sortPlants(a) {   // stable: plants with inventory before zero-inventory ones; within each group photo first, then feed order (feed-order.js)
-    return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : 1, f: p.image ? 0 : 1 }; })
+  function sortPlants(a) {   // stable: in-stock first, then "Available on request", then Back soon/unavailable; within each group photo first, then feed order (feed-order.js)
+    return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : p.sizes.some(youngReq) ? 1 : 2, f: p.image ? 0 : 1 }; })
       .sort(function (x, y) { return x.s - y.s || x.f - y.f || x.i - y.i; }).map(function (x) { return x.p; });
   }
   function split(full) { var m = /^(.*?)\s*\((.*)\)\s*$/.exec(full || ""); return m ? [m[1], m[2]] : [String(full || "").trim(), ""]; }
