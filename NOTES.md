@@ -1,8 +1,8 @@
-Status: PREVIEW — unlinked, noindex; copy final; five-stage submit moment built in the preview; waiting on Lobo's production endpoint and Eric's yes. Not live.
+Status: PREVIEW — unlinked, noindex; copy final; five-stage submit moment with Yuki's redrawn frames built in the preview; waiting on Lobo's production endpoint and Eric's yes. Not live.
 
 # Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36aa36f12d72405344e942--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b36abab3b74fdcc43be1ff5--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -25,13 +25,13 @@ Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into th
 ## Submit moment
 Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /workspace/yuki/2026-12-31-planting-help/submit-moment-concept.md.
 - Starts only after a successful submit (or the empty-endpoint preview confirmation). The confirmation appears immediately and never waits for the animation. On an error, nothing plays.
-- Eric asked for a slower grow with more steps (Dec 31, 11:14 AM PT). The pin fades into the existing pixel sprout at 0.4 s, then small at 1.25 s, medium at 2.1 s, budding at 3.0 s and flowering at 3.9 s. The seasonal label appears at 4.7 s. Each stage uses a 320 ms eased fade and then holds.
-- All small, medium, budding and flowering frames, for every season, are Yuki's own exports from /workspace/yuki/2026-12-31-planting-help/pixel-src/seasonal/seasonal-frames.json. No frames were derived. Tapping the grown plant three times brings one pollinator, once per visit.
+- Eric asked for a slower grow with more steps (Dec 31, 11:14 AM PT). With Yuki's 11:21 AM PT timings: the pin fades into the existing pixel sprout at 300 ms, then small at 1100 ms, medium at 1900 ms, budding at 2700 ms and flowering at 3700 ms. The flowering plant stays, and the seasonal label appears after the flowering hold at 4800 ms. Each stage uses a 180 ms eased crossfade, included in its hold.
+- All small, medium, budding and flowering frames, for every season, are Yuki's own exports from /workspace/yuki/2026-12-31-planting-help/pixel-src/seasonal/seasonal-frames.json. Updated to Yuki's redrawn small, medium and budding frames. No frames were derived. The sprout art is unchanged and is displayed at the same 3 px per art pixel as the other frames. Tapping the grown plant three times brings one pollinator, once per visit.
 - With prefers-reduced-motion, the grown plant, label and confirmation appear at once, and the pollinator appears still.
 - ?season=winter|spring|summer|fall or ?month=1..12 previews a season; season takes precedence.
 - Background is a plain sand panel, as in Yuki's prototype, with no address and no satellite tile. No replay button, sound or confetti.
 - planting-help-moment.js loads asynchronously after the page loads. Art is inline SVG; no image requests.
-- Five-stage check with mocked submits at 390x844 across all four seasons: 0 errors, no overflow. The thank-you was painted 32–35 ms after the mocked success. Screenshots and recording: preview-shots/submit-moment-*.
+- Five-stage check with mocked submits at 390x844 across all four seasons: 0 errors, no overflow. The thank-you was painted 32–34 ms after the mocked success. Each stage's drawn height was greater than the previous stage's in every season. Screenshots and recording: preview-shots/submit-moment-*.
 
 ## Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
