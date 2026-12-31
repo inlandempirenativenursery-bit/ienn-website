@@ -46,7 +46,7 @@ assert.ok(!careHtml.includes('Care sheets are shown only for plants with Eric-ap
 assert.ok(!careHtml.includes('This page has no shop or checkout.'));
 assert.ok(careHtml.includes('id="care-disclaimer"'));
 assert.ok(careHtml.includes('care-disclaimer'));
-assert.ok(careHtml.includes("Care info is general guidance for Inland Empire gardens. Every yard is different, so adjust to your sun, soil and water. Questions? Reach out and we'll help."));
+assert.ok(careHtml.includes('Care info is general guidance for Inland Empire gardens. Every yard is different, so adjust to your sun, soil and water. Questions? Call or text <a href="tel:+19093330550">(909)&nbsp;333&#8209;0550</a> · Email <a href="mailto:plants@inlandempirenativenursery.com">plants@inlandempirenativenursery.com</a>.'));
 
 const pickup = fs.readFileSync(path.join(root, 'pickup-info.html'), 'utf8');
 assert.ok(pickup.includes('<h2 id="faq-title">Ordering &amp; Pickup</h2>'));

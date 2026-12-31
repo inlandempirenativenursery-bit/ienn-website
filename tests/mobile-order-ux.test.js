@@ -2,7 +2,7 @@
    1) "Available on request" young stock (qty 0 + canRequest) is recognised and capped at the young stock on hand (never shown);
       in-stock sizes keep the hard cap at ready qty; untracked 2"/Tree pot are never "young request".
    2) shop.js shows retail-ready sizes only, as plain size buttons; no legacy request labels on cards or in the tray.
-   3) order.html checkout drawer (and the rest of order.html) says "Call or text us" beside (909) 333-0550, no "Call or text Andrew".
+   3) order.html checkout drawer (and the rest of order.html) says the standard contact line (Dec 31, 2026) beside (909) 333-0550, no "Call or text Andrew".
    4) Mobile polish CSS: Add to tray / size chips >= 44 px, bottom clearance while the tray bar shows, search button steps aside.
    5) Option B Plant Health & Pickup Policy still in both spots; no exact pickup street address. */
 const assert = require('assert');
@@ -53,9 +53,9 @@ const order = read('order.html');
 const drawer = order.slice(order.indexOf('id="checkout"'), order.indexOf('<footer'));
 ok(!/call or text andrew/i.test(order), 'no "Call or text Andrew" left on order.html');
 ok(!/andrew/i.test(drawer), 'checkout drawer no longer names Andrew');
-ok((drawer.match(/Call or text us: <a class="contact-tel" href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a>/g) || []).length === 1, 'drawer fine print: "Call or text us" beside (909) 333-0550');
-ok(/call\/text us at <a href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a>/.test(drawer), 'drawer contact line: "call/text us at" (909) 333-0550');
-ok((order.match(/Call or text us/g) || []).length === 3, 'confirmation, drawer and footer all say "Call or text us"');
+ok((drawer.match(/Questions\? Call or text <a class="contact-tel" href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a>/g) || []).length === 1, 'drawer fine print: standard contact line beside (909) 333-0550');
+ok(/class="fine-print tray-contact">Questions\? Call or text <a href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a> · Email <a href="mailto:plants@inlandempirenativenursery.com">/.test(drawer), 'drawer contact line: standard phone and email');
+ok((order.match(/Call or text <a class="contact-tel"/g) || []).length === 3 && !order.includes("Andrew will email"), 'confirmation, drawer and footer use the standard contact line; no Andrew');
 
 // ---- 4. mobile polish CSS + search
 const css = read('shop.css');
