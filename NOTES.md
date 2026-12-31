@@ -2,8 +2,8 @@ Status: PREVIEW — waiting on Eric's yes; not live.
 
 # Agent-readable plant catalog: per-size availability (Dec 31, 2026)
 
-Preview: (pending deploy)
-Draft PR: (pending)
+Preview: https://6b36909a79f098bde222b349--ienn-pr62-preview-1106.netlify.app/order.html
+Draft PR: #113 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/113
 Branch: preview/catalog-per-size-1231
 Rollback: origin/main b014dd8 (nothing is live from this branch; to undo after a future merge, revert the merge commit on main).
 
@@ -24,3 +24,8 @@ It is a snapshot written at build time. To refresh:
 3. Review `git diff`, run `node tests/build-catalog.test.js`, then ship through the normal path: draft preview -> Eric's OK -> merge.
 No automation commits to main. A future scheduled job could open a PR with the refreshed catalog for review; not built.
 
+## Verification (Dec 31, 2026, analytics + GoatCounter blocked, script.google.com POSTs blocked)
+- Raw HTML of preview index.html and order.html: 32 plants each inside <noscript>, with per-size availability. No prices, stock counts or address in the block.
+- 24 size labels checked against the preview cards by selecting each size: all match.
+- order.html at 390x844 with JavaScript on, full page, animations disabled, preview banner hidden: pixel-identical to live (0 differing pixels). 0 page errors.
+- Tests: no new failures; the same 6 pre-existing failures (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins). tests/build-catalog.test.js passes.
