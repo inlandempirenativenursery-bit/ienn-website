@@ -22,15 +22,16 @@ const rows = catalog(feed);
 const byName = Object.fromEntries(rows.map((r) => [r.name, r]));
 ok(byName["Datura"], "display name mapping applied (Sacred datura -> Datura)");
 ok(!byName["Coyote brush"], "hidden plant skipped");
-ok(byName["Datura"].availability.join() === "Only a few left,Available on request", "low stock and request words per size");
-ok(byName["Datura"].sizes.join() === "4-inch,1-gal", "shown sizes only: " + byName["Datura"].sizes);
-ok(byName["California buckwheat"].availability.join() === "Available on request" && byName["California buckwheat"].sizes.join() === "2-inch", "counted 2-inch young stock shown as request");
+ok(byName["Datura"].availability.join() === "Only a few left", "low stock word; on-request 1-gal not listed");
+ok(byName["Datura"].sizes.join() === "4-inch", "retail-ready sizes only: " + byName["Datura"].sizes);
+ok(byName["California buckwheat"].sizes.length === 0 && byName["California buckwheat"].avail === "Coming soon", "plant with only a young-stock 2-inch is Coming soon");
 ok(byName["Desert marigold"].avail === "Coming soon" && byName["Desert marigold"].sizes.length === 0, "unavailable word");
 const sample = render(rows, "December 31, 2026");
 ok(sample.includes("A &amp; B &lt;test&gt;") && sample.includes("Genus &lt;species&gt;"), "HTML escaped");
 ok(!sample.includes("$"), "no prices in sample");
-ok(sample.includes("<li>Narrowleaf milkweed — <i>Asclepias fascicularis</i> — 4-inch: In stock; 1-gal: Available on request</li>"), "each size has its own availability (milkweed)");
-ok(sample.includes("<li>Datura — <i>Datura wrightii</i> — 4-inch: Only a few left; 1-gal: Available on request</li>"), "low stock rendered per size");
+ok(sample.includes("<li>Narrowleaf milkweed — <i>Asclepias fascicularis</i> — 4-inch: In stock</li>"), "on-request 1-gal hidden (milkweed)");
+ok(sample.includes("<li>Datura — <i>Datura wrightii</i> — 4-inch: Only a few left</li>"), "low stock rendered per size");
+ok(!sample.includes("Available on request"), "no Available on request in the catalog");
 ok(sample.includes("<li>Desert marigold — <i>Baileya multiradiata</i> — Coming soon</li>"), "no shown sizes rendered as Coming soon");
 ok(sample.includes("&lt;b&gt;&amp;&lt;/b&gt;: In stock"), "size name escaped");
 const unknown = render(catalog({ countDate: null, plants: [{ name: "Unknown", botanical: "U", sizes: [{ key: "1 gal", qty: null }] }] }), "December 31, 2026");
@@ -52,7 +53,7 @@ for (const f of ["index.html", "order.html"]) {
   ok(!/Sizes: /.test(block), f + " uses per-size availability");
   for (const line of block.match(/<li>.*<\/li>/g) || []) {
     const last = line.replace(/<\/li>$/, "").split(" — ").pop();
-    ok(last === "Coming soon" || last.split("; ").every((x) => /^.+: (In stock|Only a few left|Available on request|We'll confirm availability)$/.test(x)), f + " per-size line: " + line);
+    ok(last === "Coming soon" || last.split("; ").every((x) => /^.+: (In stock|Only a few left|We'll confirm availability)$/.test(x)), f + " per-size line: " + line);
   }
   ok(/as of [A-Z][a-z]+ \d{1,2}, \d{4}/.test(block) && /live shop/.test(block), f + " has as-of date and live shop pointer");
   ok(!/display\s*:\s*none|ienn-catalog[^>]*hidden/.test(block), f + " no hidden-text tricks");
