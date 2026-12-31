@@ -6,7 +6,7 @@
      COPY: the main place customer-facing text lives.
      Source: Yuki's copy draft v2, pasted exactly as written:
        /workspace/yuki/2026-12-31-planting-help/copy.md
-     page.headline keeps the brief's wording until Eric picks headline A, B or C.
+     page.headline is option A, picked by Eric.
      photo_hint_multi is stored but intentionally unused (the form takes one photo).
      nav.planting_help / footer.planting_help are intentionally NOT rendered:
      this page stays unlinked until Eric says yes.
@@ -17,8 +17,8 @@
     "nav.planting_help": "Planting Help",   // not rendered (unlinked)
     "footer.planting_help": "Planting Help",   // not rendered (unlinked)
     "page.eyebrow": "PLANTING HELP",
-    "page.headline": "Send a photo of your spot, and we'll suggest native plants that fit.",   // from the brief; PENDING ERIC PICK of headline A, B or C
-    "page.headline.status": "PENDING ERIC PICK (A/B/C)",   // internal note, not rendered
+    "page.headline": "Drop a pin on your spot, and we'll suggest native plants that fit.",   // option A, picked by Eric
+    "page.headline.status": "Eric picked A",   // internal note, not rendered
     "page.subhead": "Share a pin and a few details, and a native plant designer will put together a planting concept for your yard.",
     "page.how.eyebrow": "HOW IT WORKS",
     "page.how.1.title": "Share your spot",

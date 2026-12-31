@@ -1,8 +1,8 @@
-Status: PREVIEW — unlinked, noindex; Yuki's copy v2 applied; waiting on Eric's headline pick (A/B/C), Lobo's production endpoint, and Eric's yes. Not live.
+Status: PREVIEW — unlinked, noindex; Yuki's copy v2 applied; headline set (option A, picked by Eric); waiting on Lobo's production endpoint and Eric's yes. Not live.
 
 # Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36a535adab555f6f096b68--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b36a6641ca2fa7e3244e80d--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -13,7 +13,7 @@ Status: PREVIEW — unlinked, noindex; Yuki's copy v2 applied; waiting on Eric's
 ## Copy
 Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into the COPY object at the top of planting-help.js. Its keys match the labels in:
 /workspace/yuki/2026-12-31-planting-help/copy.md
-- page.headline keeps the brief's wording for now, until Eric picks headline A, B or C. The internal page.headline.status note is not rendered.
+- page.headline is option A, which Eric picked: "Drop a pin on your spot, and we'll suggest native plants that fit." The start button reads "Start with your spot". The internal page.headline.status note is not rendered.
 - "Free to request." was removed entirely. The submit button reads "Request".
 - The photo is optional and the form takes one photo; it uses step3.photo.hint. photo_hint_multi is stored but unused.
 - The confirmation shows confirm.a.title / confirm.a.body (Yuki's recommended option A). CONFIRM_OPTION switches to "b".
