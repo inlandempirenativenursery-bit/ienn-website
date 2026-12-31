@@ -1,8 +1,8 @@
-Status: PREVIEW — unlinked, noindex; Yuki's copy v2 applied; interim headline from Eric, pending Yuki's final wording; waiting on Lobo's production endpoint and Eric's yes. Not live.
+Status: PREVIEW — unlinked, noindex; copy final (Yuki's copy v2 with option 3 hero, picked by Eric); waiting on Lobo's production endpoint and Eric's yes. Not live.
 
 # Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36a698f2ea8a31051a4a25--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b36a7005d94d863efaf76df--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -13,7 +13,7 @@ Status: PREVIEW — unlinked, noindex; Yuki's copy v2 applied; interim headline 
 ## Copy
 Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into the COPY object at the top of planting-help.js. Its keys match the labels in:
 /workspace/yuki/2026-12-31-planting-help/copy.md
-- page.headline is an interim headline from Eric, pending Yuki's final wording: "Reimagine your home with native plants." The start button reads "Start with your spot". The internal page.headline.status note is not rendered.
+- Final hero copy: Eric picked Yuki's option 3 at 11:02 AM PT. page.headline: "Reimagine your garden with California natives." page.subhead: "Tell us about your spot, and we'll suggest plants that fit." page.cta: "Begin". The internal page.headline.status note is final and is not rendered.
 - "Free to request." was removed entirely. The submit button reads "Request".
 - The photo is optional and the form takes one photo; it uses step3.photo.hint. photo_hint_multi is stored but unused.
 - The confirmation shows confirm.a.title / confirm.a.body (Yuki's recommended option A). CONFIRM_OPTION switches to "b".

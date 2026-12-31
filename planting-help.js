@@ -6,7 +6,7 @@
      COPY: the main place customer-facing text lives.
      Source: Yuki's copy draft v2, pasted exactly as written:
        /workspace/yuki/2026-12-31-planting-help/copy.md
-     page.headline is an interim headline from Eric, pending Yuki's final wording.
+     page.headline, page.subhead and page.cta are final: Yuki's option 3, picked by Eric Dec 31 at 11:02 AM PT.
      photo_hint_multi is stored but intentionally unused (the form takes one photo).
      nav.planting_help / footer.planting_help are intentionally NOT rendered:
      this page stays unlinked until Eric says yes.
@@ -17,9 +17,9 @@
     "nav.planting_help": "Planting Help",   // not rendered (unlinked)
     "footer.planting_help": "Planting Help",   // not rendered (unlinked)
     "page.eyebrow": "PLANTING HELP",
-    "page.headline": "Reimagine your home with native plants.",   // interim headline from Eric, pending Yuki's final wording
-    "page.headline.status": "interim, pending Yuki's final wording",   // internal note, not rendered
-    "page.subhead": "Share a pin and a few details, and a native plant designer will put together a planting concept for your yard.",
+    "page.headline": "Reimagine your garden with California natives.",   // final: option 3, picked by Eric
+    "page.headline.status": "final",   // internal note, not rendered
+    "page.subhead": "Tell us about your spot, and we'll suggest plants that fit.",
     "page.how.eyebrow": "HOW IT WORKS",
     "page.how.1.title": "Share your spot",
     "page.how.1.body": "Drop a pin. A photo helps, if you have one.",
@@ -28,7 +28,7 @@
     "page.how.3.title": "Plant it yourself",
     "page.how.3.body": "Your concept comes with a simple planting guide.",
     "page.privacy": "We only use your address to design your spot.",
-    "page.cta": "Start with your spot",
+    "page.cta": "Begin",
     "form.progress": "Step {n} of 4",
     "form.back": "Back",
     "form.next": "Next",
