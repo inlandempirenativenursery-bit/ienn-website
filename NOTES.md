@@ -1,3 +1,25 @@
-Status: PREVIEW — waiting on Eric's yes (sent to Kobe Dec 30). Not live.
+Status: PREVIEW — waiting on Eric's yes; not live.
 
-Shop sort fix: in-stock plants first, then "Available on request", then Back soon/unavailable. Preview: https://6b3589f7cf25170fc9c288e2--ienn-pr62-preview-1106.netlify.app/order.html . Rollback: origin/main 4b8e2b8.
+# Agent-readable plant pages, step 1 (Dec 31, 2026)
+
+Preview: (pending deploy)
+Draft PR: (pending)
+Branch: preview/agent-readable-1231
+Rollback: origin/main 99af081 (nothing is live from this branch; to undo after a future merge, revert the merge commit on main).
+
+## What changed
+- index.html and order.html: a plain-text plant catalog inside a `<noscript>` block placed right after `#plant-list`, between `<!-- CATALOG:START -->` and `<!-- CATALOG:END -->`. Each line: common name, botanical name, sizes shown on the card, availability word. Plus an "as of <date>" line and a link to the live shop.
+- No prices, no stock counts, no addresses. Names use the site's own display-name mapping; hidden plants are skipped; sizes mirror the card (untracked 2" / Tree pot on-request sizes are not listed).
+- Unavailable plants use the card's own word "Coming soon" (the shop cards do not say "Back soon"; that wording is only on Curated Sets).
+- robots.txt (allow all, points to sitemap) and sitemap.xml (/, order.html, about.html, credits.html on the www host; confirm, pickup-info, plant-care and /care/ are noindex and left out).
+- No JS/CSS touched, so no cache tags bumped.
+
+## Why this is not cloaking
+`<noscript>` content is shown to any browser with JavaScript off and is present in the raw HTML for every client. Nothing is hidden from users and shown only to crawlers, and no CSS hides it. With JavaScript on, browsers do not render `<noscript>` contents, so shoppers see the unchanged shop.
+
+## How the catalog stays current
+It is a snapshot written at build time. To refresh:
+1. On this branch (or a new preview branch from main): `node tools/build-catalog.js` (fetches the live feed, read-only, and rewrites the marked region in both pages).
+2. `node tools/build-catalog.js --check` exits 1 if the pages are out of date with the feed (ignores the date line).
+3. Review `git diff`, run `node tests/build-catalog.test.js`, then ship through the normal path: draft preview -> Eric's OK -> merge.
+No automation commits to main. A future scheduled job could open a PR with the refreshed catalog for review; not built.
