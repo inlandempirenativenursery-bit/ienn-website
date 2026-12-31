@@ -3,43 +3,38 @@
   "use strict";
 
   /* ======================================================================
-     COPY: the ONLY place customer-facing text lives.
-     Keys match the labels in Yuki's copy file 1:1:
+     COPY: the main place customer-facing text lives.
+     Source: Yuki's copy draft v2, pasted exactly as written:
        /workspace/yuki/2026-12-31-planting-help/copy.md
-     PLACEHOLDER COPY for now: Eric still has open questions (headline wording,
-     the 48-hour promise, "Free to request."). Only the brief's headline and
-     privacy line are set as given. When Yuki's final copy is approved, paste
-     each value onto the matching key.
-     Lines marked PLACEHOLDER / PENDING ERIC are easy to change or remove.
+     page.headline keeps the brief's wording until Eric picks headline A, B or C.
+     photo_hint_multi is stored but intentionally unused (the form takes one photo).
      nav.planting_help / footer.planting_help are intentionally NOT rendered:
      this page stays unlinked until Eric says yes.
      thanks.* is the automatic thank-you message (sent by Lobo's endpoint, not
      shown on this page); kept here so the key set stays 1:1.
      ====================================================================== */
   var COPY = {
-    "nav.planting_help": "Planting Help",          // not rendered (unlinked)
-    "footer.planting_help": "Planting Help",       // not rendered (unlinked)
-    "page.eyebrow": "Planting Help",
-    "page.headline": "Send a photo of your spot, and we'll suggest native plants that fit.",   // from the brief
-    "page.subhead": "",                              // PLACEHOLDER: empty until final copy
-    "page.how.eyebrow": "",                          // PLACEHOLDER
-    "page.how.1.title": "",                          // PLACEHOLDER
-    "page.how.1.body": "",                           // PLACEHOLDER
-    "page.how.2.title": "",                          // PLACEHOLDER
-    "page.how.2.body": "",                           // PLACEHOLDER
-    "page.how.3.title": "",                          // PLACEHOLDER
-    "page.how.3.body": "",                           // PLACEHOLDER
-    "page.privacy": "We only use your address to design your spot.",   // from the brief
-    "page.cta": "Start",
-    "page.free_note": "",                            // PENDING ERIC: "Free to request." not shown until he decides
-
+    "nav.planting_help": "Planting Help",   // not rendered (unlinked)
+    "footer.planting_help": "Planting Help",   // not rendered (unlinked)
+    "page.eyebrow": "PLANTING HELP",
+    "page.headline": "Send a photo of your spot, and we'll suggest native plants that fit.",   // from the brief; PENDING ERIC PICK of headline A, B or C
+    "page.headline.status": "PENDING ERIC PICK (A/B/C)",   // internal note, not rendered
+    "page.subhead": "Share a pin and a few details, and a native plant designer will put together a planting concept for your yard.",
+    "page.how.eyebrow": "HOW IT WORKS",
+    "page.how.1.title": "Share your spot",
+    "page.how.1.body": "Drop a pin. A photo helps, if you have one.",
+    "page.how.2.title": "We design",
+    "page.how.2.body": "Native plants chosen to fit your spot.",
+    "page.how.3.title": "Plant it yourself",
+    "page.how.3.body": "Your concept comes with a simple planting guide.",
+    "page.privacy": "We only use your address to design your spot.",
+    "page.cta": "Start with your spot",
     "form.progress": "Step {n} of 4",
     "form.back": "Back",
     "form.next": "Next",
-    "form.submit": "Send",
+    "form.submit": "Request",
     "form.optional": "Optional",
-    "form.privacy": "We only use your address to design your spot.",   // from the brief
-
+    "form.privacy": "We only use your address to design your spot.",
     "step1.title": "Where's the spot?",
     "step1.use_location": "Use my location",
     "step1.or": "or",
@@ -49,17 +44,16 @@
     "step1.pin_hint": "Drag the pin to your spot",
     "step1.location_denied": "No problem. Type an address or cross streets instead.",
     "step1.error.missing": "Add a pin, an address, or cross streets so we can find the spot.",
-
     "step2.title": "Which part of the yard?",
     "step2.front": "Front",
     "step2.back": "Back",
     "step2.side": "Side",
     "step2.error.missing": "Choose front, back, or side.",
-
     "step3.title": "Anything else that helps?",
-    "step3.photo.label": "A photo of the spot (optional)",
+    "step3.photo.label": "A photo of the spot",
     "step3.photo.button": "Add a photo",
-    "step3.photo.hint": "",                          // PLACEHOLDER
+    "step3.photo.hint": "A photo helps, if you have one.",
+    "photo_hint_multi": "Up to three photos help, if you have them.",   // UNUSED alternate; use only if Eric wants multi-photo
     "step3.water.label": "Water nearby",
     "step3.water.hose": "Hose",
     "step3.water.drip": "Drip",
@@ -67,13 +61,16 @@
     "step3.water.unsure": "Not sure",
     "step3.budget.label": "Budget for plants",
     "step3.budget.under": "Under $500",
-    "step3.budget.mid": "$500-1,500",
+    "step3.budget.mid": "$500–1,500",
     "step3.budget.over": "$1,500+",
     "step3.notes.label": "Something you love, or anything that must stay or go",
-    "step3.notes.placeholder": "",
+    "step3.notes.placeholder": "A plant or color you love, a tree to keep, a patch to replace",
     "step3.share_photos": "OK to share photos of my yard (no address)",
-
     "step4.title": "Where should we send it?",
+    "step4.name.label": "Your name",
+    "step4.name.optional": "Optional",
+    "step4.name.placeholder": "First name is fine",
+    "step4.name.helper": "So we know who we're writing back to.",
     "step4.email.label": "Email",
     "step4.or": "or",
     "step4.phone.label": "Phone",
@@ -81,7 +78,6 @@
     "step4.error.missing": "Add an email or a phone number so we can send it.",
     "step4.error.email": "That email doesn't look quite right.",
     "step4.error.phone": "That phone number doesn't look quite right.",
-
     "form.error.send": "That didn't go through. Please try once more.",
     // Server error codes from the intake endpoint, mapped to gentle messages. Input is always kept.
     "form.error.missing_location": "Add a pin, an address, or cross streets so we can find the spot.",
@@ -96,19 +92,15 @@
     "form.error.busy": "We're a little busy right now. Please try again in a moment.",
     "form.error.server": "That didn't go through. Please try once more.",
     "confirm.reference": "Reference:",
-    "form.honeypot": "",                             // hidden field, no visible label
-
-    // On-page confirmation. PENDING ERIC: the 48-hour promise. Placeholder text per the brief.
+    "form.honeypot": "",   // hidden field, no visible label, no captcha
     "confirm.a.title": "Thank you.",
     "confirm.a.body": "We'll get back to you within 48 hours.",
-    "confirm.b.title": "",
-    "confirm.b.body": "",
-
-    // Automatic thank-you (Lobo's endpoint sends it; not shown on this page).
-    "thanks.a.email_subject": "",
-    "thanks.a.body": "",
-    "thanks.b.email_subject": "",
-    "thanks.b.body": ""
+    "confirm.b.title": "Got it.",
+    "confirm.b.body": "Your spot is with us, and we'll get back to you within 48 hours.",
+    "thanks.a.email_subject": "Thank you from Inland Empire Native Nursery",
+    "thanks.a.body": "Thank you for sharing your spot. We'll get back to you within 48 hours. Winter is a good time to plant California natives, while the days are cool and the rains come.",
+    "thanks.b.email_subject": "We have your planting request",
+    "thanks.b.body": "Thank you. We have your request and will get back to you within 48 hours. These cool, rainy months are a good time to plant natives in the Inland Empire.",
   };
   // Which confirmation option the page shows: "a" (Yuki's recommended option) or "b".
   var CONFIRM_OPTION = "a";
@@ -136,6 +128,7 @@
   });
   $("ph-address").placeholder = COPY["step1.address.placeholder"];
   $("ph-notes").placeholder = COPY["step3.notes.placeholder"];
+  $("ph-name").placeholder = COPY["step4.name.placeholder"];
   document.querySelector("#ph-confirm-title").setAttribute("data-copy", "confirm." + CONFIRM_OPTION + ".title");
   document.querySelector("#ph-confirm p").setAttribute("data-copy", "confirm." + CONFIRM_OPTION + ".body");
   $("ph-confirm-title").textContent = COPY["confirm." + CONFIRM_OPTION + ".title"];

@@ -71,7 +71,6 @@ body { background: var(--ph-cream); }
 .ph-btn-secondary { background: #fff; color: var(--ph-sage); border-color: var(--ph-sage); width: 100%; }
 .ph-btn:focus-visible, .ph-choice:focus-visible, .ph-back:focus-visible, .ph-link-btn:focus-visible { outline: 3px solid var(--ph-lilac); outline-offset: 2px; }
 .ph-start { margin-top: 0.2rem; }
-.ph-free { text-align: center; margin-top: 0.7rem; font-size: 0.9rem; color: var(--ph-sage); font-weight: 500; }
 .ph-privacy { margin-top: 0.9rem; font-size: 0.84rem; color: var(--ph-muted); text-align: center; }
 
 .ph-progress-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }

@@ -1,8 +1,8 @@
-Status: PREVIEW — unlinked, noindex; waiting on Yuki's copy, Lobo's endpoint, and Eric's yes. Not live.
+Status: PREVIEW — unlinked, noindex; Yuki's copy v2 applied; waiting on Eric's headline pick (A/B/C), Lobo's production endpoint, and Eric's yes. Not live.
 
 # Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36a27c17260e0e9f57c414--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b36a535adab555f6f096b68--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -11,15 +11,16 @@ Status: PREVIEW — unlinked, noindex; waiting on Yuki's copy, Lobo's endpoint, 
 - Phase 2 (the dossier script) is not part of this work.
 
 ## Copy
-Placeholder copy for now. Eric still has open questions about the headline wording, the 48-hour promise, and "Free to request."
-All customer-facing strings live in the `COPY` object at the top of `planting-help.js`. Its keys match the labels in Yuki's file 1:1, so her final copy can be pasted key by key:
-`/workspace/yuki/2026-12-31-planting-help/copy.md`
-- `page.headline` and `page.privacy` / `form.privacy` use the brief's wording.
-- Empty keys are hidden. The intro subhead, the How it works block, the photo hint, and `page.free_note` are empty placeholders. `page.free_note` is marked PENDING ERIC.
-- The confirmation shows `confirm.a.title` / `confirm.a.body` (Yuki's recommended option A). `CONFIRM_OPTION` switches to "b".
-- `nav.planting_help` and `footer.planting_help` exist as keys but are not rendered, because the page stays unlinked.
-- `thanks.*` is the automatic thank-you that Lobo's endpoint sends. It is not shown on the page.
-- Screen 4 has an optional Name field from the build brief. Yuki's key list has no name key.
+Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into the COPY object at the top of planting-help.js. Its keys match the labels in:
+/workspace/yuki/2026-12-31-planting-help/copy.md
+- page.headline keeps the brief's wording for now, until Eric picks headline A, B or C. The internal page.headline.status note is not rendered.
+- "Free to request." was removed entirely. The submit button reads "Request".
+- The photo is optional and the form takes one photo; it uses step3.photo.hint. photo_hint_multi is stored but unused.
+- The confirmation shows confirm.a.title / confirm.a.body (Yuki's recommended option A). CONFIRM_OPTION switches to "b".
+- nav.planting_help and footer.planting_help exist as keys but are not rendered, because the page stays unlinked.
+- thanks.* is the automatic thank-you that Lobo's endpoint sends. It is not shown on the page, and changing it here does not change what the endpoint sends.
+- No submit-moment concept was built; it is on hold.
+- v2 check at 390x844: mocked submit only, no new staging submits; 0 errors, no horizontal overflow, v2 copy rendered.
 - No AI, bot, chatbot, concierge, or landscape architect wording. No pickup street address.
 
 ## Map tiles
@@ -82,7 +83,7 @@ Two real submits to the staging id only, both with notes "TEST — Robo preview"
 2. Cross streets only, front, not sure, 1500+, phone 909-555-0142 gave `PH-20261231-jb3e`.
 
 ## Notes for Lobo / Yuki
-- The photo input takes one photo, while Yuki's hint says "One to three photos." Supporting more than one needs a payload change (for example a `photos` array). Decide before final copy.
+- The photo input takes one photo, and Yuki's v2 single-photo hint is in use. Yuki notes the backend accepts up to 3 photos; supporting more needs a frontend payload change if Eric wants multi-photo.
 - When a pin comes from GPS, `addressText` is empty unless the person typed something.
 - For cross streets typed without picking a suggestion, the same text goes in both `addressText` and `crossStreets`.
 

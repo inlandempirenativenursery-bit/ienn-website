@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-  <link rel="stylesheet" href="planting-help.css?v=ph1231">
+  <link rel="stylesheet" href="planting-help.css?v=ph1231v2">
   <style>
     /* Header and footer styles copied from about.html so this page matches the site. */
     :root {
@@ -171,7 +171,6 @@
         <li><strong data-copy="page.how.3.title"></strong><span data-copy="page.how.3.body"></span></li>
       </ol>
       <button type="button" class="ph-btn ph-btn-primary ph-start" id="ph-start" data-copy="page.cta"></button>
-      <p class="ph-free" data-copy="page.free_note"></p>
       <p class="ph-privacy" data-copy="page.privacy"></p>
     </section>
 
@@ -263,8 +262,9 @@
       <!-- Screen 4 -->
       <section class="ph-step" data-step="4" aria-labelledby="ph-t4" hidden>
         <h2 id="ph-t4" tabindex="-1" data-copy="step4.title"></h2>
-        <label class="ph-label" for="ph-name">Name <span class="ph-optional-inline" data-copy="form.optional"></span></label>
-        <input type="text" id="ph-name" autocomplete="name" maxlength="120">
+        <label class="ph-label" for="ph-name"><span data-copy="step4.name.label"></span> <span class="ph-optional-inline" data-copy="step4.name.optional"></span></label>
+        <input type="text" id="ph-name" autocomplete="name" maxlength="120" aria-describedby="ph-name-help">
+        <p class="ph-hint" id="ph-name-help" data-copy="step4.name.helper"></p>
         <label class="ph-label" for="ph-email" data-copy="step4.email.label"></label>
         <input type="email" id="ph-email" autocomplete="email" inputmode="email" maxlength="200">
         <p class="ph-or"><span data-copy="step4.or"></span></p>
@@ -296,7 +296,7 @@
   <!-- Endpoint for Lobo's Apps Script web app. STAGING id for this preview. Empty string = preview mode (nothing is sent, payload logged to console). -->
   <script>window.IENN_PLANTING_HELP_ENDPOINT = window.IENN_PLANTING_HELP_ENDPOINT || "https://script.google.com/macros/s/AKfycbxeY9KZd2R_QC6EyYGoE1unwAuG-MtdOXIHfea00hY_8pP_WOncHKiN86wL7c7LZeUv/exec";</script>
   <script src="assets/leaflet/leaflet.js"></script>
-  <script src="planting-help.js?v=ph1231"></script>
+  <script src="planting-help.js?v=ph1231v2"></script>
   <script src="site-links.js?v=fb1224"></script>
   <script src="visit-count.js?v=vc1215pd"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "00379ec8474248f69ace426cd21d2126"}'></script><!-- End Cloudflare Web Analytics -->
