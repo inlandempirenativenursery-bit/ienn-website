@@ -119,10 +119,9 @@
     times.forEach(function (ms, i) {
       at(ms, STAGES[i], function () {
         frame(i);
-        if (i === frames.length - 1) { ready = true; plant.classList.add("is-ready"); }
+        if (i === frames.length - 1) { ready = true; plant.classList.add("is-ready"); label.classList.add("is-on"); }
       });
     });
-    at(4800, "label", function () { label.classList.add("is-on"); });
     if (reducedMq) {
       var change = function () { if (reducedMq.matches) still(); };
       if (reducedMq.addEventListener) reducedMq.addEventListener("change", change);
