@@ -1,4 +1,4 @@
-/* Unit tests: IENN "fun & delight" preview (Fresh on the bench, rotating thank-you blooms + pixel sprout, 1-tap trait filters). */
+/* Unit tests: IENN "fun & delight" preview (Fresh on the bench, rotating thank-you blooms + pixel sprout). */
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -60,7 +60,42 @@ ok(/btn\.textContent = "Added"/.test(js) && /is-added/.test(js), 'Add to tray sh
 ok(/minWidth = w \+ /.test(js) && /\.add-sprout\{position:absolute/.test(js), 'sprout is absolutely placed and width pinned: no layout shift');
 ok(/notify-sprout/.test(js) && !/notify-me\.js/.test(''), 'notify confirmation gets the sprout');
 // shop.js now preserves the feed's lowStock flag (covered by tests/low-stock-flag.test.js).
-for (const f of ['shop.css']) { let same = true; try { require('child_process').execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; } ok(same, f + ' unchanged vs origin/main (PR 100 / shop logic intact)'); }
+// Only legacy request-size styles may be removed from shop.css (Eric, Dec 31, 2026).
+const legacyCssRemoved = [
+  ".chip-request { border-style:dashed; color:#555; }",
+  ".chip-request[aria-pressed=\"true\"] { background:var(--cream); color:var(--sage-dark); border-style:solid; }",
+  ".chips .chip-request { border-style:dashed; }",
+  ".chips.nudge .chip:not(.chip-request) { border-color:var(--honey-edge); box-shadow:0 0 0 2px rgba(232,176,75,.45); }",
+  "/* ---- Mobile order UX (Dec 2026): \"Available on request\" young stock, 44 px tap targets, tray-bar clearance, search button clear of card controls ---- */",
+  ".chip-young { display:inline-flex; flex-direction:column; align-items:flex-start; justify-content:center; line-height:1.15; padding-top:0.2rem; padding-bottom:0.2rem; }",
+  ".chip-req-lbl { font-size:0.66rem; font-weight:700; opacity:.85; white-space:nowrap; }",
+  ".incart.req-tag { color:var(--sage-dark); }",
+  ".incart.req-tag::before { background:#8f7bb0; }",
+  ".tray-req { display:block; flex-basis:100%; font-size:0.78rem; font-weight:700; color:var(--sage-dark); }",
+  "/* request chips share the row like the others (desktop default flex-basis auto would wrap them onto their own rows) */",
+  ".card .chips .chip-young { flex: 1 1 calc(50% - 0.35rem); min-width: 0; padding-left: 0.4rem; padding-right: 0.3rem; }",
+  ".chip-young .chip-req-lbl { white-space: normal; }",
+  "/* cards offering a request size may need a little more room: grow instead of clipping the status line */",
+  ".grid > .card.has-young, .card.has-basics.has-young { height: auto; min-height: var(--card-h, 436px); }",
+  "/* \"Add request to tray\": brief highlight when the already-selected \"Available on request\" chip is tapped again */",
+  "@keyframes req-pulse { 0% { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 var(--honey-edge), 0 0 0 0 rgba(124,92,168,.65); } 40% { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 var(--honey-edge), 0 0 0 6px rgba(124,92,168,.35); } 100% { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 var(--honey-edge), 0 0 0 0 rgba(124,92,168,0); } }",
+  ".card .add.req-pulse { animation:req-pulse 1.1s ease-out; outline:3px solid #7c5ca8; outline-offset:2px; }",
+  "@media (prefers-reduced-motion: reduce) { .card .add.req-pulse { animation:none; outline:3px solid #7c5ca8; outline-offset:2px; } }"
+];
+function cssOnlyLegacyRequestCleanup() {
+  const diff = require('child_process').execSync('git diff --unified=0 origin/main -- shop.css', { cwd: root }).toString();
+  const added = '.chips.nudge .chip { border-color:var(--honey-edge); box-shadow:0 0 0 2px rgba(232,176,75,.45); }';
+  const comment = '/* ---- Mobile order UX (Dec 2026): 44 px tap targets, tray-bar clearance, search button clear of card controls ---- */';
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('@@')) continue;
+    const body = line.slice(1);
+    if (!body.trim()) continue;
+    if (line[0] === '-' && !legacyCssRemoved.includes(body)) return false;
+    if (line[0] === '+' && body !== added && body !== comment) return false;
+  }
+  return true;
+}
+ok(cssOnlyLegacyRequestCleanup(), 'shop.css unchanged vs origin/main except removal of legacy request-size styles (PR 100 / shop logic intact)');
 ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-delight.js never POSTs');
 
 // ---- 5. Add-to-tray sprout polish (Dec 24): 1.5 s hold, stock-cap adds, crisper sprout ----
@@ -79,47 +114,19 @@ ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-deligh
   const sproutRects = (D.ART.sprout.match(/<rect /g) || []).length;
   ok(sproutRects === 26 && /#7d9470/.test(D.ART.sprout) && /#5f7556/.test(D.ART.sprout), 'approved pixel sprout SVG art unchanged (same rects and colors)');
   for (const [f, h] of [['order.html', order], ['index.html', index]]) {
-    ok(h.includes('site-delight.js?v=sd1224c') && !h.includes('sd1224b'), f + ' cache-busts site-delight.js?v=sd1224c');
-    ok(h.includes('shop.css?v=cc1224') && h.includes('plant-search.js?v=ps1224') && h.includes('site-links.js?v=fb1224'), f + ' keeps shop.css cc1224, plant-search ps1224, site-links fb1224');
+    ok(h.includes('site-delight.js?v=cc1231b') && !h.includes('site-delight.js?v=sd1224c'), f + ' cache-busts site-delight.js?v=cc1231b');
+    ok(h.includes('shop.css?v=cc1231b') && h.includes('plant-search.js?v=cc1231b') && h.includes('site-links.js?v=fb1224'), f + ' loads shop.css and plant-search cc1231b, keeps site-links fb1224');
   }
 }
 
-// ---- 3. 1-tap trait filters ----
-eq(D.TRAITS.map(t => t[1]), ['Pollinators', 'Fragrant', 'Full sun', 'Low water'], 'exact 4 pill labels');
-ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(D.TRAITS.map(t => t[1]).join('') + index + js.replace(/\\u2713/g, '')), 'zero emoji in pills/feature code');
-eq(D.countLine(3), 'Showing 3 plants', 'species-match line');
-eq(D.countLine(1), 'Showing 1 plant', 'singular species-match line');
-eq(D.EMPTY_COPY, 'No plants match all selected traits\u2014tap a filter to broaden.', 'exact empty-state copy');
-ok(D.matchesAll(['pollinators', 'lowwater'], ['pollinators', 'lowwater']) && !D.matchesAll(['pollinators'], ['pollinators', 'lowwater']), 'multi-select is AND');
-ok(D.matchesAll([], []), 'no selection matches all');
-ok(/\.trait-filters\{display:flex;flex-wrap:nowrap;[^}]*overflow-x:auto;[^}]*-webkit-overflow-scrolling:touch/.test(js), 'single swipeable row, no wrapping');
-ok(/\.trait-pill\{[^}]*min-height:44px/.test(js), '44 px tap height');
-ok(/\.trait-pill\[aria-pressed=\\"true\\"\]\{background:#3F5143;[^}]*color:#f8f6f3\}/.test(js), 'active = deep forest sage fill, cream text');
-ok(/\.trait-pill\{[^}]*transition:[^}]*150ms/.test(js) && /\.trait-pill:active\{transform:scale\(0\.98\)\}/.test(js), '150 ms transition + 0.98 press scale');
-ok(/prefers-reduced-motion:reduce\)\{\.trait-pill\{transition:none\}\.trait-pill:active\{transform:none\}/.test(js), 'press scale honours reduced motion');
-ok(/list\.parentNode\.insertBefore\(bar, list\)/.test(js), 'filter row inserted directly above the plant grid (after the type tabs)');
-
-// verified trait map from data/plant-basics.js
-const ctx = {}; vm.createContext(ctx);
-vm.runInContext(read('data/plant-basics.js') + ';this.b=iennBasics;this.dn=iennDisplayName;this.db=iennDisplayBotanical;this.hidden=typeof iennHidden==="function"?iennHidden:function(){return false};', ctx);
-const basicsSrc = read('data/plant-basics.js');
-const names = [...basicsSrc.matchAll(/"([^"]+)": "([^"]+)"/g)];
-const feed = [['White sage','Salvia apiana'],['Black sage','Salvia mellifera'],['Sticky monkeyflower','Diplacus longiflorus'],['Yarrow','Achillea millefolium'],['Narrowleaf milkweed','Asclepias fascicularis'],['California buckwheat','Eriogonum fasciculatum'],['Datura','Datura wrightii'],['Bush sunflower','Encelia californica'],['Desert marigold','Baileya multiradiata'],['Showy penstemon','Penstemon spectabilis'],['Sugarbush','Rhus ovata'],['Chaparral yucca','Hesperoyucca whipplei'],['Deergrass','Muhlenbergia rigens'],['California sagebrush','Artemisia californica'],['Brittlebush','Encelia farinosa'],['Woolly blue curls','Trichostema lanatum'],['California fuchsia','Epilobium canum'],['Matilija poppy','Romneya coulteri'],['Conejo buckwheat','Eriogonum crocatum'],['Four-winged saltbush','Atriplex canescens'],['Deerweed','Acmispon glaber'],['Apricot mallow','Sphaeralcea ambigua'],['Scarlet monkeyflower','Erythranthe cardinalis'],['Blue grama','Bouteloua gracilis'],["St. Catherine's lace",'Eriogonum giganteum'],['Morning glory','Calystegia macrostegia'],['California poppy','Eschscholzia californica'],['Scarlet bugler','Penstemon centranthifolius'],['Showy milkweed','Asclepias speciosa'],['Woollypod milkweed','Asclepias eriocarpa'],['Southern woodland penstemon','Penstemon grinnellii'],['Purple needlegrass','Stipa pulchra']];
-const map = {};
-for (const [nm, bot] of feed) map[ctx.dn(nm)] = D.traitsFor(ctx.b(ctx.db(bot)));
-eq(map['California sagebrush'], ['fragrant', 'fullsun', 'lowwater'], 'California sagebrush: fragrant (scent), full sun, low water; not pollinators (birds only)');
-eq(map['Deergrass'], ['fullsun'], 'Deergrass: full sun only (water 2, birds only)');
-eq(map['Yarrow'], ['pollinators', 'fragrant', 'fullsun', 'lowwater'], 'Yarrow: approved care copy says "low water needs"');
-eq(map['Blue grama'], ['pollinators', 'fullsun', 'lowwater'], 'Blue grama: butterflies; desc says low-water bunchgrass');
-eq(map['Scarlet monkeyflower'], ['pollinators', 'fullsun'], 'Scarlet monkeyflower: regular water (3) -> not low water');
-eq(map['Showy milkweed'], ['pollinators', 'fragrant', 'fullsun', 'lowwater'], 'Showy milkweed: care intro says fragrant flowers');
-eq(map['Narrowleaf milkweed'], ['pollinators', 'fullsun'], 'Narrowleaf milkweed: water 2, no low-water copy');
-eq(map['Morning glory'], ['pollinators', 'fullsun'], 'Morning glory: water 2');
-eq(map["St. Catherine's lace"], ['pollinators', 'fullsun'], "St. Catherine's lace: low-moderate water, no low-water copy");
-eq(map['White sage'], ['pollinators', 'fragrant', 'fullsun', 'lowwater'], 'White sage all four');
-eq(D.traitsFor(null), [], 'unknown plant -> no traits (never invented)');
-const lines = Object.keys(map).map(k => '| ' + k + ' | ' + ['pollinators', 'fragrant', 'fullsun', 'lowwater'].map(t => map[k].includes(t) ? 'yes' : '').join(' | ') + ' |');
-if (process.env.PRINT_MAP) console.log(lines.join('\n'));
+// ---- 3. thumb trait filters removed (Eric, Dec 31, 2026) ----
+ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(index + js.replace(/\\u2713/g, '')), 'zero emoji in pills/feature code');
+for (const [name, h] of [['index.html', index], ['order.html', order]]) {
+  ok(!/trait-filters|trait-pill|trait-hide|Filter by plant traits/.test(h), name + ' has no thumb trait filter markup');
+}
+ok(!/trait-filters|trait-pill|trait-hide|trait-count|trait-empty|function filters\(|applyTraits/.test(js), 'thumb trait filters, handlers and CSS removed');
+ok(/class: "type-chip"/.test(read('shop.js')), 'category chips remain');
+ok(order.includes('curated-sets.js'), 'Curated Sets remain on order.html');
 
 // privacy
 const ADDR = new RegExp('171' + '05\\s*El' + 'aine|224' + '30\\s*Pi' + 'co', 'i');
@@ -129,14 +136,14 @@ ok(/notify-me\.js/.test(order) && /notify-me\.js/.test(index), 'PR 100 notify-me
 
 
 // ---- 4. 1-tap thumb filters on the home page (index.html) + floating search clearance (Dec 24) ----
-ok(/if \(isIndex\(\) \|\| isOrder\(\)\) filters\(\);/.test(js), 'index.html mounts the same 1-tap trait filters as order.html');
+ok(!/filters\(\)/.test(js), 'neither index.html nor order.html mounts thumb trait filters');
 ok(/if \(isIndex\(\)\) bench\(\);/.test(js), '"Fresh on the bench" still mounted on index.html');
 ok(/if \(isOrder\(\)\) \{ blooms\(\); addSprout\(\); notifySprout\(\); \}/.test(js), 'order.html blooms + sprout unchanged');
-ok(/function orderRows\(\)/.test(js) && /insertBefore\(tabs, bar\)/.test(js) && /new MutationObserver\(orderRows\)\.observe\(list\.parentNode, \{ childList: true \}\)/.test(js), 'index.html: type tabs kept before the trait-filter row even when the grid renders later');
+ok(!/function orderRows\(\)/.test(js), 'index.html no longer reorders rows around thumb filters');
 {
   const ps = read('plant-search.js');
   const sels = ((ps.match(/var AVOID = "([^"]*)"/) || [])[1] || '').split(',').map(x => x.trim());
-  ok(sels.includes('.trait-pill'), 'index.html search button steps aside over trait-filter pills (e.g. "Low water")');
+ok(!sels.includes('.trait-pill'), 'index.html search button no longer references removed trait-filter pills');
   ok(sels.includes('.type-chip'), 'index.html search button steps aside over type tabs');
   ['.card .add', '.notify-btn', '.cartbar button'].forEach(sel => ok(sels.includes(sel), 'existing search avoidance kept: ' + sel));
   ok(/document\.addEventListener\("scroll", queueAvoid, \{ passive: true, capture: true \}\)/.test(ps), 'sideways swipes inside the home-page filter row re-check overlap');

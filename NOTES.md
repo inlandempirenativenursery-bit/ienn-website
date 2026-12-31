@@ -1,11 +1,20 @@
-Status: PREVIEW — waiting on Eric's yes; not live.
+Status: PREVIEW — preview updated, awaiting Eric's yes; not live; Dec 31, 2026, 11:07 AM PT; rollback 9dd9737.
 
 # Cleaner shop cards: retail-ready sizes only, Notify me for 1-gallon, Coming soon at the bottom (Dec 31, 2026)
 
-Preview: https://6b36a1fbc345abf50b505db3--ienn-pr62-preview-1106.netlify.app/order.html
+Preview: https://6b36a7fe1a7ea0801bd7c52c--ienn-pr62-preview-1106.netlify.app/order.html
 Draft PR: #116 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/116
 Branch: preview/clean-cards-1231
 Rollback: origin/main 9dd9737
+
+## Update (Dec 31, 2026, 11 AM PT)
+- Removed the thumb trait filter row (Pollinators, Fragrant, Full sun, Low water), its JS handlers and CSS from order.html and index.html. Category chips and Curated Sets remain.
+- Removed unused legacy request labels from the frontend and the dashed request-size CSS. In-stock size buttons show only size and price. Unrelated pickup wording remains.
+- Cache tags: shop.js, shop.css, shop-settings.js, site-delight.js and plant-search.js ?v=cc1231b. notify-me.js unchanged (?v=cc1231).
+- Updated tests: site-delight, mobile-order-ux, clean-cards (cache tag), card-carousel-fix (cache tag), starter-teaser-removed (allows only legacy request CSS removal).
+- Verified deployed preview at 390x844 on order.html and index.html with analytics and non-GET requests blocked: 0 console errors, no horizontal overflow, all 32 cards loaded, plants visible on open. Chaparral yucca shows only "Notify me when available".
+- Unit tests: 31 passed; only the 6 pre-existing failures remain.
+- Comparison: preview-shots/side-by-side-clean-cards-b-390x844.png
 
 ## What changed
 - shop.js: cards show only retail-ready sizes (qty > 0). Young-stock "Available on request" sizes (qty 0 + canRequest) are no longer shown or addable; tray lines and prefill links drop them too. Low-stock badge logic unchanged.
@@ -15,7 +24,7 @@ Rollback: origin/main 9dd9737
 - Cache tags: shop.js and notify-me.js ?v=cc1231.
 - Backend (Apps Script, sheet) untouched. Prices, badges, Curated Sets, info folds and checkout unchanged.
 
-## Verification (Dec 31, 2026, 390x844, analytics + GoatCounter blocked, all non-GET requests blocked)
+## Earlier verification of the first preview (Dec 31, 2026, 390x844, analytics + GoatCounter blocked, all non-GET requests blocked)
 - 0 page errors on preview index.html and order.html. Plants visible on open (order.html: 4 cards partly or fully in view).
 - Order on both pages: 8 active plants (White sage, Black sage, Southern bush monkeyflower, Narrowleaf milkweed, Datura, Bush sunflower, Sugarbush, Deergrass), then 24 Coming soon plants starting with Yarrow, California buckwheat, ... Chaparral yucca.
 - No "Available on request" text on any card.

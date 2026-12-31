@@ -223,11 +223,10 @@
       var bx = typeof iennBasics === "function" && iennBasics(p.botanical);
 
       /* With a stock baseline, a size is shown only if qty > 0 (retail-ready). No such size => "Coming soon". */
-      var sizes = p.sizes.filter(shownSize), reqOnly = sizes.length > 0 && !sizes.some(inStock);
+      var sizes = p.sizes.filter(shownSize);
       if (!sizes.length) { card.classList.add("coming-soon"); b.appendChild(el("span", { class: "soon-pill" }, "Coming soon")); card.appendChild(b); return withBasics(card, p, bx); }
-      if (reqOnly) card.classList.add("request-only");
       if (sizes.some(youngReq)) card.classList.add("has-young");
-      var badge = reqOnly ? el("span", { class: "badge ask req-badge" }, ON_REQUEST) : el("span", { class: "badge " + ps }, ps === "ok" ? "Available · Get yours now" : ps === "ask" ? "We'll confirm availability" : ON_REQUEST);
+      var badge = el("span", { class: "badge " + ps }, ps === "ok" ? "Available · Get yours now" : ps === "ask" ? "We'll confirm availability" : "Coming soon");
       b.appendChild(badge);
       var pick = null, only = sizes.filter(function (z) { return canAdd(z); }), ready = only.filter(inStock); if (BASELINE ? only.length : only.length === 1) pick = ready.length ? ready[0] : only[0];   // default: first in-stock size, else first requestable size
       var fs = el("fieldset", { class: "chips" }); fs.appendChild(el("legend", {}, "Size"));
@@ -251,23 +250,18 @@
         if (add && ok && rm <= 0) { add.disabled = true; add.textContent = "In your tray"; [minus, inp, plus].forEach(function (x) { if (x) x.disabled = true; }); }
         if (msg && !msg.dataset.keep) { msg.className = "incart"; msg.textContent = "";
           if (ok && rm <= 0) { msg.classList.add("cap-msg"); msg.textContent = CAPMSG; }
-          else if (ok && youngReq(pick)) { msg.classList.add("stock-tag", "req-tag"); msg.textContent = ON_REQUEST; }
           else if (ok && IENNStock.lowStock(pick)) { msg.classList.add("stock-tag", "low-tag"); msg.textContent = "Only a few left"; }
           else if (ok && pick && !IENNStock.isAsk(pick) && pick.qty != null && pick.qty > 0) { msg.classList.add("stock-tag", "in-tag"); msg.textContent = "In stock"; } }
       }
       var saved = UI[p.id], savedZ = saved && sizes.find(function (z) { return z.key === saved.key && canAdd(z); });
       if (savedZ) pick = savedZ;
       sizes.forEach(function (z) {
-        var yr = youngReq(z), rq = askSize(z) && !canAdd(z), c = el("button", { type: "button", class: "chip" + (rq || yr ? " chip-request" : "") + (yr ? " chip-young" : ""), "data-key": z.key, "aria-pressed": (BASELINE || savedZ) && z === pick ? "true" : "false" },
-          (SHORT[z.key] || z.label) + " $" + z.price + (rq ? " · ask" : ""));
-        if (yr) c.appendChild(el("small", { class: "chip-req-lbl" }, ON_REQUEST));
-        c.setAttribute("aria-label", z.label + ", $" + z.price + (rq || yr ? ", available on request" : ""));
+        var c = el("button", { type: "button", class: "chip", "data-key": z.key, "aria-pressed": (BASELINE || savedZ) && z === pick ? "true" : "false" },
+          (SHORT[z.key] || z.label) + " $" + z.price);
+        c.setAttribute("aria-label", z.label + ", $" + z.price);
         c.addEventListener("click", function () {
-          var again = yr && c.getAttribute("aria-pressed") === "true";   // tapping the already-selected request chip: point to the button instead of doing nothing
           fs.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
-          if (rq) { pick = null; showInfo(); info.textContent = ON_REQUEST + ": add \u201c" + z.label + "\u201d in Notes and we'll confirm."; return; }
           pick = z; inp.value = Math.min(want(), IENNStock.maxQty(z)); remember(); showInfo();
-          if (again) pulseRequest();
         });
         fs.appendChild(c);
       });
@@ -288,11 +282,8 @@
       inp.addEventListener("change", function () { var raw = clamp(inp.value); inp.value = cap(raw); remember(); showInfo(); if (pick && raw > room()) flash(capMsg()); });
       add = el("button", { type: "button", class: "add" }, "Add to tray");
       msg = el("div", { class: "incart", "aria-live": "polite" });
-      function pulseRequest() { if (!add) return; add.classList.remove("req-pulse"); void add.offsetWidth; add.classList.add("req-pulse");
-        clearTimeout(add._pulse); add._pulse = setTimeout(function () { add.classList.remove("req-pulse"); }, 1200); }
       add.addEventListener("click", function () {
         if (!canAdd(pick)) {
-          if (fs.querySelector('.chip-request[aria-pressed="true"]')) { hint.textContent = "This size is by request: add it in Notes and we'll confirm."; return; }
           hint.textContent = "Choose a size first"; fs.classList.remove("nudge"); void fs.offsetWidth; fs.classList.add("nudge"); return;
         }
         hint.textContent = "";
@@ -513,7 +504,6 @@
         dm.addEventListener("click", function () { if (l.q <= 1) delete cart[l.key]; else cart[l.key] = l.q - 1; lastAdded = null; save(); update(); });
         dp.addEventListener("click", function () { cart[l.key] = Math.min(l.q + 1, mx); lastAdded = null; save(); update(); });
         dp.disabled = l.q >= mx; tq.appendChild(dm); tq.appendChild(el("span", { "aria-live": "polite" }, String(l.q))); tq.appendChild(dp); li.appendChild(tq);
-        if (l.req) li.appendChild(el("small", { class: "tray-req" }, ON_REQUEST + " · we'll confirm"));
         if (l.q >= mx && l.z.qty != null) li.appendChild(el("small", { class: "tray-cap" }, l.req ? "That's all we can take as a request for now" : "That's all we have"));
         var rm = el("button", { type: "button", class: "rm", "aria-label": "Remove " + l.p.name + " " + l.z.label }, "Remove");
         rm.addEventListener("click", function () { delete cart[l.key]; save(); update(); });
