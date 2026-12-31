@@ -2,7 +2,7 @@
 /* Agent-readable plant catalog (step 1).
    Fetches the shop's inventory feed (read-only GET) and rewrites the marked region
    <!-- CATALOG:START --> ... <!-- CATALOG:END --> in index.html and order.html with a plain-text
-   plant list (common name, botanical name, sizes shown on the card, availability word).
+   plant list (common name, botanical name, and each size shown on the card with its own availability word).
    The region sits inside a <noscript> block, so shoppers with JavaScript see the normal shop
    and readers of the raw HTML (and no-JS browsers) get the list. No prices, no stock counts.
    Usage: node tools/build-catalog.js            (fetch live feed, rewrite both pages)
@@ -37,7 +37,6 @@ function split(full) { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(full || ""); retur
 // Mirrors shop.js
 const ASK_KEYS = ['2"', "Tree pot"];
 function askSize(z) { return !!z && ASK_KEYS.indexOf(z.key) >= 0 && !(Number(z.qty) > 0); }
-function canAdd(z) { return IENNStock.available(z) || (!!z && (z.qty > 0 || IENNStock.canReq(z))); }
 
 function dedupeShown(list) {
   const seen = {};
@@ -72,25 +71,21 @@ function catalog(feed) {
     .map((x) => x.p);
   plants = dedupeShown(plants);
 
+  function sizeLabel(z) {
+    if (youngReq(z)) return "Available on request";
+    if (IENNStock.lowStock(z)) return "Only a few left";
+    if (!IENNStock.isAsk(z) && z.qty != null && z.qty > 0) return "In stock";
+    return "We'll confirm availability";   // no stock baseline: the card says this
+  }
   return plants.map((p) => {
     const sizes = p.sizes.filter(shownSize);
-    let avail;
-    if (!sizes.length) avail = "Coming soon";
-    else {
-      const only = sizes.filter(canAdd), ready = only.filter(inStock);
-      let pick = null;
-      if (baseline ? only.length : only.length === 1) pick = ready.length ? ready[0] : only[0];
-      if (pick && youngReq(pick)) avail = "Available on request";
-      else if (pick && IENNStock.lowStock(pick)) avail = "Only a few left";
-      else if (pick && !IENNStock.isAsk(pick) && pick.qty != null && pick.qty > 0) avail = "In stock";
-      else avail = sizes.some(youngReq) && !sizes.some(inStock) ? "Available on request" : "In stock";
-    }
     const botanical = p.botanical || split(p.fullName)[1] || "";
     return {
       name: p.name || botanical,
       botanical,
       sizes: sizes.map((z) => SHORT[z.key] || z.size || z.key),
-      avail,
+      availability: sizes.map(sizeLabel),
+      avail: sizes.length ? "" : "Coming soon",
     };
   });
 }
@@ -109,8 +104,8 @@ function render(rows, asOf) {
   for (const r of rows) {
     const parts = [esc(r.name)];
     if (r.botanical && r.botanical !== r.name) parts.push("<i>" + esc(r.botanical) + "</i>");
-    if (r.sizes.length) parts.push("Sizes: " + r.sizes.map(esc).join(", "));
-    parts.push(esc(r.avail));
+    if (r.sizes.length) parts.push(r.sizes.map((size, i) => esc(size) + ": " + esc(r.availability[i])).join("; "));
+    else parts.push(esc(r.avail));
     lines.push("<li>" + parts.join(" \u2014 ") + "</li>");
   }
   lines.push("</ul>");
