@@ -3,7 +3,7 @@ Status: PREVIEW — unlinked, noindex; waiting on Yuki's copy, Lobo's endpoint, 
 # Planting Help intake page (preview, Dec 31, 2026)
 
 - Preview: https://6b36a27c17260e0e9f57c414--ienn-pr62-preview-1106.netlify.app/planting-help.html
-- Draft PR: (added below once opened)
+- Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
 - Page: `planting-help.html` + `planting-help.css` + `planting-help.js`. Leaflet 1.9.4 is self-hosted in `assets/leaflet/` (BSD-2-Clause, LICENSE included). No build step.
