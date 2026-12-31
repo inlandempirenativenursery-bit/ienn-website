@@ -49,7 +49,7 @@ const src = read("notify-me.js");
 ok(src.includes('var chosen = e.plant ? NOTIFY_SIZE : e.sizes.length === 1 ? e.sizes[0] : null;'), "plant-level signup submits the 1-gallon");
 ok(!/sizes: \['4"'\]|sizes\.includes\('4"'\)/.test(src), "no 4-inch notify");
 for (const f of ["index.html", "order.html"]) {
-  ok(read(f).includes('shop.js?v=cc1231b') && read(f).includes('notify-me.js?v=cc1231'), f + " cache tags bumped");
+  ok(read(f).includes('shop.js?v=cc1231c') && read(f).includes('notify-me.js?v=cc1231'), f + " cache tags bumped");
   const html = read(f), blk = html.slice(html.indexOf("<!-- CATALOG:START -->"), html.indexOf("<!-- CATALOG:END -->"));
   ok(!blk.includes("Available on request"), f + " catalog has no Available on request");
 }

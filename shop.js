@@ -140,7 +140,7 @@
   var SHORT = { '2"': "2-inch", '4"': "4-inch", 'Tree pot': "Tree pot", '1 gal': "1-gal" };
   function askNote() { var n = el("span", { class: "ask-note" }); n.appendChild(document.createTextNode("Ask us: "));
     n.appendChild(el("a", { class: "contact-tel", href: "tel:" + CONTACT_TEL }, "call")); n.appendChild(document.createTextNode(" or "));
-    n.appendChild(el("a", { class: "contact-sms", href: "sms:" + CONTACT_TEL }, "text")); n.appendChild(document.createTextNode(" Andrew")); return n; }
+    n.appendChild(el("a", { class: "contact-sms", href: "sms:" + CONTACT_TEL }, "text")); return n; }
   var shellPhotos = {};
   function takeShellPhotos() {
     var map = {};

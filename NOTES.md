@@ -1,8 +1,8 @@
-Status: PREVIEW — preview updated, awaiting Eric's yes; not live; Dec 31, 2026, 11:07 AM PT; rollback 9dd9737.
+Status: PREVIEW — footer update passed preview checks, ready to ship; not live; Dec 31, 2026, 11:17 AM PT; rollback 9dd9737.
 
 # Cleaner shop cards: retail-ready sizes only, Notify me for 1-gallon, Coming soon at the bottom (Dec 31, 2026)
 
-Preview: https://6b36a7fe1a7ea0801bd7c52c--ienn-pr62-preview-1106.netlify.app/order.html
+Preview: https://6b36a9e55babf6babc348639--ienn-pr62-preview-1106.netlify.app/order.html
 Draft PR: #116 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/116
 Branch: preview/clean-cards-1231
 Rollback: origin/main 9dd9737
@@ -11,10 +11,14 @@ Rollback: origin/main 9dd9737
 - Removed the thumb trait filter row (Pollinators, Fragrant, Full sun, Low water), its JS handlers and CSS from order.html and index.html. Category chips and Curated Sets remain.
 - Removed unused legacy request labels from the frontend and the dashed request-size CSS. In-stock size buttons show only size and price. Unrelated pickup wording remains.
 - Cache tags: shop.js, shop.css, shop-settings.js, site-delight.js and plant-search.js ?v=cc1231b. notify-me.js unchanged (?v=cc1231).
-- Updated tests: site-delight, mobile-order-ux, clean-cards (cache tag), card-carousel-fix (cache tag), starter-teaser-removed (allows only legacy request CSS removal).
+- Updated tests: site-delight, mobile-order-ux, clean-cards (cache tag), card-carousel-fix (cache tag), the test for the removed homepage announcement (allows only legacy request CSS removal).
 - Verified deployed preview at 390x844 on order.html and index.html with analytics and non-GET requests blocked: 0 console errors, no horizontal overflow, all 32 cards loaded, plants visible on open. Chaparral yucca shows only "Notify me when available".
 - Unit tests: 31 passed; only the 6 pre-existing failures remain.
 - Comparison: preview-shots/side-by-side-clean-cards-b-390x844.png
+
+## Footer update (Dec 31, 2026)
+- Removed Andrew from the index.html and about.html footers and from the shop.js Ask us note. Footer now shows the nursery phone and plants@ email; existing contact and social links kept.
+- shop.js cache tag: ?v=cc1231c. Other assets unchanged from the previous update.
 
 ## What changed
 - shop.js: cards show only retail-ready sizes (qty > 0). Young-stock "Available on request" sizes (qty 0 + canRequest) are no longer shown or addable; tray lines and prefill links drop them too. Low-stock badge logic unchanged.
