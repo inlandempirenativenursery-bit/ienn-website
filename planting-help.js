@@ -499,6 +499,11 @@
     if (id) { ref.textContent = COPY["confirm.reference"] + " " + id; ref.hidden = false; }
     else { ref.hidden = true; ref.textContent = ""; }
     showStep(5);
+    // The confirmation is already visible. The decoration must never delay or block it.
+    try {
+      if (typeof window.IENN_PLANTING_HELP_SUBMIT_MOMENT === "function") window.IENN_PLANTING_HELP_SUBMIT_MOMENT();
+      else momentPending = true;
+    } catch (e) {}
   }
   function handleServerError(code) {
     var key = "form.error." + code;
@@ -546,6 +551,24 @@
         showErr("ph-err4", COPY["form.error.send"]);
       });
   }
+
+  // Load the small decorative script after the page has loaded, so it does not hold up the first view.
+  var momentPending = false;
+  function loadMoment() {
+    var sc = document.createElement("script");
+    sc.src = "planting-help-moment.js?v=ph1231v6";
+    sc.async = true;
+    sc.onload = function () {
+      if (momentPending) {
+        momentPending = false;
+        try { window.IENN_PLANTING_HELP_SUBMIT_MOMENT(); } catch (e) {}
+      }
+    };
+    sc.onerror = function () { $("ph-moment").hidden = true; };
+    document.body.appendChild(sc);
+  }
+  if (document.readyState === "complete") loadMoment();
+  else window.addEventListener("load", loadMoment);
 
   showStep(0);
 })();

@@ -1,8 +1,8 @@
-Status: PREVIEW — unlinked, noindex; copy final (Yuki's copy v2 with option 3 hero, picked by Eric); waiting on Lobo's production endpoint and Eric's yes. Not live.
+Status: PREVIEW — unlinked, noindex; copy final; submit moment built in the preview; waiting on Lobo's production endpoint and Eric's yes. Not live.
 
 # Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36a7005d94d863efaf76df--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b36a8a3b2b800eb56a7c1d1--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -19,9 +19,18 @@ Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into th
 - The confirmation shows confirm.a.title / confirm.a.body (Yuki's recommended option A). CONFIRM_OPTION switches to "b".
 - nav.planting_help and footer.planting_help exist as keys but are not rendered, because the page stays unlinked.
 - thanks.* is the automatic thank-you that Lobo's endpoint sends. It is not shown on the page, and changing it here does not change what the endpoint sends.
-- No submit-moment concept was built; it is on hold.
 - v2 check at 390x844: mocked submit only, no new staging submits; 0 errors, no horizontal overflow, v2 copy rendered.
 - No AI, bot, chatbot, concierge, or landscape architect wording. No pickup street address.
+
+## Submit moment
+Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /workspace/yuki/2026-12-31-planting-help/submit-moment-concept.md.
+- Starts only after a successful submit (or the empty-endpoint preview confirmation). The confirmation appears immediately and never waits for the animation. On an error, nothing plays.
+- The pin fades into the existing pixel sprout, which grows into the seasonal young and grown plants, followed by the seasonal label. Tapping the grown plant three times brings one pollinator, once per visit.
+- With prefers-reduced-motion, the grown plant, label and confirmation appear at once, and the pollinator appears still.
+- ?season=winter|spring|summer|fall or ?month=1..12 previews a season; season takes precedence.
+- Background is a plain sand panel, as in Yuki's prototype, with no address and no satellite tile. No replay button, sound or confetti.
+- planting-help-moment.js loads asynchronously after the page loads. Art is inline SVG; no image requests.
+- Checked with mocked submits at 390x844 and 320x844: 0 errors, no overflow. The thank-you was painted 32 ms after the mocked success. Screenshots and recording: preview-shots/submit-moment-*.
 
 ## Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.

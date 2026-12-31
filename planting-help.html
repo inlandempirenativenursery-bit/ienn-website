@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/leaflet/leaflet.css">
-  <link rel="stylesheet" href="planting-help.css?v=ph1231v2">
+  <link rel="stylesheet" href="planting-help.css?v=ph1231v6">
   <style>
     /* Header and footer styles copied from about.html so this page matches the site. */
     :root {
@@ -281,8 +281,21 @@
 
     <!-- Confirmation -->
     <section class="ph-card ph-confirm" id="ph-confirm" aria-labelledby="ph-confirm-title" hidden>
-      <h2 id="ph-confirm-title" tabindex="-1" data-copy="confirm.a.title"></h2>
-      <p data-copy="confirm.a.body"></p>
+      <div class="ph-moment" id="ph-moment">
+        <div class="ph-moment-pin" id="ph-moment-pin" aria-hidden="true">
+          <svg viewBox="0 0 36 48" aria-hidden="true" focusable="false"><path d="M18 47C18 47 34 28.5 34 17.5A16 16 0 1 0 2 17.5C2 28.5 18 47 18 47Z" fill="#3F5143" stroke="#FAF7F0" stroke-width="2.5"/><circle cx="18" cy="17.5" r="6" fill="#A99BB8"/></svg>
+        </div>
+        <div class="ph-moment-plant" id="ph-moment-plant" aria-hidden="true"></div>
+        <div class="ph-moment-bee" id="ph-moment-bee" aria-hidden="true"></div>
+        <div class="ph-moment-label" id="ph-moment-label">
+          <span class="ph-moment-bot" id="ph-moment-bot" lang="la"></span>
+          <span class="ph-moment-common" id="ph-moment-common"></span>
+        </div>
+      </div>
+      <div id="ph-confirm-status" role="status" aria-live="polite">
+        <h2 id="ph-confirm-title" tabindex="-1" data-copy="confirm.a.title"></h2>
+        <p data-copy="confirm.a.body"></p>
+      </div>
       <p class="ph-ref" id="ph-confirm-ref" hidden></p>
     </section>
   </main>
@@ -296,7 +309,7 @@
   <!-- Endpoint for Lobo's Apps Script web app. STAGING id for this preview. Empty string = preview mode (nothing is sent, payload logged to console). -->
   <script>window.IENN_PLANTING_HELP_ENDPOINT = window.IENN_PLANTING_HELP_ENDPOINT || "https://script.google.com/macros/s/AKfycbxeY9KZd2R_QC6EyYGoE1unwAuG-MtdOXIHfea00hY_8pP_WOncHKiN86wL7c7LZeUv/exec";</script>
   <script src="assets/leaflet/leaflet.js"></script>
-  <script src="planting-help.js?v=ph1231v5"></script>
+  <script src="planting-help.js?v=ph1231v6"></script>
   <script src="site-links.js?v=fb1224"></script>
   <script src="visit-count.js?v=vc1215pd"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "00379ec8474248f69ace426cd21d2126"}'></script><!-- End Cloudflare Web Analytics -->
