@@ -1,3 +1,95 @@
+Status: PREVIEW — unlinked, noindex; waiting on Yuki's copy, Lobo's endpoint, and Eric's yes. Not live.
+
+# Planting Help intake page (preview, Dec 31, 2026)
+
+- Preview: https://6b36a27c17260e0e9f57c414--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Draft PR: (added below once opened)
+- Branch: preview/planting-help-1231
+- Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
+- Page: `planting-help.html` + `planting-help.css` + `planting-help.js`. Leaflet 1.9.4 is self-hosted in `assets/leaflet/` (BSD-2-Clause, LICENSE included). No build step.
+- `<meta name="robots" content="noindex,nofollow">`. Not in sitemap.xml, not in robots.txt, not linked from any page, menu, or footer.
+- Phase 2 (the dossier script) is not part of this work.
+
+## Copy
+Placeholder copy for now. Eric still has open questions about the headline wording, the 48-hour promise, and "Free to request."
+All customer-facing strings live in the `COPY` object at the top of `planting-help.js`. Its keys match the labels in Yuki's file 1:1, so her final copy can be pasted key by key:
+`/workspace/yuki/2026-12-31-planting-help/copy.md`
+- `page.headline` and `page.privacy` / `form.privacy` use the brief's wording.
+- Empty keys are hidden. The intro subhead, the How it works block, the photo hint, and `page.free_note` are empty placeholders. `page.free_note` is marked PENDING ERIC.
+- The confirmation shows `confirm.a.title` / `confirm.a.body` (Yuki's recommended option A). `CONFIRM_OPTION` switches to "b".
+- `nav.planting_help` and `footer.planting_help` exist as keys but are not rendered, because the page stays unlinked.
+- `thanks.*` is the automatic thank-you that Lobo's endpoint sends. It is not shown on the page.
+- Screen 4 has an optional Name field from the build brief. Yuki's key list has no name key.
+- No AI, bot, chatbot, concierge, or landscape architect wording. No pickup street address.
+
+## Map tiles
+USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
+- Terms: USGS says National Map map services and data "are free and in the public domain. There are no restrictions", and asks for the credit "Map services and data available from U.S. Geological Survey, National Geospatial Program." (https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map). The service is mostly NAIP orthoimagery.
+- Attribution shown on the map: "Imagery: USGS The National Map, USDA NAIP", plus Leaflet's own attribution.
+- Limit: the cache tops out at zoom level 16 (about 2 m/pixel). Leaflet allows zooming to 19 by upscaling, so close zooms look soft. Esri World Imagery has sharper close zooms, but it is licensed under the Esri Master License Agreement, so it was not used.
+- The notes suggested USGS NAIP as the public-domain base, which is why this source was chosen.
+
+## Address search
+- Primary: Photon by komoot, `https://photon.komoot.io/api/`, which supports search-as-you-type. Queries are debounced 350 ms, with a location bias at 34.06,-117.35 and bbox -117.95,33.40,-116.00,34.60 (western Riverside and San Bernardino counties). California results are listed first.
+  - Terms: the Photon README says the demo server is "okay to also use this server in projects where you have very occasional searches", with no availability guarantee. A public intake form at beta volume fits that. If volume grows, self-host Photon. Data is © OpenStreetMap contributors (ODbL).
+  - Photon answers 403 to browser requests whose Referer is a `*.netlify.app` host. It answers 200 for inlandempirenativenursery.com and inlandempirenativenursery-bit.github.io. On `*.netlify.app` preview hosts the page skips Photon and uses the fallback below.
+- Fallback: US Census Bureau Geocoder, `https://geocoding.geo.census.gov/geocoder/locations/onelineaddress`, called as JSONP. It is public domain, needs no key, and understands intersections such as "Sierra Ave & Baseline Ave". It is not a true type-ahead service, but it returns matches while typing after the debounce.
+- Nominatim was not used, because its usage policy forbids client-side autocomplete.
+- The typed text always lets the person continue without picking a suggestion or dropping a pin (cross streets).
+
+## Endpoint
+`window.IENN_PLANTING_HELP_ENDPOINT` in `planting-help.html`. This preview points at Lobo's STAGING id:
+`https://script.google.com/macros/s/AKfycbxeY9KZd2R_QC6EyYGoE1unwAuG-MtdOXIHfea00hY_8pP_WOncHKiN86wL7c7LZeUv/exec`
+If it is set to "", the page runs in preview mode: nothing is sent, the payload is logged to the console, and the confirmation is shown.
+POST sends the JSON string with no custom headers, so the browser sends `Content-Type: text/plain;charset=UTF-8` and there is no CORS preflight. This is the same pattern as shop.js. Apps Script replies with a 302, which fetch follows.
+
+### Payload contract (JSON)
+```
+{
+  lat: number | null,
+  lng: number | null,
+  pinSource: "gps" | "search" | "drag" | "none",
+  addressText: string,      // the picked suggestion label; or the typed text when there is no pin and nothing was picked
+  crossStreets: string,     // typed text that was not picked from suggestions (also filled when there is no pin)
+  yardPart: "front" | "back" | "side",
+  water: "hose" | "drip" | "none" | "not sure" | "",
+  budget: "<500" | "500-1500" | "1500+" | "",
+  notes: string,
+  shareOk: boolean,
+  name: string,
+  email: string,
+  phone: string,
+  src: string,              // from ?src=, kept for the whole flow (sessionStorage)
+  hp: string,               // honeypot; non-empty means spam
+  photo: { name, type: "image/jpeg", dataBase64 } | null,   // resized client-side to max 1600 px, JPEG
+  userAgent: string,
+  submittedAt: string       // ISO time
+}
+```
+No `action` field.
+Reply: `{ok:true,id:"PH-YYYYMMDD-xxxx"}`, and the confirmation shows the id as "Reference: …".
+Errors `{ok:false,error}` are mapped to gentle messages, and the person's input is kept:
+- missing_location: back to screen 1
+- missing_area, invalid_area: back to screen 2
+- invalid_photo, photo_too_large: back to screen 3
+- missing_contact, invalid_email, invalid_phone, rate_limited, busy, server: shown on screen 4
+
+Honeypot: if it is filled, the page still sends the payload, including `hp`, so the server can drop it (staging returns a fake success). The page does not show the confirmation.
+
+### Staging test submits (Dec 31, 2026, about 10:45 AM PT)
+Two real submits to the staging id only, both with notes "TEST — Robo preview":
+1. Search pin plus photo, back, drip, 500-1500, email inlandempirenativenursery@gmail.com gave `PH-20261231-ser3`.
+2. Cross streets only, front, not sure, 1500+, phone 909-555-0142 gave `PH-20261231-jb3e`.
+
+## Notes for Lobo / Yuki
+- The photo input takes one photo, while Yuki's hint says "One to three photos." Supporting more than one needs a payload change (for example a `photos` array). Decide before final copy.
+- When a pin comes from GPS, `addressText` is empty unless the person typed something.
+- For cross streets typed without picking a suggestion, the same text goes in both `addressText` and `crossStreets`.
+
+---
+
+# Earlier notes (catalog refresh, from main)
+
 Status: PREVIEW — waiting on Eric's yes; not live.
 
 # Agent-readable plant catalog: per-size availability (Dec 31, 2026)

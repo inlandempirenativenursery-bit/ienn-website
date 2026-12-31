@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Planting Help · Inland Empire Native Nursery</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="fonts/fraunces-italic-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-normal-560-650.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts.css?v=ps1120c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
+  <link rel="stylesheet" href="planting-help.css?v=ph1231">
+  <style>
+    /* Header and footer styles copied from about.html so this page matches the site. */
+    :root {
+      --lilac: #d4c4e0;
+      --sage: #6b7c6a;
+      --sage-dark: #4a5a4a;
+      --cream: #f8f6f3;
+      --text: #2c2c2c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      line-height: 1.5;
+      background: #1f291f;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      row-gap: 0.2rem;
+      padding: 0.6rem 1rem;
+      border-bottom: 0;
+      box-shadow: none;
+    }
+    .logo { display: flex; align-items: center; gap: 0.45rem; text-decoration: none; color: inherit; min-width: 0; flex: 1 1 60%; }
+    .logo > div { min-width: 0; }
+    .logo img { height: clamp(55px, 15.4vw, 76px); width: auto; display: block; }
+    .logo picture { display: block; }
+    .brand-name {
+      font-weight: 800;
+      font-size: clamp(1rem, 5.05vw, 2.1rem);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      color: #3d4b3d;
+      text-shadow: 0 -1px 0 rgba(255,255,255,.9), 0 1px 1px rgba(40,55,40,.18), 0 2px 4px rgba(40,55,40,.12);
+    }
+    .header-right { flex: 0 0 auto; display: flex; align-items: center; gap: 0.25rem; }
+    .ig-link, .fb-link { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 0.25rem; color: inherit; font-weight: 600; }
+    .ig-top { min-width: 44px; flex-shrink: 0; justify-content: center; color: var(--sage-dark); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+    .hdr-branding {
+      flex: 0 0 100%;
+      order: 9;
+      text-align: center;
+      padding: 0.2rem 0.7rem 0.55rem;
+    }
+    .hdr-slogan {
+      font-family: Fraunces, "Fraunces Fallback", Georgia, "Times New Roman", serif;
+      font-optical-sizing: auto;
+      font-style: italic;
+      font-weight: 600;
+      font-synthesis: none;
+      font-size: clamp(1.95rem, 7.4vw, 3.1rem);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      white-space: normal;
+      overflow: visible;
+      text-wrap: balance;
+      max-width: 100%;
+      margin: 0.15rem auto 0;
+      padding-left: 0.15rem;
+      padding-right: 0.15rem;
+      color: var(--sage-dark, #4f6b4e);
+      text-shadow: none;
+    }
+    .hdr-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.55rem 0 0;
+    }
+    .hdr-links .about-top {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 0.95rem;
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      color: var(--sage-dark, #4a5a4a);
+      text-decoration: none;
+      border: 1px solid #cfc8b8;
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+    .hdr-links .about-top:hover { background: #f8f6f3; }
+    .hdr-links .about-top:focus-visible { outline: 3px solid #6b7c6a; outline-offset: 2px; }
+    @media (max-width: 480px) {
+      header { padding: 0.45rem 0.6rem 0.2rem; }
+      .header-right .ig-top { display: none; }
+    }
+    footer {
+      background: var(--sage-dark);
+      color: #fff;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.85rem;
+    }
+    footer a { color: #ddd; }
+    footer .foot-links { margin-top: 0.5rem; font-size: 0.75rem; }
+    footer .foot-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.2rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <picture>
+        <source type="image/webp" srcset="images/ienn-logo-header-90.webp 90w, images/ienn-logo-header-180.webp 180w" sizes="(max-width: 480px) 37px, 61px">
+        <img src="images/ienn-logo-header-180.jpg" srcset="images/ienn-logo-header-90.jpg 90w, images/ienn-logo-header-180.jpg 180w" sizes="(max-width: 480px) 37px, 61px" width="180" height="223" alt="Inland Empire Native Nursery logo">
+      </picture>
+      <div>
+        <div class="brand-name">Inland Empire Native Nursery</div>
+      </div>
+    </a>
+    <div class="header-right">
+      <a class="ig-link ig-top" href="https://www.instagram.com/inlandempirenativenursery/" target="_blank" rel="noopener" aria-label="Instagram (opens in a new tab)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span class="ig-top-text">Instagram</span></a>
+    </div>
+    <div class="hdr-branding">
+      <div class="hdr-slogan">Connecting people to native plants.</div>
+      <nav class="hdr-links" aria-label="Site">
+        <a class="about-top" href="about.html">About us</a>
+        <!-- Future: Map link sits here beside About us. -->
+      </nav>
+    </div>
+  </header>
+
+  <main class="ph-main">
+    <!--
+      COPY: every customer-facing string on this page is filled in by planting-help.js from the COPY object
+      at the top of that file. To swap copy, edit COPY only. Elements below carry data-copy="<key>".
+    -->
+    <section class="ph-card" id="ph-intro" aria-labelledby="ph-headline">
+      <p class="ph-eyebrow" data-copy="page.eyebrow"></p>
+      <h1 id="ph-headline" data-copy="page.headline"></h1>
+      <p class="ph-sub" data-copy="page.subhead"></p>
+      <p class="ph-eyebrow ph-how-eyebrow" data-copy="page.how.eyebrow"></p>
+      <ol class="ph-how">
+        <li><strong data-copy="page.how.1.title"></strong><span data-copy="page.how.1.body"></span></li>
+        <li><strong data-copy="page.how.2.title"></strong><span data-copy="page.how.2.body"></span></li>
+        <li><strong data-copy="page.how.3.title"></strong><span data-copy="page.how.3.body"></span></li>
+      </ol>
+      <button type="button" class="ph-btn ph-btn-primary ph-start" id="ph-start" data-copy="page.cta"></button>
+      <p class="ph-free" data-copy="page.free_note"></p>
+      <p class="ph-privacy" data-copy="page.privacy"></p>
+    </section>
+
+    <form class="ph-card ph-form" id="ph-form" novalidate hidden>
+      <div class="ph-progress-row">
+        <button type="button" class="ph-back" id="ph-back"><span aria-hidden="true">&larr;</span> <span data-copy="form.back"></span></button>
+        <p class="ph-progress" id="ph-progress" aria-live="polite"></p>
+      </div>
+      <div class="ph-dots" id="ph-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+      <!-- Honeypot: hidden from people, no captcha. -->
+      <div class="ph-hp" aria-hidden="true">
+        <label for="ph-website">Website</label>
+        <input type="text" id="ph-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <!-- Screen 1 -->
+      <section class="ph-step" data-step="1" aria-labelledby="ph-t1">
+        <h2 id="ph-t1" tabindex="-1" data-copy="step1.title"></h2>
+        <button type="button" class="ph-btn ph-btn-primary ph-locate" id="ph-locate" data-copy="step1.use_location"></button>
+        <p class="ph-status" id="ph-locate-status" role="status"></p>
+        <p class="ph-or"><span data-copy="step1.or"></span></p>
+        <label class="ph-label" for="ph-address" data-copy="step1.address.label"></label>
+        <div class="ph-ac">
+          <input type="text" id="ph-address" name="address" autocomplete="off" autocapitalize="words" spellcheck="false"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ph-suggest" enterkeyhint="search">
+          <ul class="ph-suggest" id="ph-suggest" role="listbox" hidden></ul>
+        </div>
+        <p class="ph-hint" data-copy="step1.cross_streets_hint"></p>
+        <div class="ph-map-wrap" id="ph-map-wrap" hidden>
+          <div id="ph-map" class="ph-map" aria-label="Satellite map of your spot"></div>
+          <p class="ph-hint ph-pin-hint" data-copy="step1.pin_hint"></p>
+        </div>
+        <p class="ph-privacy" data-copy="form.privacy"></p>
+        <p class="ph-error" id="ph-err1" role="alert" hidden></p>
+      </section>
+
+      <!-- Screen 2 -->
+      <section class="ph-step" data-step="2" aria-labelledby="ph-t2" hidden>
+        <h2 id="ph-t2" tabindex="-1" data-copy="step2.title"></h2>
+        <div class="ph-choices ph-choices-stack" role="group" aria-labelledby="ph-t2">
+          <button type="button" class="ph-choice ph-choice-big" data-yard="front" aria-pressed="false" data-copy="step2.front"></button>
+          <button type="button" class="ph-choice ph-choice-big" data-yard="back" aria-pressed="false" data-copy="step2.back"></button>
+          <button type="button" class="ph-choice ph-choice-big" data-yard="side" aria-pressed="false" data-copy="step2.side"></button>
+        </div>
+        <p class="ph-error" id="ph-err2" role="alert" hidden></p>
+      </section>
+
+      <!-- Screen 3 -->
+      <section class="ph-step" data-step="3" aria-labelledby="ph-t3" hidden>
+        <h2 id="ph-t3" tabindex="-1" data-copy="step3.title"></h2>
+        <p class="ph-optional" data-copy="form.optional"></p>
+
+        <p class="ph-label" id="ph-photo-label" data-copy="step3.photo.label"></p>
+        <label class="ph-btn ph-btn-secondary ph-photo-btn" for="ph-photo" id="ph-photo-btn" data-copy="step3.photo.button"></label>
+        <input type="file" id="ph-photo" accept="image/*" class="ph-file">
+        <p class="ph-hint" data-copy="step3.photo.hint"></p>
+        <div class="ph-photo-preview" id="ph-photo-preview" hidden>
+          <img id="ph-photo-img" alt="">
+          <button type="button" class="ph-link-btn" id="ph-photo-remove" data-copy="step3.photo.remove">Remove photo</button>
+        </div>
+        <p class="ph-status" id="ph-photo-status" role="status"></p>
+        <p class="ph-error" id="ph-err3" role="alert" hidden></p>
+
+        <p class="ph-label" id="ph-water-label" data-copy="step3.water.label"></p>
+        <div class="ph-choices ph-choices-grid" role="group" aria-labelledby="ph-water-label">
+          <button type="button" class="ph-choice" data-water="hose" aria-pressed="false" data-copy="step3.water.hose"></button>
+          <button type="button" class="ph-choice" data-water="drip" aria-pressed="false" data-copy="step3.water.drip"></button>
+          <button type="button" class="ph-choice" data-water="none" aria-pressed="false" data-copy="step3.water.none"></button>
+          <button type="button" class="ph-choice" data-water="unsure" aria-pressed="false" data-copy="step3.water.unsure"></button>
+        </div>
+
+        <p class="ph-label" id="ph-budget-label" data-copy="step3.budget.label"></p>
+        <div class="ph-choices ph-choices-grid ph-choices-3" role="group" aria-labelledby="ph-budget-label">
+          <button type="button" class="ph-choice" data-budget="under500" aria-pressed="false" data-copy="step3.budget.under"></button>
+          <button type="button" class="ph-choice" data-budget="500to1500" aria-pressed="false" data-copy="step3.budget.mid"></button>
+          <button type="button" class="ph-choice" data-budget="over1500" aria-pressed="false" data-copy="step3.budget.over"></button>
+        </div>
+
+        <label class="ph-label" for="ph-notes" data-copy="step3.notes.label"></label>
+        <textarea id="ph-notes" rows="3" maxlength="1000"></textarea>
+
+        <label class="ph-check" for="ph-share">
+          <input type="checkbox" id="ph-share">
+          <span data-copy="step3.share_photos"></span>
+        </label>
+      </section>
+
+      <!-- Screen 4 -->
+      <section class="ph-step" data-step="4" aria-labelledby="ph-t4" hidden>
+        <h2 id="ph-t4" tabindex="-1" data-copy="step4.title"></h2>
+        <label class="ph-label" for="ph-name">Name <span class="ph-optional-inline" data-copy="form.optional"></span></label>
+        <input type="text" id="ph-name" autocomplete="name" maxlength="120">
+        <label class="ph-label" for="ph-email" data-copy="step4.email.label"></label>
+        <input type="email" id="ph-email" autocomplete="email" inputmode="email" maxlength="200">
+        <p class="ph-or"><span data-copy="step4.or"></span></p>
+        <label class="ph-label" for="ph-phone" data-copy="step4.phone.label"></label>
+        <input type="tel" id="ph-phone" autocomplete="tel" inputmode="tel" maxlength="40">
+        <p class="ph-hint" data-copy="step4.hint"></p>
+        <p class="ph-error" id="ph-err4" role="alert" hidden></p>
+      </section>
+
+      <div class="ph-actions">
+        <button type="button" class="ph-btn ph-btn-primary" id="ph-next"></button>
+      </div>
+    </form>
+
+    <!-- Confirmation -->
+    <section class="ph-card ph-confirm" id="ph-confirm" aria-labelledby="ph-confirm-title" hidden>
+      <h2 id="ph-confirm-title" tabindex="-1" data-copy="confirm.a.title"></h2>
+      <p data-copy="confirm.a.body"></p>
+      <p class="ph-ref" id="ph-confirm-ref" hidden></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Inland Empire Native Nursery • Pickup: Fontana · Saturdays 10 a.m. – 2 p.m.</p>
+    <p style="margin-top:0.5rem;">Questions? Call or text Andrew: <a href="tel:+19093330550">(909)&nbsp;333&#8209;0550</a> • <a href="sms:+19093330550">Text</a> • Email: <a href="mailto:plants@inlandempirenativenursery.com">plants@inlandempirenativenursery.com</a> • <a class="ig-link" href="https://www.instagram.com/inlandempirenativenursery/" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Follow us on Instagram</a> • <a class="fb-link" href="https://www.facebook.com/profile.php?id=61596686310212" target="_blank" rel="noopener"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Follow us on Facebook</a></p>
+    <p class="foot-links"><a href="about.html">About us</a> · <a href="credits.html">Photo credits</a></p>
+  </footer>
+
+  <!-- Endpoint for Lobo's Apps Script web app. STAGING id for this preview. Empty string = preview mode (nothing is sent, payload logged to console). -->
+  <script>window.IENN_PLANTING_HELP_ENDPOINT = window.IENN_PLANTING_HELP_ENDPOINT || "https://script.google.com/macros/s/AKfycbxeY9KZd2R_QC6EyYGoE1unwAuG-MtdOXIHfea00hY_8pP_WOncHKiN86wL7c7LZeUv/exec";</script>
+  <script src="assets/leaflet/leaflet.js"></script>
+  <script src="planting-help.js?v=ph1231"></script>
+  <script src="site-links.js?v=fb1224"></script>
+  <script src="visit-count.js?v=vc1215pd"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "00379ec8474248f69ace426cd21d2126"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
