@@ -428,4 +428,41 @@
   <script>document.getElementById("printlist-link").href = APPS_SCRIPT_URL + "?view=print";</script>
   <script src="site-links.js?v=fb1224"></script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "00379ec8474248f69ace426cd21d2126"}'></script><!-- End Cloudflare Web Analytics -->
+  <script>
+  /* Tiny homepage-only trigger; animation and artwork load only after three taps. */
+  (function () {
+    var logo=document.querySelector("header a.logo"); if(!logo)return;
+    var taps=[],timer=null,loading=false,played=false;
+    logo.style.touchAction="manipulation";
+    logo.addEventListener("click",function(e){
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.detail===0)return;
+      var seen=played;try{seen=seen||sessionStorage.getItem("ienn-home-hummingbird-v1")==="1";}catch(err){}
+      if(seen&&!document.getElementById("ienn-hummingbird-overlay"))return;
+      var target=new URL(logo.href,location.href);
+      var norm=function(p){return p.replace(/index\.html$/,"");};
+      var same=target.origin===location.origin&&norm(target.pathname)===norm(location.pathname)&&!location.search&&!location.hash;
+      e.preventDefault();
+      clearTimeout(timer);
+      var now=Date.now();
+      if(taps.length&&now-taps[0]>1500)taps=[];
+      taps.push(now);
+      if(same&&window.scrollY>0)window.scrollTo(0,0);
+      if(taps.length===3){
+        taps=[];
+        if(!seen&&window.iennHummingbirdPlay){window.iennHummingbirdPlay();}
+        else if(!seen&&!loading){
+          loading=true;window.iennHummingbirdPending=true;
+          var s=document.createElement("script");s.src="hummingbird.js?v=hb1231b";
+          s.onerror=function(){loading=false;window.iennHummingbirdPending=false;s.remove();};
+          document.body.appendChild(s);
+        }
+        return;
+      }
+      if(!same){
+        var remaining=Math.max(0,1500-(now-taps[0]));
+        timer=setTimeout(function(){location.assign(logo.href);},remaining);
+      }
+    });
+  })();
+  </script>
 </body></html>

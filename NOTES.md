@@ -1,6 +1,21 @@
-Status: PREVIEW — footer update passed preview checks, ready to ship; not live; Dec 31, 2026, 11:17 AM PT; rollback 9dd9737.
+Status: PREVIEW — homepage hummingbird overlay and standardized contact wording deployed as draft; Dec 31, 2026, 11:36 AM PT; not merged or live, awaiting Eric's approval.
 
-# Cleaner shop cards: retail-ready sizes only, Notify me for 1-gallon, Coming soon at the bottom (Dec 31, 2026)
+# Homepage hummingbird and contact wording (Dec 31, 2026)
+
+Preview: https://6b36aeb2a76784610e78cfe7--ienn-pr62-preview-1106.netlify.app/index.html
+Draft PR: #118 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/118
+Branch: preview/hummingbird-we-1231
+Base / rollback: origin/main d87dd9b
+
+- Standardized contact wording on order.html, pickup-info.html, plant-care.html and care/index.html. Apps Script untouched.
+- Three logo taps within 1.5 seconds on the homepage show Yuki's Anna's hummingbird once per session, using the original 4x PNG frames.
+- The bird is a fixed transparent overlay across the tagline and rises above the About us link. It does not add space or move page content. The bird is 48 px below 700 px viewport width and 60 px otherwise.
+- Code and art load only after the third tap. No sound. Reduced motion shows a still bird for 1.5 seconds, then fades for 0.4 seconds.
+- Unit tests: 31 passed; only the 6 pre-existing failures remain.
+
+## Earlier change: cleaner shop cards (merged in PR #116)
+
+### Cleaner shop cards: retail-ready sizes only, Notify me for 1-gallon, Coming soon at the bottom (Dec 31, 2026)
 
 Preview: https://6b36a9e55babf6babc348639--ienn-pr62-preview-1106.netlify.app/order.html
 Draft PR: #116 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/116
@@ -37,3 +52,5 @@ Rollback: origin/main 9dd9737
 - Raw noscript catalog on both pages matches the card order (32 plants), no "Available on request", no prices, counts or address.
 - Tests: only the 6 pre-existing failures. tests/clean-cards.test.js passes.
 - Screenshots in preview-shots/; side-by-side: preview-shots/side-by-side-clean-cards-390x844.png
+
+Preview checks at 390x844 and 1280x800, normal and reduced motion: 0 console errors, no horizontal overflow, no overlap with buttons or links. CLS 0; sections, plant cards and footer below the header stayed in the same positions before, during and after playback.
