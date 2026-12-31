@@ -1,14 +1,15 @@
-Status: PREVIEW — homepage hummingbird and standardized contact wording deployed as draft; Dec 31, 2026, 11:30 AM PT; not merged or live, awaiting Eric's approval.
+Status: PREVIEW — homepage hummingbird overlay and standardized contact wording deployed as draft; Dec 31, 2026, 11:36 AM PT; not merged or live, awaiting Eric's approval.
 
 # Homepage hummingbird and contact wording (Dec 31, 2026)
 
-Preview: https://6b36ad64c6e52864d8fbc639--ienn-pr62-preview-1106.netlify.app/index.html
+Preview: https://6b36aeb2a76784610e78cfe7--ienn-pr62-preview-1106.netlify.app/index.html
+Draft PR: #118 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/118
 Branch: preview/hummingbird-we-1231
 Base / rollback: origin/main d87dd9b
 
 - Standardized contact wording on order.html, pickup-info.html, plant-care.html and care/index.html. Apps Script untouched.
 - Three logo taps within 1.5 seconds on the homepage show Yuki's Anna's hummingbird once per session, using the original 4x PNG frames.
-- A temporary lane opens below the header only during playback and closes afterward. The bird is 48 px below 700 px viewport width and 60 px otherwise.
+- The bird is a fixed transparent overlay across the tagline and rises above the About us link. It does not add space or move page content. The bird is 48 px below 700 px viewport width and 60 px otherwise.
 - Code and art load only after the third tap. No sound. Reduced motion shows a still bird for 1.5 seconds, then fades for 0.4 seconds.
 - Unit tests: 31 passed; only the 6 pre-existing failures remain.
 
@@ -52,4 +53,4 @@ Rollback: origin/main 9dd9737
 - Tests: only the 6 pre-existing failures. tests/clean-cards.test.js passes.
 - Screenshots in preview-shots/; side-by-side: preview-shots/side-by-side-clean-cards-390x844.png
 
-Preview checks at 390x844 and 1280x800, normal and reduced motion: 0 console errors, no horizontal overflow, no overlap with controls or text.
+Preview checks at 390x844 and 1280x800, normal and reduced motion: 0 console errors, no horizontal overflow, no overlap with buttons or links. CLS 0; sections, plant cards and footer below the header stayed in the same positions before, during and after playback.

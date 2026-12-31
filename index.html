@@ -437,7 +437,7 @@
     logo.addEventListener("click",function(e){
       if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.detail===0)return;
       var seen=played;try{seen=seen||sessionStorage.getItem("ienn-home-hummingbird-v1")==="1";}catch(err){}
-      if(seen&&!document.getElementById("ienn-hummingbird-lane"))return;
+      if(seen&&!document.getElementById("ienn-hummingbird-overlay"))return;
       var target=new URL(logo.href,location.href);
       var norm=function(p){return p.replace(/index\.html$/,"");};
       var same=target.origin===location.origin&&norm(target.pathname)===norm(location.pathname)&&!location.search&&!location.hash;
@@ -452,7 +452,7 @@
         if(!seen&&window.iennHummingbirdPlay){window.iennHummingbirdPlay();}
         else if(!seen&&!loading){
           loading=true;window.iennHummingbirdPending=true;
-          var s=document.createElement("script");s.src="hummingbird.js?v=hb1231";
+          var s=document.createElement("script");s.src="hummingbird.js?v=hb1231b";
           s.onerror=function(){loading=false;window.iennHummingbirdPending=false;s.remove();};
           document.body.appendChild(s);
         }
