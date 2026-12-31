@@ -556,7 +556,7 @@
   var momentPending = false;
   function loadMoment() {
     var sc = document.createElement("script");
-    sc.src = "planting-help-moment.js?v=ph1231v6";
+    sc.src = "planting-help-moment.js?v=ph1231v7";
     sc.async = true;
     sc.onload = function () {
       if (momentPending) {
