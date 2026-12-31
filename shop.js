@@ -18,21 +18,22 @@
   function sizeOf(p, k) { return p && p.sizes.find(function (z) { return z.key === k; }); }
   function lines() {
     return Object.keys(cart).map(function (k) { var i = k.lastIndexOf("|"), p = byId(k.slice(0, i)), z = sizeOf(p, k.slice(i + 1));
-      if (!(p && z && canAdd(z))) return null; var q = Math.min(cart[k], IENNStock.maxQty(z)); if (!(q > 0)) return null;   // never send more than ready stock (request sizes: more than the young stock on hand)
+      if (!(p && z && canAdd(z) && keepSize(z))) return null; var q = Math.min(cart[k], IENNStock.maxQty(z)); if (!(q > 0)) return null;   // never send more than ready stock (request sizes: more than the young stock on hand)
       return { key: k, p: p, z: z, q: q, total: q * z.price, req: youngReq(z) }; }).filter(Boolean);
   }
   function appeal(p) { var t = (p.name + " " + p.botanical).toLowerCase(); for (var i = 0; i < APPEAL_KEYWORDS.length; i++) if (t.indexOf(APPEAL_KEYWORDS[i]) >= 0) return i; return 999; }
   function rk(p) { return p.rank == null || p.rank === "" || isNaN(Number(p.rank)) ? 1e9 : Number(p.rank); }
   /* Primary sort key: same test the card uses. With a stock baseline a plant is "in stock" if any size has qty > 0 or canRequest (otherwise it shows "Coming soon"); without a baseline, anything not fully out. */
-  /* Front shows in-stock sizes plus young-stock sizes that are "Available on request" (qty 0, canRequest); never the untracked on-request sizes (2", Tree pot). */
+  /* Front shows only retail-ready sizes (qty > 0). Young-stock "Available on request" sizes (qty 0 + canRequest) are no longer shown or addable (Eric, Dec 31, 2026);
+     never the untracked on-request sizes (2", Tree pot). */
   function inStock(z) { return !!z && !askSize(z) && (BASELINE ? z.qty > 0 : (z.qty == null || z.qty > 0)); }
   /* Young stock: counted size, qty 0, canRequest => "Available on request", addable to the tray as a request (incl. counted 2" young stock). */
   function youngReq(z) { return !!z && BASELINE && IENNStock.youngReq(z); }
-  function shownSize(z) { return inStock(z) || youngReq(z); }   // sizes shown on the card front: in-stock sizes + requestable young-stock sizes
-  function keepSize(z) { return inStock(z) || youngReq(z); }    // tray lines kept on reconcile
+  function shownSize(z) { return inStock(z); }   // sizes shown on the card front: retail-ready sizes only
+  function keepSize(z) { return inStock(z); }    // tray lines kept on reconcile: retail-ready sizes only
   function hasStock(p) { return p.sizes.some(inStock); }
-  function sortPlants(a) {   // stable: in-stock first, then "Available on request", then Back soon/unavailable; within each group photo first, then feed order (feed-order.js)
-    return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : p.sizes.some(youngReq) ? 1 : 2, f: p.image ? 0 : 1 }; })
+  function sortPlants(a) {   // stable, two tiers: plants with a retail-ready size first, then plants with nothing buyable ("Coming soon"); within each tier photo first, then feed order (feed-order.js)
+    return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : 1, f: p.image ? 0 : 1 }; })
       .sort(function (x, y) { return x.s - y.s || x.f - y.f || x.i - y.i; }).map(function (x) { return x.p; });
   }
   function split(full) { var m = /^(.*?)\s*\((.*)\)\s*$/.exec(full || ""); return m ? [m[1], m[2]] : [String(full || "").trim(), ""]; }
@@ -221,7 +222,7 @@
       if (seal && sealAt !== "photo") b.appendChild(iennSealEl(seal, "body"));
       var bx = typeof iennBasics === "function" && iennBasics(p.botanical);
 
-      /* With a stock baseline, a size is available only if qty > 0 or canRequest; show only those. No available size => "Coming soon". */
+      /* With a stock baseline, a size is shown only if qty > 0 (retail-ready). No such size => "Coming soon". */
       var sizes = p.sizes.filter(shownSize), reqOnly = sizes.length > 0 && !sizes.some(inStock);
       if (!sizes.length) { card.classList.add("coming-soon"); b.appendChild(el("span", { class: "soon-pill" }, "Coming soon")); card.appendChild(b); return withBasics(card, p, bx); }
       if (reqOnly) card.classList.add("request-only");
@@ -863,7 +864,7 @@
       var parts = k.split("|"); parts[0] = SLUG_ALIAS[parts[0]] || parts[0];
       var p = PLANTS.find(function (x) { return x.id === parts[0] || x.id.indexOf(parts[0] + "-") === 0 || parts[0].indexOf(x.id) === 0; }), q = parseInt(v, 10);
       if (!p || !(q > 0)) return;
-      var z = (parts[1] && p.sizes.find(function (s) { return s.key === parts[1] || s.label === parts[1]; })) || p.sizes.find(inStock) || p.sizes.find(youngReq);
+      var z = (parts[1] && p.sizes.find(function (s) { return s.key === parts[1] || s.label === parts[1]; })) || p.sizes.find(inStock);
       if (canAdd(z) && keepSize(z)) cart[p.id + "|" + z.key] = Math.min(q, IENNStock.maxQty(z));
     });
     save();

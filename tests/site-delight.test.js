@@ -60,7 +60,7 @@ ok(/btn\.textContent = "Added"/.test(js) && /is-added/.test(js), 'Add to tray sh
 ok(/minWidth = w \+ /.test(js) && /\.add-sprout\{position:absolute/.test(js), 'sprout is absolutely placed and width pinned: no layout shift');
 ok(/notify-sprout/.test(js) && !/notify-me\.js/.test(''), 'notify confirmation gets the sprout');
 // shop.js now preserves the feed's lowStock flag (covered by tests/low-stock-flag.test.js).
-for (const f of ['notify-me.js', 'shop.css']) { let same = true; try { require('child_process').execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; } ok(same, f + ' unchanged vs origin/main (PR 100 / shop logic intact)'); }
+for (const f of ['shop.css']) { let same = true; try { require('child_process').execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; } ok(same, f + ' unchanged vs origin/main (PR 100 / shop logic intact)'); }
 ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-delight.js never POSTs');
 
 // ---- 5. Add-to-tray sprout polish (Dec 24): 1.5 s hold, stock-cap adds, crisper sprout ----
@@ -145,3 +145,5 @@ ok(/function orderRows\(\)/.test(js) && /insertBefore\(tabs, bar\)/.test(js) && 
 ok(!/[\u{1F300}-\u{1FAFF}]/u.test(js), 'zero emoji');
 
 console.log('site-delight: ' + n + '/' + n + ' passed');
+
+// notify-me.js intentionally changed Dec 31, 2026 (Notify me only for the 1-gallon); covered by tests/notify-me.test.js and tests/clean-cards.test.js.

@@ -27,10 +27,12 @@ ok(/\.confirm:not\(\[hidden\]\) \.poppy \{ animation:poppy-pop/.test(order) && /
 const shopCss = read('shop.css');
 ok(/\.confirm-overlay:not\(\[hidden\]\) \.poppy-grow \.st \{[^}]*animation:ty-stem/.test(shopCss) && /\.confirm-overlay:not\(\[hidden\]\) \.poppy-grow \.fl \{[^}]*animation:ty-bloom/.test(shopCss), 'shop.css poppy stem/bloom step animations intact');
 // order.html and shop.js carry the low-stock badge integration (tests/low-stock-flag.test.js).
-for (const f of ['shop.css', 'notify-me.js']) {
+for (const f of ['shop.css']) {
   let same = true;
   try { execSync('git diff --quiet origin/main -- ' + f, { cwd: root }); } catch (e) { same = false; }
   ok(same, f + ' unchanged vs origin/main');
 }
 
 console.log('starter-teaser-removed: ' + n + '/' + n + ' passed');
+
+// notify-me.js intentionally changed Dec 31, 2026 (Notify me only for the 1-gallon); covered by tests/notify-me.test.js and tests/clean-cards.test.js.

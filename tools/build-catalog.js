@@ -52,8 +52,9 @@ function catalog(feed) {
   const raw = Array.isArray(feed.plants) ? feed.plants : [];
   const baseline = IENNStock.hasBaseline(feed, raw);
   const inStock = (z) => !!z && !askSize(z) && (baseline ? z.qty > 0 : (z.qty == null || z.qty > 0));
-  const youngReq = (z) => !!z && baseline && IENNStock.youngReq(z);
-  const shownSize = (z) => inStock(z) || youngReq(z);
+  // Same card rules as shop.js (Eric, Dec 31, 2026): only retail-ready sizes (qty > 0) are listed; young-stock
+  // "Available on request" sizes are not shown, so plants whose only sizes were on request are "Coming soon".
+  const shownSize = (z) => inStock(z);
   const hasStock = (p) => p.sizes.some(inStock);
 
   let plants = IENNStock.view(raw, baseline)
@@ -66,13 +67,12 @@ function catalog(feed) {
       return p;
     });
   plants = IENNOrder.order(plants)
-    .map((p, i) => ({ p, i, s: hasStock(p) ? 0 : p.sizes.some(youngReq) ? 1 : 2, f: p.image ? 0 : 1 }))
+    .map((p, i) => ({ p, i, s: hasStock(p) ? 0 : 1, f: p.image ? 0 : 1 }))   // two tiers, same as shop.js sortPlants
     .sort((x, y) => x.s - y.s || x.f - y.f || x.i - y.i)
     .map((x) => x.p);
   plants = dedupeShown(plants);
 
   function sizeLabel(z) {
-    if (youngReq(z)) return "Available on request";
     if (IENNStock.lowStock(z)) return "Only a few left";
     if (!IENNStock.isAsk(z) && z.qty != null && z.qty > 0) return "In stock";
     return "We'll confirm availability";   // no stock baseline: the card says this
