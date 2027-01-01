@@ -1,9 +1,9 @@
-Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:31 PM PT; reply promise is within 3 business days; Planting Help waitlist confirmation and scope fine print included; current main merged and footer updated; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
+Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:34 PM PT; merged current main (7cf5b16, including agent-readable step 2) and updated footer; Planting Help waitlist confirmation, scope fine print and 3-business-day reply included; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
 
 # Site menu preview with Planting Help (Dec 31, 2026)
 
-- Menu preview: https://6b3700b86cfc2a6bc1769b69--ienn-pr62-preview-1106.netlify.app/index.html
-- Planting Help on this menu preview: https://6b3700b86cfc2a6bc1769b69--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Menu preview: https://6b3702a2dfa1f75f92f8164b--ienn-pr62-preview-1106.netlify.app/index.html
+- Planting Help on this menu preview: https://6b3702a2dfa1f75f92f8164b--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Menu: Shop (order.html), Planting Help (planting-help.html), Care Guides (care/index.html), About (about.html). Same links in the footer. Shared files: site-nav.css and site-nav.js.
 - Public pages: index.html, order.html, about.html, credits.html, care/index.html, plant-care.html, pickup-info.html, planting-help.html and confirm.html.
 - Mobile: Menu button opens an overlay below the header. The homepage keeps its existing header height.
@@ -56,12 +56,13 @@ Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /worksp
 - Failed, unparseable, and error replies keep the existing error messages and the person's input.
 - The form shows Yuki's `scope.fineprint` directly under the main form button, using the existing muted fine-print style.
 - Mocked mobile checks at 390x844 (10 cases): passed; successful confirmations painted about 32 ms after the reply. Screenshots: preview-shots/waitlist-confirm-mobile.png and preview-shots/scope-fineprint-mobile.png.
-- Repo tests after the forward merge into the menu branch: 31 passed; only the six known failures remain (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins). Both deployed draft previews passed the same 10 mocked mobile checks.
+- Repo tests before merging current main retained six known failures; see the later forward-merge results below.
 
 ### Forward merge of main (Dec 31, 2026)
 Forward-merged #117, which includes origin/main 7cf5b161403bdaee6cb0040dbc52ac1feeeb4ed7 (cleaner cards, hummingbird and contact wording, order-tier plants, and agent-readable step 2). The Planting Help footer uses main's exact contact line and keeps the four-item menu in the footer. The footer conflict was resolved in favor of main's contact wording and #119's footer links.
 Index, order and plant-care conflicts kept both main's plant data and Specs styling and #119's menu.
 Footer screenshot: preview-shots/footer-after-main-merge.png.
+After merging: 32 repo test files passed; only the six known failures remain. Catalog check: 32 plants, 0 file/region(s) out of date. The Planting Help endpoint remains the staging endpoint until Lobo provides production.
 
 ### Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
