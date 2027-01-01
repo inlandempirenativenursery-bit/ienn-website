@@ -81,7 +81,7 @@ const feed = () => ({ version: 3, updated: new Date().toISOString(), taxIncluded
     await page.fill('#name', 'Ana Ruiz'); await page.fill('#email', 'ana@example.com'); await page.click(".submit-btn"); await page.waitForTimeout(1500);
     assert.ok(await page.locator('#confirm').isVisible()); assert.ok(await page.locator('#checkout').isHidden());
     assert.deepStrictEqual(Object.keys(global.lastPayload).sort(), ['email', 'items', 'name', 'notes', 'payment', 'phone', 'pickup']); assert.match(global.lastPayload.items[0].plant, /\(/, 'fullName sent');
-    assert.match(await page.locator('#confirm').innerText(), /Email us: plants@inlandempirenativenursery\.com/); assert.ok(await page.locator('.submit-btn').isHidden());
+    assert.match(await page.locator('#confirm').innerText(), /Email plants@inlandempirenativenursery\.com/); assert.ok(await page.locator('.submit-btn').isHidden());
     assert.match(await page.locator('#confirm').innerText(), /INV-1042[\s\S]*Total: \$33\.00/);
     const cb = await page.locator('#confirm').boundingBox(); assert.ok(cb.y >= -5 && cb.y < 200, 'confirm at top: ' + cb.y);
     assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'confirm');

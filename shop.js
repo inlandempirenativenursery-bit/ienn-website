@@ -18,21 +18,22 @@
   function sizeOf(p, k) { return p && p.sizes.find(function (z) { return z.key === k; }); }
   function lines() {
     return Object.keys(cart).map(function (k) { var i = k.lastIndexOf("|"), p = byId(k.slice(0, i)), z = sizeOf(p, k.slice(i + 1));
-      if (!(p && z && canAdd(z))) return null; var q = Math.min(cart[k], IENNStock.maxQty(z)); if (!(q > 0)) return null;   // never send more than ready stock (request sizes: more than the young stock on hand)
+      if (!(p && z && canAdd(z) && keepSize(z))) return null; var q = Math.min(cart[k], IENNStock.maxQty(z)); if (!(q > 0)) return null;   // never send more than ready stock (request sizes: more than the young stock on hand)
       return { key: k, p: p, z: z, q: q, total: q * z.price, req: youngReq(z) }; }).filter(Boolean);
   }
   function appeal(p) { var t = (p.name + " " + p.botanical).toLowerCase(); for (var i = 0; i < APPEAL_KEYWORDS.length; i++) if (t.indexOf(APPEAL_KEYWORDS[i]) >= 0) return i; return 999; }
   function rk(p) { return p.rank == null || p.rank === "" || isNaN(Number(p.rank)) ? 1e9 : Number(p.rank); }
   /* Primary sort key: same test the card uses. With a stock baseline a plant is "in stock" if any size has qty > 0 or canRequest (otherwise it shows "Coming soon"); without a baseline, anything not fully out. */
-  /* Front shows in-stock sizes plus young-stock sizes that are "Available on request" (qty 0, canRequest); never the untracked on-request sizes (2", Tree pot). */
+  /* Front shows only retail-ready sizes (qty > 0). Young-stock "Available on request" sizes (qty 0 + canRequest) are no longer shown or addable (Eric, Dec 31, 2026);
+     never the untracked on-request sizes (2", Tree pot). */
   function inStock(z) { return !!z && !askSize(z) && (BASELINE ? z.qty > 0 : (z.qty == null || z.qty > 0)); }
   /* Young stock: counted size, qty 0, canRequest => "Available on request", addable to the tray as a request (incl. counted 2" young stock). */
   function youngReq(z) { return !!z && BASELINE && IENNStock.youngReq(z); }
-  function shownSize(z) { return inStock(z) || youngReq(z); }   // sizes shown on the card front: in-stock sizes + requestable young-stock sizes
-  function keepSize(z) { return inStock(z) || youngReq(z); }    // tray lines kept on reconcile
+  function shownSize(z) { return inStock(z); }   // sizes shown on the card front: retail-ready sizes only
+  function keepSize(z) { return inStock(z); }    // tray lines kept on reconcile: retail-ready sizes only
   function hasStock(p) { return p.sizes.some(inStock); }
-  function sortPlants(a) {   // stable: in-stock first, then "Available on request", then Back soon/unavailable; within each group photo first, then feed order (feed-order.js)
-    return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : p.sizes.some(youngReq) ? 1 : 2, f: p.image ? 0 : 1 }; })
+  function sortPlants(a) {   // stable, two tiers: plants with a retail-ready size first, then plants with nothing buyable ("Coming soon"); within each tier photo first, then feed order (feed-order.js)
+    return IENNOrder.order(a).map(function (p, i) { return { p: p, i: i, s: hasStock(p) ? 0 : 1, f: p.image ? 0 : 1 }; })
       .sort(function (x, y) { return x.s - y.s || x.f - y.f || x.i - y.i; }).map(function (x) { return x.p; });
   }
   function split(full) { var m = /^(.*?)\s*\((.*)\)\s*$/.exec(full || ""); return m ? [m[1], m[2]] : [String(full || "").trim(), ""]; }
@@ -139,7 +140,7 @@
   var SHORT = { '2"': "2-inch", '4"': "4-inch", 'Tree pot': "Tree pot", '1 gal': "1-gal" };
   function askNote() { var n = el("span", { class: "ask-note" }); n.appendChild(document.createTextNode("Ask us: "));
     n.appendChild(el("a", { class: "contact-tel", href: "tel:" + CONTACT_TEL }, "call")); n.appendChild(document.createTextNode(" or "));
-    n.appendChild(el("a", { class: "contact-sms", href: "sms:" + CONTACT_TEL }, "text")); n.appendChild(document.createTextNode(" Andrew")); return n; }
+    n.appendChild(el("a", { class: "contact-sms", href: "sms:" + CONTACT_TEL }, "text")); return n; }
   var shellPhotos = {};
   function takeShellPhotos() {
     var map = {};
@@ -221,12 +222,11 @@
       if (seal && sealAt !== "photo") b.appendChild(iennSealEl(seal, "body"));
       var bx = typeof iennBasics === "function" && iennBasics(p.botanical);
 
-      /* With a stock baseline, a size is available only if qty > 0 or canRequest; show only those. No available size => "Coming soon". */
-      var sizes = p.sizes.filter(shownSize), reqOnly = sizes.length > 0 && !sizes.some(inStock);
+      /* With a stock baseline, a size is shown only if qty > 0 (retail-ready). No such size => "Coming soon". */
+      var sizes = p.sizes.filter(shownSize);
       if (!sizes.length) { card.classList.add("coming-soon"); b.appendChild(el("span", { class: "soon-pill" }, "Coming soon")); card.appendChild(b); return withBasics(card, p, bx); }
-      if (reqOnly) card.classList.add("request-only");
       if (sizes.some(youngReq)) card.classList.add("has-young");
-      var badge = reqOnly ? el("span", { class: "badge ask req-badge" }, ON_REQUEST) : el("span", { class: "badge " + ps }, ps === "ok" ? "Available · Get yours now" : ps === "ask" ? "We'll confirm availability" : ON_REQUEST);
+      var badge = el("span", { class: "badge " + ps }, ps === "ok" ? "Available · Get yours now" : ps === "ask" ? "We'll confirm availability" : "Coming soon");
       b.appendChild(badge);
       var pick = null, only = sizes.filter(function (z) { return canAdd(z); }), ready = only.filter(inStock); if (BASELINE ? only.length : only.length === 1) pick = ready.length ? ready[0] : only[0];   // default: first in-stock size, else first requestable size
       var fs = el("fieldset", { class: "chips" }); fs.appendChild(el("legend", {}, "Size"));
@@ -250,23 +250,18 @@
         if (add && ok && rm <= 0) { add.disabled = true; add.textContent = "In your tray"; [minus, inp, plus].forEach(function (x) { if (x) x.disabled = true; }); }
         if (msg && !msg.dataset.keep) { msg.className = "incart"; msg.textContent = "";
           if (ok && rm <= 0) { msg.classList.add("cap-msg"); msg.textContent = CAPMSG; }
-          else if (ok && youngReq(pick)) { msg.classList.add("stock-tag", "req-tag"); msg.textContent = ON_REQUEST; }
           else if (ok && IENNStock.lowStock(pick)) { msg.classList.add("stock-tag", "low-tag"); msg.textContent = "Only a few left"; }
           else if (ok && pick && !IENNStock.isAsk(pick) && pick.qty != null && pick.qty > 0) { msg.classList.add("stock-tag", "in-tag"); msg.textContent = "In stock"; } }
       }
       var saved = UI[p.id], savedZ = saved && sizes.find(function (z) { return z.key === saved.key && canAdd(z); });
       if (savedZ) pick = savedZ;
       sizes.forEach(function (z) {
-        var yr = youngReq(z), rq = askSize(z) && !canAdd(z), c = el("button", { type: "button", class: "chip" + (rq || yr ? " chip-request" : "") + (yr ? " chip-young" : ""), "data-key": z.key, "aria-pressed": (BASELINE || savedZ) && z === pick ? "true" : "false" },
-          (SHORT[z.key] || z.label) + " $" + z.price + (rq ? " · ask" : ""));
-        if (yr) c.appendChild(el("small", { class: "chip-req-lbl" }, ON_REQUEST));
-        c.setAttribute("aria-label", z.label + ", $" + z.price + (rq || yr ? ", available on request" : ""));
+        var c = el("button", { type: "button", class: "chip", "data-key": z.key, "aria-pressed": (BASELINE || savedZ) && z === pick ? "true" : "false" },
+          (SHORT[z.key] || z.label) + " $" + z.price);
+        c.setAttribute("aria-label", z.label + ", $" + z.price);
         c.addEventListener("click", function () {
-          var again = yr && c.getAttribute("aria-pressed") === "true";   // tapping the already-selected request chip: point to the button instead of doing nothing
           fs.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
-          if (rq) { pick = null; showInfo(); info.textContent = ON_REQUEST + ": add \u201c" + z.label + "\u201d in Notes and we'll confirm."; return; }
           pick = z; inp.value = Math.min(want(), IENNStock.maxQty(z)); remember(); showInfo();
-          if (again) pulseRequest();
         });
         fs.appendChild(c);
       });
@@ -287,11 +282,8 @@
       inp.addEventListener("change", function () { var raw = clamp(inp.value); inp.value = cap(raw); remember(); showInfo(); if (pick && raw > room()) flash(capMsg()); });
       add = el("button", { type: "button", class: "add" }, "Add to tray");
       msg = el("div", { class: "incart", "aria-live": "polite" });
-      function pulseRequest() { if (!add) return; add.classList.remove("req-pulse"); void add.offsetWidth; add.classList.add("req-pulse");
-        clearTimeout(add._pulse); add._pulse = setTimeout(function () { add.classList.remove("req-pulse"); }, 1200); }
       add.addEventListener("click", function () {
         if (!canAdd(pick)) {
-          if (fs.querySelector('.chip-request[aria-pressed="true"]')) { hint.textContent = "This size is by request: add it in Notes and we'll confirm."; return; }
           hint.textContent = "Choose a size first"; fs.classList.remove("nudge"); void fs.offsetWidth; fs.classList.add("nudge"); return;
         }
         hint.textContent = "";
@@ -512,7 +504,6 @@
         dm.addEventListener("click", function () { if (l.q <= 1) delete cart[l.key]; else cart[l.key] = l.q - 1; lastAdded = null; save(); update(); });
         dp.addEventListener("click", function () { cart[l.key] = Math.min(l.q + 1, mx); lastAdded = null; save(); update(); });
         dp.disabled = l.q >= mx; tq.appendChild(dm); tq.appendChild(el("span", { "aria-live": "polite" }, String(l.q))); tq.appendChild(dp); li.appendChild(tq);
-        if (l.req) li.appendChild(el("small", { class: "tray-req" }, ON_REQUEST + " · we'll confirm"));
         if (l.q >= mx && l.z.qty != null) li.appendChild(el("small", { class: "tray-cap" }, l.req ? "That's all we can take as a request for now" : "That's all we have"));
         var rm = el("button", { type: "button", class: "rm", "aria-label": "Remove " + l.p.name + " " + l.z.label }, "Remove");
         rm.addEventListener("click", function () { delete cart[l.key]; save(); update(); });
@@ -576,6 +567,7 @@
   function focusables() { return [].slice.call(drawer.querySelectorAll("button:not([disabled]),a[href],input,select,textarea")).filter(function (x) { return x.offsetParent !== null; }); }
   function openCheckout() {
     opener = document.activeElement; drawer.hidden = false; backdrop.hidden = false; drawer.classList.remove("closing");
+    try { document.dispatchEvent(new CustomEvent("ienn:order-prepare")); } catch (ePrep) {}
     document.body.classList.add("drawer-open"); update();
     refreshPickupDayLabels();   // recompute the Saturday dates each time the form opens
     if (typeof iennVisitEvent === "function") iennVisitEvent("order-form-opened");
@@ -683,8 +675,14 @@
     document.getElementById("last-order-link").hidden = true; form.reset(); closeCheckout();
     cart = {}; save(); update();
     try { if (window.IENNCuratedSets && window.IENNCuratedSets.clear) window.IENNCuratedSets.clear(); } catch (eS) {}
-    openConfirm();
+    tierReview = null;
+    openConfirm(true);
+    confirmDecor("ienn:order-confirmed", { total: total, orderId: orderId });
   }
+  function confirmDecor(name, detail) {
+    try { document.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); } catch (eD) {}
+  }
+  var tierReview = null;
   /* Optional preferred pickup day: folded into the existing notes string (no backend change).
      Backend keeps the first 1000 characters of notes, so the customer's notes are trimmed to fit, never the pickup line. */
   var PICKUP_DAY_KINDS = { "this-saturday": 1, "next-saturday": 1, "another-time": 1 }, NOTES_MAX = 1000;
@@ -770,6 +768,19 @@
   function saveLastOrder(ls, orderId, total, pickupDayText) { try { sessionStorage.setItem(LAST, JSON.stringify({ orderId: orderId || "", total: total, pickupDay: pickupDayText || "", items: ls.map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }) })); } catch (e) {} }
   function lastOrder() { try { return JSON.parse(sessionStorage.getItem(LAST)); } catch (e) { return null; } }
   function showLastOrder() {
+    if (tierReview) {
+      document.getElementById("confirm-id").textContent = "Order number: PREVIEW";
+      fillConfirmItems(tierReview.items);
+      setConfirmPickupDay("");
+      document.getElementById("confirm-notices").hidden = true;
+      var reviewTotal = document.getElementById("confirm-total");
+      reviewTotal.textContent = "Total: " + money(tierReview.total) + " ";
+      reviewTotal.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
+      document.getElementById("last-order-link").hidden = true;
+      confirmDecor("ienn:order-restored");
+      openConfirm(true);
+      return;
+    }
     var o = lastOrder(); if (!o) return;
     document.getElementById("confirm-id").textContent = o.orderId ? "Order number: " + o.orderId : "";
     fillConfirmItems(o.items || []);
@@ -777,12 +788,14 @@
     document.getElementById("confirm-notices").hidden = true;
     var ct = document.getElementById("confirm-total"); ct.textContent = "Total: " + money(o.total) + " "; ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
     document.getElementById("last-order-link").hidden = true;
-    openConfirm();
+    confirmDecor("ienn:order-restored");
+    openConfirm(true);
   }
   /* Thank-you modal: overlay + dialog card. Closes on ×, Esc, click outside, or Back to plants. Focus stays inside while open. */
   var tyPrev = null;
-  function openConfirm() {
+  function openConfirm(keepDecor) {
     var ov = document.getElementById("confirm-overlay"), c = document.getElementById("confirm");
+    if (keepDecor !== true) confirmDecor("ienn:order-restored");
     tyPrev = document.activeElement; ov.hidden = false; c.hidden = false; c.scrollTop = 0;
     document.documentElement.classList.add("ty-open");
     setTimeout(function () { c.focus({ preventScroll: true }); }, 30);
@@ -790,8 +803,9 @@
   function closeConfirm() {
     var ov = document.getElementById("confirm-overlay"); if (ov.hidden) return;
     form.reset(); ov.hidden = true; document.getElementById("confirm").hidden = true;
+    confirmDecor("ienn:order-closed");
     document.documentElement.classList.remove("ty-open");
-    document.getElementById("last-order-link").hidden = !lastOrder(); update();
+    document.getElementById("last-order-link").hidden = !(lastOrder() || tierReview); update();
     var pl = document.getElementById("plant-list"); if (pl) pl.scrollIntoView({ behavior: "smooth", block: "start" });
     if (tyPrev && tyPrev.focus && document.contains(tyPrev) && tyPrev !== document.body) tyPrev.focus({ preventScroll: true });
   }
@@ -810,6 +824,43 @@
   document.getElementById("back-to-plants").addEventListener("click", closeConfirm);
   document.getElementById("view-order").addEventListener("click", showLastOrder);
   document.getElementById("view-order-2").addEventListener("click", showLastOrder);
+  /* Preview-only review helper. Production hosts never enable it. It sends and stores nothing. */
+  (function () {
+    var host = location.hostname.toLowerCase();
+    var previewHost = host === "localhost" || host === "127.0.0.1" ||
+      host === "ienn-pr62-preview-1106.netlify.app" || /--ienn-pr62-preview-1106\.netlify\.app$/.test(host);
+    if (!previewHost || typeof iennIsPreviewHost !== "function" || !iennIsPreviewHost()) return;
+    var raw = new URLSearchParams(location.search).get("tierpreview");
+    if (raw === null || !/^\d+(?:\.\d{1,2})?$/.test(raw)) return;
+    var reviewAmount = Number(raw);
+    if (!isFinite(reviewAmount)) return;
+    function reviewBelowBanner() {
+      var banner = document.getElementById("ienn-preview-banner");
+      var ov = document.getElementById("confirm-overlay"), c = document.getElementById("confirm");
+      if (!banner || !ov || !c) return;
+      var h = Math.ceil(banner.getBoundingClientRect().height);
+      ov.style.top = h + "px";
+      c.style.maxHeight = "calc(100dvh - " + h + "px - 2rem)";
+    }
+    function showReview() {
+      reviewBelowBanner();
+      window.addEventListener("resize", reviewBelowBanner);
+      tierReview = { total: reviewAmount, items: [] };
+      document.getElementById("confirm-id").textContent = "Order number: PREVIEW";
+      fillConfirmItems(tierReview.items);
+      setConfirmPickupDay("");
+      document.getElementById("confirm-notices").hidden = true;
+      var ct = document.getElementById("confirm-total");
+      ct.textContent = "Total: " + money(reviewAmount) + " ";
+      ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
+      document.getElementById("last-order-link").hidden = true;
+      openConfirm(true);
+      confirmDecor("ienn:order-confirmed", { total: reviewAmount, orderId: "PREVIEW", preview: true });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(showReview, 0); });
+    else setTimeout(showReview, 0);
+  })();
+
   document.getElementById("last-order-link").hidden = !lastOrder();
   /* Preview for review/screenshots: order.html?confirm=preview shows the thank-you modal with EXAMPLE data (nothing saved or sent). */
   try { window.iennCareSlug = typeof iennCareSlug === "function" ? iennCareSlug : window.iennCareSlug; window.iennConfirmCareSlugs = confirmCareSlugs; } catch (eC) {}
@@ -863,7 +914,7 @@
       var parts = k.split("|"); parts[0] = SLUG_ALIAS[parts[0]] || parts[0];
       var p = PLANTS.find(function (x) { return x.id === parts[0] || x.id.indexOf(parts[0] + "-") === 0 || parts[0].indexOf(x.id) === 0; }), q = parseInt(v, 10);
       if (!p || !(q > 0)) return;
-      var z = (parts[1] && p.sizes.find(function (s) { return s.key === parts[1] || s.label === parts[1]; })) || p.sizes.find(inStock) || p.sizes.find(youngReq);
+      var z = (parts[1] && p.sizes.find(function (s) { return s.key === parts[1] || s.label === parts[1]; })) || p.sizes.find(inStock);
       if (canAdd(z) && keepSize(z)) cart[p.id + "|" + z.key] = Math.min(q, IENNStock.maxQty(z));
     });
     save();

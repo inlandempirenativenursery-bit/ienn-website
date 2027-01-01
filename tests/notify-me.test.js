@@ -15,31 +15,32 @@ const z = (key, qty, extra, canRequest) => ({ key, qty, extra: extra == null ? 0
 
 // ---- eligibility ----
 const soldOutPlant = { id: 'desert-marigold', sizes: [z('2"', 0), z('4"', 0), { key: 'Tree pot', qty: null, extra: null, canRequest: false }, z('1 gal', 0)] };
-eq(N.eligibility(soldOutPlant, true), { plant: true, sizes: [] }, 'fully sold-out plant -> plant-level notify (size any)');
+eq(N.eligibility(soldOutPlant, true), { plant: true, sizes: ['1 gal'] }, 'fully sold-out plant -> plant-level notify, recorded for the 1-gallon');
 
 const requestableOnly = { id: 'chaparral-yucca', sizes: [z('2"', 0), z('4"', 0, 3, true), { key: 'Tree pot', qty: null }, z('1 gal', 0, 1, true)] };
-eq(N.eligibility(requestableOnly, true), null, 'sold-out but requestable (canRequest) plant -> no notify');
+eq(N.eligibility(requestableOnly, true), { plant: true, sizes: ['1 gal'] }, 'only on-request sizes (qty 0 + canRequest) -> nothing retail-ready -> plant-level notify for the 1-gallon');
 
 const youngReq = { id: 'california-buckwheat', sizes: [z('2"', 0, 1, true), z('4"', 0), { key: 'Tree pot', qty: null }, z('1 gal', 0)] };
 const yr = N.eligibility(youngReq, true);
-ok(yr && yr.plant === false && !yr.sizes.includes('2"'), 'requestable young-stock 2" is not offered as a sold-out size');
-eq(yr.sizes, ['4"', '1 gal'], 'sold-out non-requestable sizes of a requestable plant are offered per size');
+ok(yr && yr.plant === true, 'requestable young-stock 2" no longer counts as available -> plant-level notify');
+eq(yr.sizes, ['1 gal'], 'notify recorded for the 1-gallon only');
 
 const inStockMixed = { id: 'white-sage', sizes: [z('2"', 0), z('4"', 0), { key: 'Tree pot', qty: null }, z('1 gal', 27)] };
-eq(N.eligibility(inStockMixed, true), { plant: false, sizes: ['4"'] }, 'in-stock plant with sold-out 4" -> size-level notify for 4" only (untracked 2"/Tree pot are on-request, not sold out)');
+eq(N.eligibility(inStockMixed, true), null, 'in-stock 1-gallon with sold-out 4" -> no notify (Notify me is only for the 1-gallon)');
+eq(N.eligibility({ id: 'nm', sizes: [z('2"', 0), z('4"', 5), { key: 'Tree pot', qty: null }, z('1 gal', 0, 2, true)] }, true), { plant: false, sizes: ['1 gal'] }, 'in-stock 4" with 1-gallon on request -> size-level notify for the 1-gallon');
 
 const allIn = { id: 'yarrow', sizes: [z('2"', 0), z('4"', 25), { key: 'Tree pot', qty: null }, z('1 gal', 4)] };
 eq(N.eligibility(allIn, true), null, 'all counted sizes in stock -> no notify');
 
 const reqSize = { id: 'deergrass', sizes: [z('2"', 0), z('4"', 0, 16, true), { key: 'Tree pot', qty: null }, z('1 gal', 1, 8, true)] };
-eq(N.eligibility(reqSize, true), null, 'qty 0 but canRequest size is requestable, not sold out');
+eq(N.eligibility(reqSize, true), null, 'in-stock 1-gallon -> no notify even if the 4" is on request');
 
 const unknown = { id: 'x', sizes: [z('4"', null), z('1 gal', null)] };
 eq(N.eligibility(unknown, true), null, 'unknown qty (null) is never treated as sold out');
 eq(N.eligibility(soldOutPlant, false), null, 'no stock baseline (stock unknown) -> no notify');
 
 // extra>0 with canRequest missing counts as requestable (same rule as stock-view.js)
-eq(N.eligibility({ id: 'e', sizes: [{ key: '4"', qty: 0, extra: 2 }, { key: '1 gal', qty: 0, extra: 0 }] }, true), { plant: false, sizes: ['1 gal'] }, 'extra>0 without canRequest flag is requestable');
+eq(N.eligibility({ id: 'e', sizes: [{ key: '4"', qty: 0, extra: 2 }, { key: '1 gal', qty: 0, extra: 0 }] }, true), { plant: true, sizes: ['1 gal'] }, 'young stock (extra>0) is not retail-ready -> plant-level notify for the 1-gallon');
 
 // ---- payload ----
 const p = N.buildPayload({ email: '  Person@Example.COM ', plantSlug: 'california-sagebrush', size: 'any', newsletter: false, source: 'order-page', hp: '' });
@@ -107,7 +108,7 @@ ok(/\.notify-dialog input\[type=email\]\{[^}]*font-size:16px/.test(src), 'email 
 ok(/\.notify-opt\{[^}]*min-height:44px/.test(src) && /\.notify-btn\{[^}]*min-height:44px/.test(src), 'tap targets >= 44px');
 
 // ---- pages ----
-for (const f of ['index.html', 'order.html']) ok(read(f).includes('<script src="notify-me.js?v=nm1223"></script>'), f + ' loads notify-me.js');
+for (const f of ['index.html', 'order.html']) ok(read(f).includes('<script src="notify-me.js?v=cc1231"></script>'), f + ' loads notify-me.js');
 const order = read('order.html');
 eq((order.match(/Plant Health &amp; Pickup Policy/g) || []).length, 2, 'PR 98 policy still in both spots on order.html');
 const ADDR = /1710[5]|El[a]ine|P[i]co/;
