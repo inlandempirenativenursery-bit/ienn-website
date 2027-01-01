@@ -32,6 +32,21 @@
     .care .source a { color:var(--sage-dark); font-weight:600; word-break:break-word; }
     .empty { background:#fff; border:1px solid #e6e2da; border-radius:10px; padding:1rem; text-align:center; }
     .note { font-size:0.85rem; color:#6b7280; margin-top:1.25rem; text-align:center; }
+    /* Specs accordion (agent-readable plant pages, step 2): collapsed by default, one tap to open. */
+    .specs { margin:0.9rem 0 0; background:#FAF7F0; border:1px solid #e3dccb; border-radius:10px; color:#3F5143; }
+    .specs-toggle {
+      display:flex; align-items:center; justify-content:space-between; width:100%; min-height:44px; padding:0.45rem 0.9rem;
+      background:transparent; border:0; border-radius:10px; cursor:pointer; text-align:left;
+      font:600 0.95rem/1.3 Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; color:#3F5143;
+    }
+    .specs-toggle::after { content:"+"; font-weight:700; margin-left:0.5rem; }
+    .specs-toggle[aria-expanded="true"]::after { content:"\2212"; }
+    .specs-toggle:focus-visible { outline:3px solid #3F5143; outline-offset:2px; }
+    .specs-body { padding:0 0.9rem 0.7rem; font:400 0.95rem/1.5 Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .specs-body p { margin:0 0 0.4rem; }
+    .specs-body p:last-child { margin-bottom:0; }
+    .specs-body .specs-bot { font-family:"Cormorant Garamond", Georgia, "Times New Roman", serif; font-size:1.15rem; font-style:italic; }
+    @media print { .specs { display:none !important; } }
     @media print {
       body { background:#fff; color:#000; }
       .actions, .no-print { display:none !important; }
@@ -40,6 +55,7 @@
       .care, .empty { break-inside:avoid; page-break-inside:avoid; border-color:#ccc; }
     }
   </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
 </head>
 <body>
   <div class="wrap">
@@ -183,6 +199,58 @@
       main.appendChild(section);
       printBtn.hidden = false;
       printBtn.addEventListener("click", function () { window.print(); });
+    })();
+  </script>
+  <script src="data/plant-specs.js?v=ar1231"></script>
+  <script>
+    /* Specs accordion: plain paragraphs from the Catalog fields only (botanical name, growing notes, shown sizes and prices).
+       Missing fields are left out; nothing is filled in. */
+    (function () {
+      var specs = typeof IENN_PLANT_SPECS === "object" && IENN_PLANT_SPECS ? IENN_PLANT_SPECS : null;
+      var main = document.getElementById("main");
+      if (!specs || !main) return;
+      var q = new URLSearchParams(location.search);
+      var species = (q.get("species") || "").trim().replace(/\s+/g, " ");
+      if (!species) return;
+      var care = typeof iennApprovedCare === "function" ? iennApprovedCare(species) : null;
+      if (!care) return;
+      var key = String(care.careBotanical || species).toLowerCase();
+      var e = specs[key] || specs[species.toLowerCase()] || specs["name:" + String(care.careCommon || "").toLowerCase()];
+      if (!e) return;
+      var lines = [];
+      if (e.botanical) lines.push(["specs-bot", "Botanical name: " + e.botanical]);
+      if (e.notes) lines.push(["", "Growing notes: " + e.notes]);
+      if (e.sizes && e.sizes.length) lines.push(["", (e.sizes.length > 1 ? "Sizes and prices: " : "Size and price: ") + e.sizes.join("; ")]);
+      if (!lines.length) return;
+
+      var box = document.createElement("section");
+      box.className = "specs";
+      box.setAttribute("aria-label", "Specs");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "specs-toggle";
+      btn.id = "specs-toggle";
+      btn.setAttribute("aria-expanded", "false");
+      btn.setAttribute("aria-controls", "specs-body");
+      btn.textContent = "Specs";
+      var body = document.createElement("div");
+      body.className = "specs-body";
+      body.id = "specs-body";
+      body.hidden = true;
+      lines.forEach(function (l) {
+        var p = document.createElement("p");
+        if (l[0]) p.className = l[0];
+        p.textContent = l[1];
+        body.appendChild(p);
+      });
+      btn.addEventListener("click", function () {
+        var open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", open ? "false" : "true");
+        body.hidden = open;
+      });
+      box.appendChild(btn);
+      box.appendChild(body);
+      main.appendChild(box);
     })();
   </script>
   <script src="visit-count.js?v=vc1215pd"></script>
