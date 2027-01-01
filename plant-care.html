@@ -45,7 +45,8 @@
     .specs-body { padding:0 0.9rem 0.7rem; font:400 0.95rem/1.5 Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; }
     .specs-body p { margin:0 0 0.4rem; }
     .specs-body p:last-child { margin-bottom:0; }
-    .specs-body .specs-bot { font-family:"Cormorant Garamond", Georgia, "Times New Roman", serif; font-size:1.15rem; font-style:italic; }
+    .specs-body .specs-bot { font-family:"Cormorant Garamond", Georgia, "Times New Roman", serif; font-size:1.15rem; font-style:normal; }
+    .specs-body .specs-bot i { font-style:italic; }
     @media print { .specs { display:none !important; } }
     @media print {
       body { background:#fff; color:#000; }
@@ -55,7 +56,7 @@
       .care, .empty { break-inside:avoid; page-break-inside:avoid; border-color:#ccc; }
     }
   </style>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
 </head>
 <body>
   <div class="wrap">
@@ -218,7 +219,7 @@
       var e = specs[key] || specs[species.toLowerCase()] || specs["name:" + String(care.careCommon || "").toLowerCase()];
       if (!e) return;
       var lines = [];
-      if (e.botanical) lines.push(["specs-bot", "Botanical name: " + e.botanical]);
+      if (e.botanical) lines.push(["specs-bot", "Botanical name: "]);
       if (e.notes) lines.push(["", "Growing notes: " + e.notes]);
       if (e.sizes && e.sizes.length) lines.push(["", (e.sizes.length > 1 ? "Sizes and prices: " : "Size and price: ") + e.sizes.join("; ")]);
       if (!lines.length) return;
@@ -241,6 +242,11 @@
         var p = document.createElement("p");
         if (l[0]) p.className = l[0];
         p.textContent = l[1];
+        if (l[0] === "specs-bot") {
+          var name = document.createElement("i");
+          name.textContent = e.botanical;
+          p.appendChild(name);
+        }
         body.appendChild(p);
       });
       btn.addEventListener("click", function () {
