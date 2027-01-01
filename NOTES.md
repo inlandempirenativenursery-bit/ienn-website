@@ -34,7 +34,6 @@ Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into th
 - The photo is optional and the form takes one photo; it uses step3.photo.hint. photo_hint_multi is stored but unused.
 - The confirmation shows confirm.a.title / confirm.a.body (Yuki's recommended option A). CONFIRM_OPTION switches to "b".
 - Eric approved at 5:15 PM PT on Dec 31 changing the reply promise from "within 48 hours" to "within 3 business days". Yuki's updated copy is applied to confirm.a.body, confirm.b.body, thanks.a.body and thanks.b.body. Lobo still needs to update the automatic thank-you sent by his endpoint.
-- Eric approved at 5:15 PM PT on Dec 31 changing the reply promise from "within 48 hours" to "within 3 business days". Yuki's updated copy is applied to confirm.a.body, confirm.b.body, thanks.a.body and thanks.b.body. Lobo still needs to update the automatic thank-you sent by his endpoint.
 - nav.planting_help and footer.planting_help labels appear in the static header and footer menus of this preview only.
 - thanks.* is the automatic thank-you that Lobo's endpoint sends. It is not shown on the page, and changing it here does not change what the endpoint sends.
 - v2 check at 390x844: mocked submit only, no new staging submits; 0 errors, no horizontal overflow, v2 copy rendered.
