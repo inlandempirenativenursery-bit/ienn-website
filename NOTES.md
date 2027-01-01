@@ -1,4 +1,4 @@
-Status: PREVIEW — order-tier pixel plants on the order thank-you deployed as draft; Dec 31, 2026, 5:19 PM PT; not merged or live, awaiting Eric's approval.
+Status: LIVE — order-tier plants (#121, merge 73849ad, live Dec 31, 2026 5:30 PM PT; rollback 6e51c97 / tag backup-pre-pr121) and agent-readable step 2 (#120, merged Dec 31, 2026 ~5:33 PM PT on Eric's 5:28 yes; rollback 73849ad / tag backup-pre-pr120).
 
 # Order-tier pixel plants (Dec 31, 2026)
 
@@ -13,57 +13,31 @@ Base / rollback: origin/main 6e51c977c5963268e438e841bb60fde94e2eb4e9
 
 ## Earlier change
 
-# Homepage hummingbird and contact wording (Dec 31, 2026)
+# Agent-readable plant pages, step 2 (Dec 31, 2026)
 
-Preview: https://6b36aeb2a76784610e78cfe7--ienn-pr62-preview-1106.netlify.app/index.html
-Draft PR: #118 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/118
-Branch: preview/hummingbird-we-1231
-Base / rollback: origin/main d87dd9b
+Base: origin/main 6e51c97. Step 1 (noscript catalog, robots.txt, sitemap.xml) shipped in #112.
+The old branch name preview/agent-readable-1231 belongs to merged #112, so step 2 uses preview/agent-readable-step2-1231.
 
-- Standardized contact wording on order.html, pickup-info.html, plant-care.html and care/index.html. Apps Script untouched.
-- Three logo taps within 1.5 seconds on the homepage show Yuki's Anna's hummingbird once per session, using the original 4x PNG frames.
-- The bird is a fixed transparent overlay across the tagline and rises above the About us link. It does not add space or move page content. The bird is 48 px below 700 px viewport width and 60 px otherwise.
-- Code and art load only after the third tap. No sound. Reduced motion shows a still bird for 1.5 seconds, then fades for 0.4 seconds.
-- Unit tests: 31 passed; only the 6 pre-existing failures remain.
-
-## Earlier change: cleaner shop cards (merged in PR #116)
-
-### Cleaner shop cards: retail-ready sizes only, Notify me for 1-gallon, Coming soon at the bottom (Dec 31, 2026)
-
-Preview: https://6b36a9e55babf6babc348639--ienn-pr62-preview-1106.netlify.app/order.html
-Draft PR: #116 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/116
-Branch: preview/clean-cards-1231
-Rollback: origin/main 9dd9737
-
-## Update (Dec 31, 2026, 11 AM PT)
-- Removed the thumb trait filter row (Pollinators, Fragrant, Full sun, Low water), its JS handlers and CSS from order.html and index.html. Category chips and Curated Sets remain.
-- Removed unused legacy request labels from the frontend and the dashed request-size CSS. In-stock size buttons show only size and price. Unrelated pickup wording remains.
-- Cache tags: shop.js, shop.css, shop-settings.js, site-delight.js and plant-search.js ?v=cc1231b. notify-me.js unchanged (?v=cc1231).
-- Updated tests: site-delight, mobile-order-ux, clean-cards (cache tag), card-carousel-fix (cache tag), the test for the removed homepage announcement (allows only legacy request CSS removal).
-- Verified deployed preview at 390x844 on order.html and index.html with analytics and non-GET requests blocked: 0 console errors, no horizontal overflow, all 32 cards loaded, plants visible on open. Chaparral yucca shows only "Notify me when available".
-- Unit tests: 31 passed; only the 6 pre-existing failures remain.
-- Comparison: preview-shots/side-by-side-clean-cards-b-390x844.png
-
-## Footer update (Dec 31, 2026)
-- Removed Andrew from the index.html and about.html footers and from the shop.js Ask us note. Footer now shows the nursery phone and plants@ email; existing contact and social links kept.
-- shop.js cache tag: ?v=cc1231c. Other assets unchanged from the previous update.
+## Data source
+Lobo's Catalog export data/catalog-fields.csv (copy of /workspace/agent-readable-1231/catalog-fields.csv), 32 plants.
+Fields: common, botanical, status, short_trait, sizes_price_availability. No sun, water, soil or mature-size fields exist, so none are shown.
+The live feed has botanical, sizes, price and qty but no sun/water/soil/size; feed qty is never used.
+short_trait is present for 14 plants and blank for 18.
 
 ## What changed
-- shop.js: cards show only retail-ready sizes (qty > 0). Young-stock "Available on request" sizes (qty 0 + canRequest) are no longer shown or addable; tray lines and prefill links drop them too. Low-stock badge logic unchanged.
-- shop.js sort: two tiers. Plants with a retail-ready size first, then plants with nothing buyable ("Coming soon"), feed order within each tier (photo-first tie-break kept as before).
-- notify-me.js: Notify me only for the 1-gallon. A plant with some retail-ready size shows "Notify me when available · 1-gallon sold out" only when its 1-gallon is not retail-ready. A plant with nothing retail-ready keeps one "Notify me when available" button, and the signup is recorded for the 1-gallon (was "any"). Never for 4-inch, 2-inch or Tree pot.
-- tools/build-catalog.js: noscript catalog mirrors the new card rules and order (folds in draft PR #115's feed sync). index.html and order.html regenerated from the live feed.
-- Cache tags: shop.js and notify-me.js ?v=cc1231.
-- Backend (Apps Script, sheet) untouched. Prices, badges, Curated Sets, info folds and checkout unchanged.
+- index.html and order.html: schema.org ItemList of Product JSON-LD in <head> between PLANTDATA markers, generated at build time (raw HTML, no JS needed).
+  Offers: only in_stock sizes as InStock; coming_soon plants get the 1-gallon offer as OutOfStock; on_request/unavailable sizes left out.
+  4 plants marked available but with no in_stock size (California buckwheat, Desert marigold, Showy penstemon, Chaparral yucca) have no offers.
+- llms.txt at the site root, generated from the same data. No exact address, no Planting Help link.
+- plant-care.html?species=... (the per-plant care sheet, linked as "More info & care"): collapsed "Specs" button (aria-expanded), plain paragraphs: botanical name, growing notes if present, shown sizes and prices.
+  Data from generated data/plant-specs.js. Shop grid and cards untouched.
+- tools/build-catalog.js writes all of the above; --check covers them.
 
-## Earlier verification of the first preview (Dec 31, 2026, 390x844, analytics + GoatCounter blocked, all non-GET requests blocked)
-- 0 page errors on preview index.html and order.html. Plants visible on open (order.html: 4 cards partly or fully in view).
-- Order on both pages: 8 active plants (White sage, Black sage, Southern bush monkeyflower, Narrowleaf milkweed, Datura, Bush sunflower, Sugarbush, Deergrass), then 24 Coming soon plants starting with Yarrow, California buckwheat, ... Chaparral yucca.
-- No "Available on request" text on any card.
-- 1-gallon Notify me on Narrowleaf milkweed and Datura ("· 1-gallon sold out"); all 24 Coming soon cards have one Notify me button recorded for the 1-gallon.
-- Seeded tray with Narrowleaf milkweed 1-gal (on request) and Chaparral yucca 4-inch kept only Bush sunflower 4-inch. Prefill link for milkweed 1-gal added nothing; Datura 4-inch was added. Add to tray on White sage 1-gal worked.
-- Raw noscript catalog on both pages matches the card order (32 plants), no "Available on request", no prices, counts or address.
-- Tests: only the 6 pre-existing failures. tests/clean-cards.test.js passes.
-- Screenshots in preview-shots/; side-by-side: preview-shots/side-by-side-clean-cards-390x844.png
-
-Preview checks at 390x844 and 1280x800, normal and reduced motion: 0 console errors, no horizontal overflow, no overlap with buttons or links. CLS 0; sections, plant cards and footer below the header stayed in the same positions before, during and after playback.
+## Checks
+- Pixel diff vs live, shop top, preview banner removed before scripts run: index and order at 390x844 and 1280x800 = 0 differing pixels.
+- Specs opens and closes on phone and desktop; 0 page errors; no overflow.
+- JSON-LD parses from raw HTML and matches the CSV exactly.
+- Hummingbird overlay: pointer-events none, no overlap with any link or button on phone or desktop.
+- Unit tests: only the known 6 failures.
+- Care guides are real HTML text (care hub list and care sheet text are filled in by JS from data/plant-basics.js; Plant Care Basics on pickup-info and order is static HTML). No text in images.
+- Follow-up after Eric's review: in Specs, "Botanical name:" is regular (Cormorant Garamond 400) and only the scientific name is italic (<i>). Verified on all 32 plants at 390x844; 31 test files pass, only the known 6 failures. Code commit b548563.
