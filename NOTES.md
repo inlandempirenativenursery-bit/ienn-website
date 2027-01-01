@@ -1,8 +1,8 @@
-Status: PREVIEW — order-tier pixel plants on the order thank-you deployed as draft; Dec 31, 2026, 5:16 PM PT; not merged or live, awaiting Eric's approval.
+Status: PREVIEW — order-tier pixel plants on the order thank-you deployed as draft; Dec 31, 2026, 5:19 PM PT; not merged or live, awaiting Eric's approval.
 
 # Order-tier pixel plants (Dec 31, 2026)
 
-Preview: https://6b36fe487adde8e9131a47af--ienn-pr62-preview-1106.netlify.app/order.html?tierpreview=225
+Preview: https://6b36feff594965637ee27645--ienn-pr62-preview-1106.netlify.app/order.html?tierpreview=225
 Branch: preview/order-tiers-1231
 Base / rollback: origin/main 6e51c977c5963268e438e841bb60fde94e2eb4e9
 

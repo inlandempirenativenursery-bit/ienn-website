@@ -834,7 +834,17 @@
     if (raw === null || !/^\d+(?:\.\d{1,2})?$/.test(raw)) return;
     var reviewAmount = Number(raw);
     if (!isFinite(reviewAmount)) return;
+    function reviewBelowBanner() {
+      var banner = document.getElementById("ienn-preview-banner");
+      var ov = document.getElementById("confirm-overlay"), c = document.getElementById("confirm");
+      if (!banner || !ov || !c) return;
+      var h = Math.ceil(banner.getBoundingClientRect().height);
+      ov.style.top = h + "px";
+      c.style.maxHeight = "calc(100dvh - " + h + "px - 2rem)";
+    }
     function showReview() {
+      reviewBelowBanner();
+      window.addEventListener("resize", reviewBelowBanner);
       tierReview = { total: reviewAmount, items: [] };
       document.getElementById("confirm-id").textContent = "Order number: PREVIEW";
       fillConfirmItems(tierReview.items);
