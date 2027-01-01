@@ -19,7 +19,7 @@ Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31
 
 ## Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b3700a20febae9e5337427e--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b37029ce4a23f6cf9fbc9f4--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
