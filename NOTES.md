@@ -1,8 +1,8 @@
-Status: PREVIEW — unlinked, noindex; copy final; five-stage submit moment with Yuki's redrawn frames; reply promise is within 3 business days; waitlist confirmation and scope fine print included; merged current main and updated footer, Dec 31, 2026, 5:31 PM PT; waiting on Lobo's production endpoint and Eric's yes. Not live.
+Status: PREVIEW — unlinked, noindex; copy final; five-stage submit moment with Yuki's redrawn frames; reply promise is within 3 business days; waitlist confirmation and scope fine print included; merged current main (7cf5b16, including agent-readable step 2) and updated footer, Dec 31, 2026, 5:34 PM PT; waiting on Lobo's production endpoint and Eric's yes. Not live.
 
 # Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b3700a20febae9e5337427e--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b37029ce4a23f6cf9fbc9f4--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -39,11 +39,12 @@ Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /worksp
 - Failed, unparseable, and error replies keep the existing error messages and the person's input.
 - The form shows Yuki's `scope.fineprint` directly under the main form button, using the existing muted fine-print style.
 - Mocked mobile checks at 390x844 (10 cases): passed; successful confirmations painted about 32 ms after the reply. Screenshots: preview-shots/waitlist-confirm-mobile.png and preview-shots/scope-fineprint-mobile.png.
-- Repo tests: 29 passed. Six known failures (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins), plus the site-delight test and the homepage starter-pack removal test, which already fail because this branch differed from origin/main in notify-me.js and shop.css before this change.
+- Repo tests before merging current main retained six known failures; see the later forward-merge results below.
 
 ## Forward merge of main (Dec 31, 2026)
 Forward-merged origin/main 7cf5b161403bdaee6cb0040dbc52ac1feeeb4ed7 (cleaner cards, hummingbird and contact wording, order-tier plants, and agent-readable step 2). The Planting Help footer now uses the same contact line as main. No conflict in the site files; the NOTES conflict kept this preview's status and main's history.
 Footer screenshot: preview-shots/footer-after-main-merge.png.
+After merging: 32 repo test files passed; only the six known failures remain. Catalog check: 32 plants, 0 file/region(s) out of date. The Planting Help endpoint remains the staging endpoint until Lobo provides production.
 
 ## Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
