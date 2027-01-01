@@ -1,4 +1,17 @@
-Status: PREVIEW — homepage hummingbird overlay and standardized contact wording deployed as draft; Dec 31, 2026, 11:36 AM PT; not merged or live, awaiting Eric's approval.
+Status: PREVIEW — order-tier pixel plants on the order thank-you deployed as draft; Dec 31, 2026, 5:19 PM PT; not merged or live, awaiting Eric's approval.
+
+# Order-tier pixel plants (Dec 31, 2026)
+
+Preview: https://6b36feff594965637ee27645--ienn-pr62-preview-1106.netlify.app/order.html?tierpreview=225
+Branch: preview/order-tiers-1231
+Base / rollback: origin/main 6e51c977c5963268e438e841bb60fde94e2eb4e9
+
+- Yuki's pixel plants grow once after a successful order, based on the tax-included total shown on confirmation: under $45 existing rotating blooms, $45 poppy, $90 brittlebush, $135 splendid mariposa lily, $180 big berry manzanita, $225 coast live oak with California sister butterfly.
+- Reopening View my order shows the regular bloom. Reduced motion shows the final plant and label without the butterfly.
+- Preview-only review helper: order.html?tierpreview=NN. Enabled only with that flag on localhost and the ienn-pr62-preview-1106 Netlify preview hosts. It sends and stores nothing and is disabled on production hosts.
+- On narrow phones, the butterfly's final upward exit stays to the left of the close button. Plant and butterfly sizes are unchanged.
+
+## Earlier change
 
 # Homepage hummingbird and contact wording (Dec 31, 2026)
 

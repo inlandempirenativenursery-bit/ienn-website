@@ -114,7 +114,7 @@ ok(!/fetch\([^)]*method:\s*["']POST/i.test(js) && !/POST/.test(js), 'site-deligh
   const sproutRects = (D.ART.sprout.match(/<rect /g) || []).length;
   ok(sproutRects === 26 && /#7d9470/.test(D.ART.sprout) && /#5f7556/.test(D.ART.sprout), 'approved pixel sprout SVG art unchanged (same rects and colors)');
   for (const [f, h] of [['order.html', order], ['index.html', index]]) {
-    ok(h.includes('site-delight.js?v=cc1231b') && !h.includes('site-delight.js?v=sd1224c'), f + ' cache-busts site-delight.js?v=cc1231b');
+    ok(h.includes('site-delight.js?v=' + (f === 'order.html' ? 'ot1231' : 'cc1231b')) && !h.includes('site-delight.js?v=sd1224c'), f + ' cache-busts site-delight.js?v=cc1231b');
     ok(h.includes('shop.css?v=cc1231b') && h.includes('plant-search.js?v=cc1231b') && h.includes('site-links.js?v=fb1224'), f + ' loads shop.css and plant-search cc1231b, keeps site-links fb1224');
   }
 }
@@ -138,7 +138,7 @@ ok(/notify-me\.js/.test(order) && /notify-me\.js/.test(index), 'PR 100 notify-me
 // ---- 4. 1-tap thumb filters on the home page (index.html) + floating search clearance (Dec 24) ----
 ok(!/filters\(\)/.test(js), 'neither index.html nor order.html mounts thumb trait filters');
 ok(/if \(isIndex\(\)\) bench\(\);/.test(js), '"Fresh on the bench" still mounted on index.html');
-ok(/if \(isOrder\(\)\) \{ blooms\(\); addSprout\(\); notifySprout\(\); \}/.test(js), 'order.html blooms + sprout unchanged');
+ok(/if \(isOrder\(\)\) \{ blooms\(\); initOrderTiers\(\); addSprout\(\); notifySprout\(\); \}/.test(js), 'order.html blooms + sprout unchanged');
 ok(!/function orderRows\(\)/.test(js), 'index.html no longer reorders rows around thumb filters');
 {
   const ps = read('plant-search.js');
