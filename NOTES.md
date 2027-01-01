@@ -1,8 +1,9 @@
-Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:18 PM PT; reply promise is within 3 business days; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
+Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:27 PM PT; reply promise is within 3 business days; Planting Help waitlist confirmation and scope fine print included; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
 
 # Site menu preview with Planting Help (Dec 31, 2026)
 
-- Menu preview: https://6b36fec2191cc486da764787--ienn-pr62-preview-1106.netlify.app/index.html
+- Menu preview: https://6b3700b86cfc2a6bc1769b69--ienn-pr62-preview-1106.netlify.app/index.html
+- Planting Help on this menu preview: https://6b3700b86cfc2a6bc1769b69--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Menu: Shop (order.html), Planting Help (planting-help.html), Care Guides (care/index.html), About (about.html). Same links in the footer. Shared files: site-nav.css and site-nav.js.
 - Public pages: index.html, order.html, about.html, credits.html, care/index.html, plant-care.html, pickup-info.html, planting-help.html and confirm.html.
 - Mobile: Menu button opens an overlay below the header. The homepage keeps its existing header height.
@@ -18,7 +19,7 @@ Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31
 
 ## Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36fea453e718282812f672--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b3700a20febae9e5337427e--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -49,6 +50,13 @@ Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /worksp
 - Background is a plain sand panel, as in Yuki's prototype, with no address and no satellite tile. No replay button, sound or confetti.
 - planting-help-moment.js loads asynchronously after the page loads. Art is inline SVG; no image requests.
 - Five-stage check with mocked submits at 390x844 across all four seasons: 0 errors, no overflow. The thank-you was painted 32–34 ms after the mocked success, and the label appeared with flowering at 3704–3707 ms. Each stage's drawn height was greater than the previous stage's in every season. Screenshots and recording: preview-shots/submit-moment-*.
+
+### Waitlist confirmation and scope (Dec 31, 2026)
+- Eric approved the waitlist at 5:22 PM PT. A successful reply (`ok: true`) showing `status` equal to "waitlist" (case-insensitive) displays `waitlist.screen.title` and `waitlist.screen.body`; "received", a missing status, or any other status displays the normal thank-you. Detection is in `isWaitlistReply` in planting-help.js. The existing default CORS POST reads the JSON, and the five-stage animation and timing are unchanged.
+- Failed, unparseable, and error replies keep the existing error messages and the person's input.
+- The form shows Yuki's `scope.fineprint` directly under the main form button, using the existing muted fine-print style.
+- Mocked mobile checks at 390x844 (10 cases): passed; successful confirmations painted about 32 ms after the reply. Screenshots: preview-shots/waitlist-confirm-mobile.png and preview-shots/scope-fineprint-mobile.png.
+- Repo tests after the forward merge into the menu branch: 31 passed; only the six known failures remain (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins). Both deployed draft previews passed the same 10 mocked mobile checks.
 
 ### Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
@@ -95,7 +103,7 @@ POST sends the JSON string with no custom headers, so the browser sends `Content
 }
 ```
 No `action` field.
-Reply: `{ok:true,id:"PH-YYYYMMDD-xxxx"}`, and the confirmation shows the id as "Reference: …".
+Reply: `{ok:true,id:"PH-YYYYMMDD-xxxx",status:"received"}` or `{ok:true,id:"PH-YYYYMMDD-xxxx",status:"waitlist"}`, and the confirmation shows the id as "Reference: …".
 Errors `{ok:false,error}` are mapped to gentle messages, and the person's input is kept:
 - missing_location: back to screen 1
 - missing_area, invalid_area: back to screen 2
