@@ -1,8 +1,8 @@
-Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 4:47 PM PT; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
+Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:18 PM PT; reply promise is within 3 business days; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
 
 # Site menu preview with Planting Help (Dec 31, 2026)
 
-- Menu preview: https://6b36f74b2253fd0bbfd7c6ea--ienn-pr62-preview-1106.netlify.app/index.html
+- Menu preview: https://6b36fec2191cc486da764787--ienn-pr62-preview-1106.netlify.app/index.html
 - Menu: Shop (order.html), Planting Help (planting-help.html), Care Guides (care/index.html), About (about.html). Same links in the footer. Shared files: site-nav.css and site-nav.js.
 - Public pages: index.html, order.html, about.html, credits.html, care/index.html, plant-care.html, pickup-info.html, planting-help.html and confirm.html.
 - Mobile: Menu button opens an overlay below the header. The homepage keeps its existing header height.
@@ -18,7 +18,7 @@ Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31
 
 ## Planting Help intake page (preview, Dec 31, 2026)
 
-- Preview: https://6b36ac048bb2f3874a6eaf3a--ienn-pr62-preview-1106.netlify.app/planting-help.html
+- Preview: https://6b36fea453e718282812f672--ienn-pr62-preview-1106.netlify.app/planting-help.html
 - Draft PR: #117 https://github.com/inlandempirenativenursery-bit/ienn-website/pull/117
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
@@ -33,6 +33,8 @@ Yuki's copy draft v2 (with Eric's 10:44 AM PT answers) is pasted exactly into th
 - "Free to request." was removed entirely. The submit button reads "Request".
 - The photo is optional and the form takes one photo; it uses step3.photo.hint. photo_hint_multi is stored but unused.
 - The confirmation shows confirm.a.title / confirm.a.body (Yuki's recommended option A). CONFIRM_OPTION switches to "b".
+- Eric approved at 5:15 PM PT on Dec 31 changing the reply promise from "within 48 hours" to "within 3 business days". Yuki's updated copy is applied to confirm.a.body, confirm.b.body, thanks.a.body and thanks.b.body. Lobo still needs to update the automatic thank-you sent by his endpoint.
+- Eric approved at 5:15 PM PT on Dec 31 changing the reply promise from "within 48 hours" to "within 3 business days". Yuki's updated copy is applied to confirm.a.body, confirm.b.body, thanks.a.body and thanks.b.body. Lobo still needs to update the automatic thank-you sent by his endpoint.
 - nav.planting_help and footer.planting_help labels appear in the static header and footer menus of this preview only.
 - thanks.* is the automatic thank-you that Lobo's endpoint sends. It is not shown on the page, and changing it here does not change what the endpoint sends.
 - v2 check at 390x844: mocked submit only, no new staging submits; 0 errors, no horizontal overflow, v2 copy rendered.

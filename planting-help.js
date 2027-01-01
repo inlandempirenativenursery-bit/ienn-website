@@ -94,13 +94,13 @@
     "confirm.reference": "Reference:",
     "form.honeypot": "",   // hidden field, no visible label, no captcha
     "confirm.a.title": "Thank you.",
-    "confirm.a.body": "We'll get back to you within 48 hours.",
+    "confirm.a.body": "We'll get back to you within 3 business days.",
     "confirm.b.title": "Got it.",
-    "confirm.b.body": "Your spot is with us, and we'll get back to you within 48 hours.",
+    "confirm.b.body": "Your spot is with us, and we'll get back to you within 3 business days.",
     "thanks.a.email_subject": "Thank you from Inland Empire Native Nursery",
-    "thanks.a.body": "Thank you for sharing your spot. We'll get back to you within 48 hours. Winter is a good time to plant California natives, while the days are cool and the rains come.",
+    "thanks.a.body": "Thank you for sharing your spot. We'll get back to you within 3 business days. Winter is a good time to plant California natives, while the days are cool and the rains come.",
     "thanks.b.email_subject": "We have your planting request",
-    "thanks.b.body": "Thank you. We have your request and will get back to you within 48 hours. These cool, rainy months are a good time to plant natives in the Inland Empire.",
+    "thanks.b.body": "Thank you. We have your request and will get back to you within 3 business days. These cool, rainy months are a good time to plant natives in the Inland Empire.",
   };
   // Which confirmation option the page shows: "a" (Yuki's recommended option) or "b".
   var CONFIRM_OPTION = "a";
