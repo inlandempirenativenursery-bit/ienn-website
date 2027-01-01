@@ -35,11 +35,11 @@ Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /worksp
 - Five-stage check with mocked submits at 390x844 across all four seasons: 0 errors, no overflow. The thank-you was painted 32–34 ms after the mocked success, and the label appeared with flowering at 3704–3707 ms. Each stage's drawn height was greater than the previous stage's in every season. Screenshots and recording: preview-shots/submit-moment-*.
 
 ## Waitlist confirmation and scope (Dec 31, 2026)
-- Eric approved the waitlist at 5:22 PM PT. A successful reply (`ok: true`) showing `status` equal to "waitlist" (case-insensitive) displays `waitlist.screen.title` and `waitlist.screen.body`; "received", a missing status, or any other status displays the normal thank-you. Detection is in `isWaitlistReply` in planting-help.js. The existing CORS POST reads the JSON, and the five-stage animation and timing are unchanged.
+- Eric approved the waitlist at 5:22 PM PT. A successful reply (`ok: true`) showing `status` equal to "waitlist" (case-insensitive) displays `waitlist.screen.title` and `waitlist.screen.body`; "received", a missing status, or any other status displays the normal thank-you. Detection is in `isWaitlistReply` in planting-help.js. The existing default CORS POST reads the JSON, and the five-stage animation and timing are unchanged.
 - Failed, unparseable, and error replies keep the existing error messages and the person's input.
 - The form shows Yuki's `scope.fineprint` directly under the main form button, using the existing muted fine-print style.
 - Mocked mobile checks at 390x844 (10 cases): passed; successful confirmations painted about 32 ms after the reply. Screenshots: preview-shots/waitlist-confirm-mobile.png and preview-shots/scope-fineprint-mobile.png.
-- Repo tests: 29 passed. Six known failures (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins), plus site-delight and starter-teaser-removed, which fail because this branch already differed from origin/main in notify-me.js and shop.css before this change.
+- Repo tests: 29 passed. Six known failures (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins), plus the site-delight test and the homepage starter-pack removal test, which already fail because this branch differed from origin/main in notify-me.js and shop.css before this change.
 
 ## Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
