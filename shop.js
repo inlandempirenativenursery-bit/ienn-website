@@ -816,6 +816,8 @@
     if (e.key === "Escape") { e.preventDefault(); closeConfirm(); return; }
     if (e.key === "Tab") {
       var f = [].filter.call(document.getElementById("confirm").querySelectorAll("button,a[href]"), function (x) { return x.offsetParent !== null; });
+      var reviewPicker = document.getElementById("ienn-tier-picker");
+      if (reviewPicker) f = f.concat([].slice.call(reviewPicker.querySelectorAll("button")));
       if (!f.length) return; var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && (document.activeElement === first || document.activeElement.id === "confirm")) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -834,17 +836,61 @@
     if (raw === null || !/^\d+(?:\.\d{1,2})?$/.test(raw)) return;
     var reviewAmount = Number(raw);
     if (!isFinite(reviewAmount)) return;
+    var picker = null;
     function reviewBelowBanner() {
       var banner = document.getElementById("ienn-preview-banner");
       var ov = document.getElementById("confirm-overlay"), c = document.getElementById("confirm");
-      if (!banner || !ov || !c) return;
-      var h = Math.ceil(banner.getBoundingClientRect().height);
+      if (!ov || !c) return;
+      var h = banner ? Math.ceil(banner.getBoundingClientRect().height) : 0;
+      var bottom = picker ? Math.ceil(picker.getBoundingClientRect().height) : 0;
       ov.style.top = h + "px";
-      c.style.maxHeight = "calc(100dvh - " + h + "px - 2rem)";
+      ov.style.bottom = "0";
+      c.style.maxHeight = "calc(100dvh - " + h + "px - " + bottom + "px - 1.5rem)";
+      ov.style.paddingTop = ".75rem"; ov.style.paddingBottom = "calc(" + bottom + "px + .75rem)";
+    }
+    function buildPicker() {
+      if (picker) return;
+      var style = document.createElement("style");
+      style.id = "ienn-tier-picker-css";
+      style.textContent =
+        "#ienn-tier-picker{position:fixed;left:0;right:0;bottom:0;z-index:1300;box-sizing:border-box;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:#fffdf9;border-top:1px solid #d9d6cd;box-shadow:0 -3px 12px rgba(28,34,28,.12)}" +
+        "#ienn-tier-picker .tp-label{text-align:center;font:500 11px/14px Montserrat,system-ui,sans-serif;color:#5b6659;margin:0 0 4px}" +
+        "#ienn-tier-picker .tp-buttons{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px;max-width:520px;margin:0 auto}" +
+        "#ienn-tier-picker button{box-sizing:border-box;min-width:44px;min-height:44px;width:100%;height:44px;margin:0;padding:0;border:1px solid #8e9d8d;border-radius:8px;background:#fff;color:#3f5143;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}" +
+        "#ienn-tier-picker button[aria-pressed=true]{background:#4a5d4e;border-color:#4a5d4e;color:#fff}" +
+        "#ienn-tier-picker button:focus-visible{outline:3px solid #a66b20;outline-offset:1px}" +
+        "html.ty-tier-review body{padding-bottom:90px}";
+      document.head.appendChild(style);
+      picker = document.createElement("div");
+      picker.id = "ienn-tier-picker";
+      picker.setAttribute("role", "group");
+      picker.setAttribute("aria-label", "Preview order totals");
+      var label = document.createElement("div");
+      label.className = "tp-label"; label.textContent = "Preview only · choose an order total to replay";
+      picker.appendChild(label);
+      var buttons = document.createElement("div"); buttons.className = "tp-buttons";
+      picker.appendChild(buttons);
+      [30, 45, 90, 135, 180, 225].forEach(function (amount) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = String(amount);
+        b.setAttribute("data-tier-total", String(amount));
+        b.setAttribute("aria-label", "Replay preview with $" + amount);
+        b.addEventListener("click", function (e) {
+          e.preventDefault();
+          reviewAmount = amount;
+          showReview();
+        });
+        buttons.appendChild(b);
+      });
+      document.body.appendChild(picker);
+      document.documentElement.classList.add("ty-tier-review");
+      window.addEventListener("resize", reviewBelowBanner);
     }
     function showReview() {
+      buildPicker();
       reviewBelowBanner();
-      window.addEventListener("resize", reviewBelowBanner);
+      var values = picker.querySelectorAll("button");
+      for (var i = 0; i < values.length; i++) values[i].setAttribute("aria-pressed", String(Number(values[i].getAttribute("data-tier-total")) === reviewAmount));
       tierReview = { total: reviewAmount, items: [] };
       document.getElementById("confirm-id").textContent = "Order number: PREVIEW";
       fillConfirmItems(tierReview.items);
@@ -854,9 +900,15 @@
       ct.textContent = "Total: " + money(reviewAmount) + " ";
       ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
       document.getElementById("last-order-link").hidden = true;
+      var wasOpen = !document.getElementById("confirm-overlay").hidden, previous = tyPrev;
       openConfirm(true);
+      if (wasOpen) tyPrev = previous;
       confirmDecor("ienn:order-confirmed", { total: reviewAmount, orderId: "PREVIEW", preview: true });
     }
+    /* A page restored from the back/forward cache keeps its state; restore the review layout. */
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted && picker) reviewBelowBanner();
+    });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(showReview, 0); });
     else setTimeout(showReview, 0);
   })();
