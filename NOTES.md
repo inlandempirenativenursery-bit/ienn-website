@@ -1,4 +1,4 @@
-Status: PREVIEW — draft PR #120 (preview/agent-readable-step2-1231), preview https://6b36fbc3cb44744793373e7c--ienn-pr62-preview-1106.netlify.app ; not merged, not live. Waiting on Eric's yes.
+Status: PREVIEW — draft PR #120 (preview/agent-readable-step2-1231), Specs italicizes only the scientific name, preview https://6b36ff9f43a588ae37af715d--ienn-pr62-preview-1106.netlify.app (Dec 31, 2026 5:22 PM PST); not merged, not live. Waiting on Eric's yes.
 
 # Agent-readable plant pages, step 2 (Dec 31, 2026)
 
@@ -27,3 +27,4 @@ short_trait is present for 14 plants and blank for 18.
 - Hummingbird overlay: pointer-events none, no overlap with any link or button on phone or desktop.
 - Unit tests: only the known 6 failures.
 - Care guides are real HTML text (care hub list and care sheet text are filled in by JS from data/plant-basics.js; Plant Care Basics on pickup-info and order is static HTML). No text in images.
+- Follow-up after Eric's review: in Specs, "Botanical name:" is regular (Cormorant Garamond 400) and only the scientific name is italic (<i>). Verified on all 32 plants at 390x844; 31 test files pass, only the known 6 failures. Code commit b548563.
