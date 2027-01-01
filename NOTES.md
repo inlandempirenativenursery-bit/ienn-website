@@ -1,7 +1,15 @@
-Status: DRAFT / NOT deployed — four-item menu and Planting Help combined with live main 6e51c97; Dec 31, 2026, 4:45 PM PT; preview only, do not merge without Eric's yes.
+Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 4:46 PM PT; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
 
 # Site menu preview with Planting Help (Dec 31, 2026)
 
+- Menu preview: https://6b36f74b2253fd0bbfd7c6ea--ienn-pr62-preview-1106.netlify.app/index.html
+- Menu: Shop (order.html), Planting Help (planting-help.html), Care Guides (care/index.html), About (about.html). Same links in the footer. Shared files: site-nav.css and site-nav.js.
+- Public pages: index.html, order.html, about.html, credits.html, care/index.html, plant-care.html, pickup-info.html, planting-help.html and confirm.html.
+- Mobile: Menu button opens an overlay below the header. The homepage keeps its existing header height.
+- The Planting Help footer, inherited from the older branch, now uses the live contact wording without Andrew's name.
+- planting-help.html remains noindex,nofollow and absent from sitemap.xml. robots.txt is unchanged.
+- Comparison screenshots: preview-shots/menu-compare-mobile-closed.png, preview-shots/menu-compare-mobile-open.png, preview-shots/menu-compare-desktop.png.
+- Deployed preview checked on all nine public pages at 390x844 and 1280x800: all internal menu and footer links returned 200, 0 console errors, no horizontal overflow, plants visible on opening the shop. Full hummingbird playback on mobile and desktop, including reduced motion, had no overlaps and no layout shift. Unit tests: 31 passed; only the 6 pre-existing failures remain.
 - Branch: preview/menu-planting-help-1231
 - Includes draft PR #117 (preview/planting-help-1231) and a forward merge of origin/main 6e51c977c5963268e438e841bb60fde94e2eb4e9.
 - Do not merge or deploy to production.

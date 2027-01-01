@@ -32,7 +32,12 @@
       var hr=header.getBoundingClientRect();
       var size=innerWidth<700?48:60,unit=size/20;
       var mq=matchMedia("(prefers-reduced-motion: reduce)"),reduced=mq.matches;
+      var siteNav=header.querySelector(".site-nav");
       var about=header.querySelector(".about-top");
+      if(siteNav){
+        var toggle=siteNav.querySelector(".site-nav-toggle");
+        about=(toggle&&toggle.getBoundingClientRect().width>0)?toggle:siteNav.querySelector(".site-nav-list");
+      }
       var slogan=header.querySelector(".hdr-slogan");
       var ar=about?about.getBoundingClientRect():hr;
       var sr=slogan?slogan.getBoundingClientRect():hr;
@@ -67,7 +72,7 @@
         return true;
       }
 
-      // Hover across the tagline, above the About us link. Entry comes in lower on the left and rises around that link.
+      // Hover across the tagline, above the site navigation. Entry comes in lower on the left and rises around the navigation.
       var logo=header.querySelector(".logo");
       var upper=logo?logo.getBoundingClientRect().bottom:hr.top;
       var hoverAbsolute=ar.top-size-gap-1;
