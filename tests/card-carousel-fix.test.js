@@ -33,7 +33,7 @@ ok(/\.pane-clean img \{[^}]*position:absolute;[^}]*inset:0;[^}]*height:100%/.tes
 // Both pages load the shared stylesheet with a refreshed cache key so phones pick up the fix.
 for (const f of ['index.html', 'order.html']) {
   const h = read(f);
-  ok(/<link rel="stylesheet" href="shop\.css\?v=cc1224">/.test(h), f + ' loads shop.css?v=cc1224');
+  ok(/<link rel="stylesheet" href="shop\.css\?v=cc1231b">/.test(h), f + ' loads shop.css?v=cc1231b');
   ok(/shop\.js/.test(h), f + ' still loads shop.js (card panels built there)');
 }
 // Panel loop logic unchanged: front -> basics -> clean photo -> front.

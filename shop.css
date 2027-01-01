@@ -51,8 +51,6 @@
 .slot { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.72rem; letter-spacing:0.05em; color:#8a8f88; border:1px solid #e3e1db; border-radius:4px; padding:0 0.3rem; margin-right:0.4rem; vertical-align:2px; background:#fafaf8; }
 .chips { gap:0.35rem; }
 .chips .chip { border-radius:8px; min-height:44px; padding:0 0.75rem; font-size:0.88rem; }
-.chip-request { border-style:dashed; color:#555; }
-.chip-request[aria-pressed="true"] { background:var(--cream); color:var(--sage-dark); border-style:solid; }
 .tax-note { font-weight:400; color:#777; font-size:0.78rem; }
 .cartbar { background:linear-gradient(#fbfaf7,#f4f2ec); box-shadow:inset 0 2px 5px rgba(0,0,0,.06), 0 -2px 8px rgba(0,0,0,.06); }
 .nw { white-space:nowrap; }
@@ -65,7 +63,6 @@
 /* review-oct20: neutral chips, green only when tapped; compact scroll-and-add layout */
 .chips .chip { background:var(--cream); border:1px solid var(--sage); color:var(--text); }
 .chips .chip[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:#fff; }
-.chips .chip-request { border-style:dashed; }
 .ask-note { font-size:0.82rem; color:var(--sage-dark); background:var(--cream); border:1px solid #e3e1db; border-radius:8px; padding:0.3rem 0.5rem; }
 .ask-note[hidden] { display:none; }
 .stock-notes[hidden] { display:none; }
@@ -123,7 +120,7 @@
 @keyframes pop { 0% { transform:scale(.6); opacity:0; } 100% { transform:scale(1); opacity:1; } }
 .size-hint { margin:0; font-size:0.8rem; font-weight:600; color:#8a5a00; min-height:0; }
 .size-hint:empty { display:none; }
-.chips.nudge .chip:not(.chip-request) { border-color:var(--honey-edge); box-shadow:0 0 0 2px rgba(232,176,75,.45); }
+.chips.nudge .chip { border-color:var(--honey-edge); box-shadow:0 0 0 2px rgba(232,176,75,.45); }
 .chips.nudge { animation:nudge 320ms ease-out; }
 @keyframes nudge { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
 @media (prefers-reduced-motion:reduce) { .chips.nudge { animation:none; } }
@@ -470,24 +467,9 @@ html.bg-light .pane-basics { --bg-op:.12; } html.bg-strong .pane-basics { --bg-o
 .comp-add:focus-visible { outline:2px solid var(--sage, #6b8f6b); outline-offset:2px; }
 
 
-/* ---- Mobile order UX (Dec 2026): "Available on request" young stock, 44 px tap targets, tray-bar clearance, search button clear of card controls ---- */
-.chip-young { display:inline-flex; flex-direction:column; align-items:flex-start; justify-content:center; line-height:1.15; padding-top:0.2rem; padding-bottom:0.2rem; }
-.chip-req-lbl { font-size:0.66rem; font-weight:700; opacity:.85; white-space:nowrap; }
-.incart.req-tag { color:var(--sage-dark); }
-.incart.req-tag::before { background:#8f7bb0; }
-.tray-req { display:block; flex-basis:100%; font-size:0.78rem; font-weight:700; color:var(--sage-dark); }
+/* ---- Mobile order UX (Dec 2026): 44 px tap targets, tray-bar clearance, search button clear of card controls ---- */
 .card.has-basics .chips .chip { min-height:44px; }
 .card.has-basics .add { min-height:44px; }
 body.tray-open { padding-bottom:calc(96px + 72px + env(safe-area-inset-bottom)) !important; scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom)); }
 /* header search button steps aside (fades, ignores taps) while it would sit on a card control */
 .ps-btn.ps-avoid { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .15s ease, visibility 0s linear .15s; }
-/* request chips share the row like the others (desktop default flex-basis auto would wrap them onto their own rows) */
-.card .chips .chip-young { flex: 1 1 calc(50% - 0.35rem); min-width: 0; padding-left: 0.4rem; padding-right: 0.3rem; }
-.chip-young .chip-req-lbl { white-space: normal; }
-/* cards offering a request size may need a little more room: grow instead of clipping the status line */
-.grid > .card.has-young, .card.has-basics.has-young { height: auto; min-height: var(--card-h, 436px); }
-
-/* "Add request to tray": brief highlight when the already-selected "Available on request" chip is tapped again */
-@keyframes req-pulse { 0% { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 var(--honey-edge), 0 0 0 0 rgba(124,92,168,.65); } 40% { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 var(--honey-edge), 0 0 0 6px rgba(124,92,168,.35); } 100% { box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 var(--honey-edge), 0 0 0 0 rgba(124,92,168,0); } }
-.card .add.req-pulse { animation:req-pulse 1.1s ease-out; outline:3px solid #7c5ca8; outline-offset:2px; }
-@media (prefers-reduced-motion: reduce) { .card .add.req-pulse { animation:none; outline:3px solid #7c5ca8; outline-offset:2px; } }

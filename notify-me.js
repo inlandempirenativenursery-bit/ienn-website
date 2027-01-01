@@ -25,19 +25,23 @@
   function slug(t) { return String(t || "").toLowerCase().replace(/\(.*?\)/g, "").trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function isAsk(z) { return !!z && (z.key === '2"' || z.key === "Tree pot") && !(Number(z.qty) > 0); }   // untracked on-request sizes (same rule as stock-view.js)
   function canReq(z) { return !!z && (z.canRequest === true || (z.canRequest == null && Number(z.extra) > 0)); }
-  /* A sold-out size: counted size, qty exactly 0, not requestable. qty null = unknown, never "sold out". */
-  function soldOutSize(z) { return !!z && !isAsk(z) && z.qty != null && Number(z.qty) === 0 && !canReq(z); }
-  function sizeAvailable(z) { return !!z && (Number(z.qty) > 0 || canReq(z)); }   // incl. requestable young stock (e.g. 2" with canRequest): the plant is requestable, not sold out
-  /* -> { plant: bool, sizes: [keys] } ; null when nothing qualifies (or no stock baseline: stock unknown). */
+  /* Eric, Dec 31, 2026: Notify me is only for the 1-gallon. Retail-ready = qty > 0 (young-stock "Available on request" no longer counts). */
+  function soldOutSize(z) { return !!z && !isAsk(z) && z.qty != null && Number(z.qty) === 0 && !canReq(z); }   // kept for the exported API
+  var NOTIFY_SIZE = "1 gal";
+  function retailReady(z) { return !!z && z.qty != null && Number(z.qty) > 0; }
+  /* -> { plant: bool, sizes: ["1 gal"] } ; null when nothing qualifies (or no stock baseline: stock unknown).
+     - Plant with nothing retail-ready: plant-level button, signup recorded for the 1-gallon.
+     - Plant with some retail-ready size: size-level "1-gallon" button only when the 1-gallon is not retail-ready.
+     - Never for 4-inch, 2-inch or Tree pot. */
   function eligibility(p, baseline) {
     if (!p || !baseline || !Array.isArray(p.sizes)) return null;
-    var anyAvail = p.sizes.some(sizeAvailable);
-    if (!anyAvail) {
-      var anySold = p.sizes.some(soldOutSize);
-      return anySold ? { plant: true, sizes: [] } : null;   // fully sold-out, not requestable plant
+    if (!p.sizes.some(retailReady)) {
+      if (p.sizes.some(function (z) { return z && z.qty == null && !isAsk(z); })) return null;   // unknown stock, never "sold out"
+      return { plant: true, sizes: [NOTIFY_SIZE] };
     }
-    var out = p.sizes.filter(soldOutSize).map(function (z) { return z.key; });
-    return out.length ? { plant: false, sizes: out } : null;
+    var gal = p.sizes.filter(function (z) { return z && z.key === NOTIFY_SIZE; })[0];
+    if (gal && gal.qty == null) return null;   // unknown stock, never "sold out"
+    return gal && retailReady(gal) ? null : { plant: false, sizes: [NOTIFY_SIZE] };
   }
   function pageSource(pathname) { return /(^|\/)order(\.html)?$/.test(String(pathname || "")) ? "order-page" : "index-page"; }
   function paramFrom(search, names) {
@@ -175,7 +179,7 @@
       row.classList.add(e.plant ? "notify-inline" : "notify-size-row"); card.classList.toggle("has-notify", !e.plant);
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "notify-btn";
       var nameEl = card.querySelector("h3"); var pname = nameEl ? nameEl.textContent.replace(/^[A-Z]\d/, "").trim() : id;
-      if (e.plant) { btn.textContent = COPY.trigger; btn.setAttribute("aria-label", COPY.trigger + ": " + pname); btn.dataset.size = "any"; }
+      if (e.plant) { btn.textContent = COPY.trigger; btn.setAttribute("aria-label", COPY.trigger + ": " + pname); btn.dataset.size = NOTIFY_SIZE; }
       else if (e.sizes.length === 1) { btn.innerHTML = ""; btn.appendChild(document.createTextNode(COPY.trigger)); var sm = document.createElement("span"); sm.className = "notify-size"; sm.textContent = label(e.sizes[0]) + " sold out"; btn.appendChild(sm); btn.style.flexDirection = "column"; btn.dataset.size = e.sizes[0]; btn.setAttribute("aria-label", COPY.trigger + ": " + pname + ", " + label(e.sizes[0])); }
       else { btn.textContent = COPY.trigger; btn.dataset.size = ""; btn.setAttribute("aria-label", COPY.trigger + ": " + pname + ", sold-out sizes"); }
       btn.setAttribute("aria-haspopup", "dialog");
@@ -212,7 +216,7 @@
     var f = mk("form", { novalidate: "", method: "dialog" });
     f.appendChild(mk("h2", { id: "notify-title" }, COPY.trigger));
     var pl = mk("p", { class: "notify-plant" }); pl.appendChild(mk("strong", {}, pname));
-    var chosen = e.plant ? "any" : e.sizes.length === 1 ? e.sizes[0] : null;
+    var chosen = e.plant ? NOTIFY_SIZE : e.sizes.length === 1 ? e.sizes[0] : null;
     if (!e.plant && e.sizes.length === 1) pl.appendChild(document.createTextNode(" \u00b7 " + label(e.sizes[0]) + " sold out"));
     f.appendChild(pl);
     if (!e.plant && e.sizes.length > 1) {

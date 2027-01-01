@@ -1,8 +1,8 @@
 /* Unit tests: mobile order UX (Dec 23, 2026).
    1) "Available on request" young stock (qty 0 + canRequest) is recognised and capped at the young stock on hand (never shown);
       in-stock sizes keep the hard cap at ready qty; untracked 2"/Tree pot are never "young request".
-   2) shop.js shows requestable sizes on the card front, labels them "Available on request", keeps them in the tray, marks them in the tray.
-   3) order.html checkout drawer (and the rest of order.html) says "Call or text us" beside (909) 333-0550, no "Call or text Andrew".
+   2) shop.js shows retail-ready sizes only, as plain size buttons; no legacy request labels on cards or in the tray.
+   3) order.html checkout drawer (and the rest of order.html) says the standard contact line (Dec 31, 2026) beside (909) 333-0550, no "Call or text Andrew".
    4) Mobile polish CSS: Add to tray / size chips >= 44 px, bottom clearance while the tray bar shows, search button steps aside.
    5) Option B Plant Health & Pickup Policy still in both spots; no exact pickup street address. */
 const assert = require('assert');
@@ -36,26 +36,26 @@ ok(S.maxQty(z('2"', null, null)) === 99, 'unknown qty unchanged');
 const shop = read('shop.js');
 ok(/function youngReq\(z\) \{ return !!z && BASELINE && IENNStock\.youngReq\(z\); \}/.test(shop), 'shop.js youngReq only with a stock baseline');
 ok(shop.includes('var sizes = p.sizes.filter(shownSize)'), 'card front shows in-stock + requestable sizes');
-ok(shop.includes('reqOnly ? el("span", { class: "badge ask req-badge" }, ON_REQUEST)'), 'sole-stock request plant badge says "Available on request"');
-ok(shop.includes('c.appendChild(el("small", { class: "chip-req-lbl" }, ON_REQUEST));'), 'requestable size chip labelled "Available on request"');
+ok(!/ON_REQUEST/.test(shop + read('shop-settings.js') + read('shop.css')), 'no legacy request label in shop code, settings or CSS');
+ok(shop.includes('var c = el("button", { type: "button", class: "chip",') && shop.includes('c.setAttribute("aria-label", z.label + ", $" + z.price);'), 'size buttons are plain and labelled with size and price only');
 ok(shop.includes('pick = ready.length ? ready[0] : only[0]'), 'default size is the first in-stock size, else the first requestable size');
-ok(shop.includes('msg.textContent = ON_REQUEST;'), 'status line under the card says "Available on request"');
+ok(!/\.chip-request|\.chip-req-lbl|\.chip-young/.test(read('shop.css')), 'no dashed request size styles');
 ok(shop.includes('" as a request"'), 'add confirmation says "as a request"');
 ok(shop.includes('if (!p || !z || !keepSize(z)) { delete cart[k]; gone = true; return; }'), 'reconcile keeps request lines in the tray');
-ok(shop.includes('li.appendChild(el("small", { class: "tray-req" }, ON_REQUEST + " · we\'ll confirm"));'), 'tray marks requested items');
+ok(!shop.includes('class: "tray-req"'), 'tray has no legacy request label');
 ok(shop.includes('req: youngReq(z)'), 'tray lines know they are requests');
 ok(shop.includes('items: ls.map(function (l) { return { plant: l.p.fullName, sizeKey: l.z.key, qty: l.q }; })'), 'order payload format unchanged');
 ok(shop.includes('document.body.classList.toggle("tray-open", count > 0)'), 'body gets tray-open while the tray bar shows');
-ok(read('shop-settings.js').includes('var ON_REQUEST = "Available on request"'), 'label text is "Available on request"');
+ok(!/\b(on request|on-request|onrequest|available on request)\b/i.test([shop, read('shop-settings.js')].join('\n').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), 'no request wording in active shop strings');
 
 // ---- 3. copy
 const order = read('order.html');
 const drawer = order.slice(order.indexOf('id="checkout"'), order.indexOf('<footer'));
 ok(!/call or text andrew/i.test(order), 'no "Call or text Andrew" left on order.html');
 ok(!/andrew/i.test(drawer), 'checkout drawer no longer names Andrew');
-ok((drawer.match(/Call or text us: <a class="contact-tel" href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a>/g) || []).length === 1, 'drawer fine print: "Call or text us" beside (909) 333-0550');
-ok(/call\/text us at <a href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a>/.test(drawer), 'drawer contact line: "call/text us at" (909) 333-0550');
-ok((order.match(/Call or text us/g) || []).length === 3, 'confirmation, drawer and footer all say "Call or text us"');
+ok((drawer.match(/Questions\? Call or text <a class="contact-tel" href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a>/g) || []).length === 1, 'drawer fine print: standard contact line beside (909) 333-0550');
+ok(/class="fine-print tray-contact">Questions\? Call or text <a href="tel:\+19093330550">\(909\)&nbsp;333&#8209;0550<\/a> · Email <a href="mailto:plants@inlandempirenativenursery.com">/.test(drawer), 'drawer contact line: standard phone and email');
+ok((order.match(/Call or text <a class="contact-tel"/g) || []).length === 3 && !order.includes("Andrew will email"), 'confirmation, drawer and footer use the standard contact line; no Andrew');
 
 // ---- 4. mobile polish CSS + search
 const css = read('shop.css');
@@ -80,11 +80,7 @@ files.forEach(f => ok(!new RegExp('171' + '05[ ]*El' + 'aine|224' + '30[ ]*Pi' +
   const shop2 = read('shop.js'), css2 = read('shop.css');
   ok(/function addLabel\(\) \{ return pick && youngReq\(pick\) \? "Add request to tray" : "Add to tray"; \}/.test(shop2), 'button label: request size selected => "Add request to tray", else "Add to tray"');
   ok(shop2.includes('add.textContent = addLabel(); add.classList.toggle("add-request"'), 'showInfo sets the label on every size change (chip switch updates it immediately)');
-  ok(shop2.includes('var again = yr && c.getAttribute("aria-pressed") === "true";'), 'chip click remembers whether the request chip was already selected');
-  ok(shop2.includes('if (again) pulseRequest();'), 'tapping the already-selected request chip triggers the feedback');
-  ok(/function pulseRequest\(\) \{ if \(!add\) return; add\.classList\.remove\("req-pulse"\); void add\.offsetWidth; add\.classList\.add\("req-pulse"\);/.test(shop2), 'feedback hook adds .req-pulse to the action button');
-  ok(/\.card \.add\.req-pulse \{ animation:req-pulse/.test(css2) && /@keyframes req-pulse/.test(css2), 'pulse animation styled');
-  ok(/@media \(prefers-reduced-motion: reduce\) \{ \.card \.add\.req-pulse \{ animation:none; outline:3px solid/.test(css2), 'reduced motion: no animation, static highlight ring');
+ok(!/pulseRequest|req-pulse/.test(shop + css2), 'legacy request-chip feedback removed');
   // behaviour of the label rule, mirrored from addLabel
   const S2 = require('../stock-view.js');
   const label = (z, baseline) => (z && baseline && S2.youngReq(z)) ? 'Add request to tray' : 'Add to tray';
@@ -98,16 +94,16 @@ files.forEach(f => ok(!new RegExp('171' + '05[ ]*El' + 'aine|224' + '30[ ]*Pi' +
   const N = require('../notify-me.js');
   const cy = { sizes: [z('2"', 0, 0, false), z('4"', 0, 3), z('Tree pot', null, null, false), z('1 gal', 0, 1)] };
   const e1 = N.eligibility(cy, true);
-  ok(e1 === null, 'Chaparral yucca: requestable sizes => no plant-level notify; untracked-style sold-out 2" is not a notify size (notify-me rule)');
+  ok(e1 && e1.plant === true && e1.sizes.join() === '1 gal', 'Chaparral yucca: only on-request sizes => plant-level notify for the 1-gallon (Dec 31 rule)');
   const cy2 = { sizes: [z('2"', 0, 0, false), z('4"', 0, 3), z('Tree pot', null, null, false), z('1 gal', 0, 0, false)] };
   const e1b = N.eligibility(cy2, true);
-  ok(e1b && !e1b.plant && e1b.sizes.join() === '1 gal', 'requestable 4" + truly sold-out 1 gal => size notify for 1 gal only');
+  ok(e1b && e1b.plant && e1b.sizes.join() === '1 gal', 'requestable 4" + sold-out 1 gal, nothing retail-ready => plant-level notify for 1 gal');
   const cb = { sizes: [z('2"', 0, 1), z('4"', 0, 0, false), z('Tree pot', null, null, false), z('1 gal', 0, 0, false)] };
   const e2 = N.eligibility(cb, true);
-  ok(e2 && !e2.plant && e2.sizes.join() === '4",1 gal', 'California buckwheat: requestable 2" + sold-out 4"/1 gal => size notify for the sold-out sizes only');
+  ok(e2 && e2.plant && e2.sizes.join() === '1 gal', 'California buckwheat: requestable 2" only => plant-level notify for the 1-gallon');
   const ws = { sizes: [z('2"', 0, 0, false), z('4"', 0, 0, false), z('Tree pot', null, null, false), z('1 gal', 27, 0, false)] };
   const e3 = N.eligibility(ws, true);
-  ok(e3 && !e3.plant && e3.sizes.includes('4"'), 'White sage: sold-out 4" keeps its notify button');
+  ok(e3 === null, 'White sage: 1-gallon in stock, sold-out 4" => no notify (1-gallon only)');
   const gone = { sizes: [z('2"', 0, 0, false), z('4"', 0, 0, false), z('Tree pot', null, null, false), z('1 gal', 0, 0, false)] };
   const e4 = N.eligibility(gone, true);
   ok(e4 && e4.plant === true, 'fully sold-out non-requestable plant keeps plant-level "Notify me when available"');
@@ -118,13 +114,13 @@ files.forEach(f => ok(!new RegExp('171' + '05[ ]*El' + 'aine|224' + '30[ ]*Pi' +
   const ps3 = read('plant-search.js');
   const avoidList = (ps3.match(/var AVOID = "([^"]*)"/) || [])[1] || '';
   const sels = avoidList.split(',').map(x => x.trim());
-  ok(sels.includes('.trait-pill'), 'search overlap check covers trait-filter pills (#trait-filters .trait-pill, e.g. "Low water")');
+  ok(!sels.includes('.trait-pill'), 'search overlap check no longer references removed trait-filter pills');
   ok(sels.includes('.type-chip'), 'search overlap check covers type tabs (.type-tabs .type-chip)');
   ['.card .add', '.card .stepper button', '.card .stepper input', '.card .chip', '.comp-add', '.notify-btn', '.card .photo-credit', '.cartbar button', '.cartbar a']
     .forEach(sel => ok(sels.includes(sel), 'existing avoidance kept: ' + sel));
   ok(/document\.addEventListener\("scroll", queueAvoid, \{ passive: true, capture: true \}\)/.test(ps3), 'sideways swipes inside the filter rows re-check overlap');
   ok(/observe\(list\.parentNode, \{ childList: true \}\)/.test(ps3), 're-checks when the trait-filter row is inserted beside the grid');
-  ok(/className = "trait-pill"/.test(read("site-delight.js")), 'trait pills still use class trait-pill');
+  ok(!/trait-pill/.test(read("site-delight.js")), 'trait filter pills are removed');
   ok(/class: "type-chip"/.test(read('shop.js')), 'type tabs still use class type-chip');
 }
 
