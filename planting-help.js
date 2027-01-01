@@ -97,6 +97,9 @@
     "confirm.a.body": "We'll get back to you within 3 business days.",
     "confirm.b.title": "Got it.",
     "confirm.b.body": "Your spot is with us, and we'll get back to you within 3 business days.",
+    "waitlist.screen.title": "Thank you.",
+    "waitlist.screen.body": "Our first round of Planting Help is full. You're on the list, and we'll reach out when the next opening comes up.",
+    "scope.fineprint": "Planting Help is for home gardens. We suggest plants only, not grading, drainage, irrigation or construction. Site details are approximate. Call 811 before you dig.",
     "thanks.a.email_subject": "Thank you from Inland Empire Native Nursery",
     "thanks.a.body": "Thank you for sharing your spot. We'll get back to you within 3 business days. Winter is a good time to plant California natives, while the days are cool and the rains come.",
     "thanks.b.email_subject": "We have your planting request",
@@ -494,7 +497,23 @@
   }
   window.IENN_PLANTING_HELP_BUILD_PAYLOAD = buildPayload;
 
-  function showConfirm(id) {
+  // Single place to change if the endpoint's waitlist field is renamed.
+  function isWaitlistReply(res) {
+    try {
+      var value = res && typeof res === "object" ? res.status : null;
+      return typeof value === "string" && value.toLowerCase() === "waitlist";
+    } catch (e) { return false; }
+  }
+
+  function showConfirm(id, waitlisted) {
+    var titleKey = waitlisted ? "waitlist.screen.title" : "confirm." + CONFIRM_OPTION + ".title";
+    var bodyKey = waitlisted ? "waitlist.screen.body" : "confirm." + CONFIRM_OPTION + ".body";
+    var titleEl = document.querySelector("#ph-confirm-title");
+    var bodyEl = document.querySelector("#ph-confirm p");
+    titleEl.setAttribute("data-copy", titleKey);
+    bodyEl.setAttribute("data-copy", bodyKey);
+    titleEl.textContent = COPY[titleKey];
+    bodyEl.textContent = COPY[bodyKey];
     var ref = $("ph-confirm-ref");
     if (id) { ref.textContent = COPY["confirm.reference"] + " " + id; ref.hidden = false; }
     else { ref.hidden = true; ref.textContent = ""; }
@@ -542,7 +561,7 @@
         try { res = JSON.parse(text); } catch (e) { res = null; }
         console.log("[planting-help] endpoint reply:", text.slice(0, 300));
         if (honeypotFilled) { console.log("[planting-help] honeypot filled; submit blocked"); return; }
-        if (res && res.ok === true) { showConfirm(res.id || ""); return; }
+        if (res && res.ok === true) { showConfirm(res.id || "", isWaitlistReply(res)); return; }
         handleServerError(res && res.error ? String(res.error) : "server");
       })
       .catch(function () {
