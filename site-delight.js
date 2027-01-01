@@ -12,6 +12,13 @@
     { key: "buckwheat", label: "California Buckwheat", svg: ART.buckwheat },
     { key: "penstemon", label: "Penstemon", svg: ART.penstemon }
   ];
+  var TIER_TIMES = [
+    { key: "poppy", min: 45, times: [300, 1100, 1900, 2700, 3700] },
+    { key: "brittlebush", min: 90, times: [300, 1300, 2300, 3300, 4300] },
+    { key: "mariposa", min: 135, times: [300, 1130, 1960, 2800, 3630, 4460] },
+    { key: "manzanita", min: 180, times: [300, 1220, 2130, 3050, 3970, 4880] },
+    { key: "oak", min: 225, times: [300, 1185, 2070, 2955, 3840, 4725, 5610] }
+  ];
   var BLOOM_KEY = "ienn-ty-bloom-v1";
   var BENCH = [
     { slug: "southern-bush-monkeyflower", feed: ["sticky-monkeyflower", "southern-bush-monkeyflower"], name: "Southern Bush Monkeyflower", desc: "Warm-toned blooms, winter-active." },
@@ -47,7 +54,7 @@
   }
 
   var api = { ART: ART, BLOOMS: BLOOMS, BENCH: BENCH, benchInStock: benchInStock, benchVisible: benchVisible,
-    bloomPick: bloomPick, bloomParam: bloomParam, slug: slug };
+    bloomPick: bloomPick, bloomParam: bloomParam, slug: slug, tierFor: tierFor };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document === "undefined") return;
 
@@ -81,6 +88,24 @@
       ".ty-bloom-label{display:block;margin:0.1rem 0 0;font-style:italic;font-size:0.8rem;color:#5b6659}",
       ".confirm-modal .ty-poppy:has(.px-bloom){height:auto}",
       ".ty-poppy .px-bloom{width:auto;height:104px;display:inline-block;image-rendering:pixelated}",
+      /* order-tier plants */
+      "#confirm-overlay.ty-tier-mode:not([hidden]),#confirm-overlay.ty-tier-mode:not([hidden]) #confirm.ty-tier-mode{animation:none}",
+      "#confirm.ty-text-wait #confirm-title,#confirm.ty-text-wait .ty-sub,#confirm.ty-text-wait .tk-body{visibility:hidden}",
+      "#confirm .ty-poppy.ty-tier-slot{display:flex;align-items:flex-end;justify-content:center}",
+      ".ty-tier-art{position:relative;display:inline-block;flex:none;line-height:0;isolation:isolate;pointer-events:none}",
+      ".ty-tier-art svg{display:block;image-rendering:pixelated;shape-rendering:crispEdges}",
+      ".ty-tier-frame{position:absolute;left:0;bottom:0;opacity:0;transition:opacity 180ms linear}",
+      ".ty-tier-frame.is-on{opacity:1}",
+      ".ty-tier-visitor{position:absolute;left:210px;top:90px;z-index:3;opacity:0;transition:opacity 220ms linear;pointer-events:none}",
+      ".ty-tier-visitor.is-on{opacity:1}",
+      ".ty-tier-visitor svg{position:absolute;left:0;top:0;opacity:0}",
+      ".ty-tier-visitor svg.is-on{opacity:1}",
+      "#confirm .ty-bloom-label.ty-tier-label{margin:.35rem 0 0;min-height:2.4em;opacity:0;transition:opacity 400ms ease}",
+      "#confirm .ty-bloom-label.ty-tier-label.is-on{opacity:1}",
+      ".ty-tier-bot{display:block;font:italic 500 1.05rem/1.1 \"Cormorant Garamond\",serif;color:#4A5D4E}",
+      ".ty-tier-common{display:block;font:500 .62rem/1.2 Montserrat,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#5F7161;margin-top:3px}",
+      ".ty-tier-frame.is-instant,#confirm .ty-bloom-label.ty-tier-label.is-instant{transition:none}",
+      "@media (prefers-reduced-motion:reduce){.ty-tier-frame,#confirm .ty-bloom-label.ty-tier-label,.ty-tier-visitor{transition:none}}",
       /* sprout */
       ".card .add{position:relative}",
       ".add-sprout{position:absolute;right:5px;top:50%;width:18px;height:18px;margin-top:-9px;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 0 .5px #2c3b2c) drop-shadow(0 0 .5px #2c3b2c)}",
@@ -121,6 +146,263 @@
     var lab = document.querySelector("#confirm .ty-bloom-label");
     if (!lab) { lab = document.createElement("p"); lab.className = "ty-bloom-label"; slot.parentNode.insertBefore(lab, slot.nextSibling); }
     lab.textContent = b.label;
+  }
+
+  /* ---------- 2a. order-tier plants: once, right after a new order ---------- */
+  /* California sister offsets, in art pixels from the oak canvas top-left. */
+  var SISTER_PATH = [
+    { t: 6650, x: 70, y: 30, f: "sisterMid" },
+    { t: 6900, x: 62, y: 22, f: "sisterOpen" },
+    { t: 7150, x: 55, y: 17, f: "sisterMid" },
+    { t: 7400, x: 49, y: 13, f: "sisterOpen" },
+    { t: 7600, x: 46, y: 11, f: "sisterOpen" },
+    { t: 8150, x: 46, y: 11, f: "sisterOpen" },
+    { t: 8300, x: 50, y: 6, f: "sisterOpen" },
+    { t: 8450, x: 57, y: 0, f: "sisterMid" },
+    { t: 8650, x: 66, y: -8, f: "sisterOpen" }
+  ];
+  function tierFor(total) {
+    var n = Number(total), found = null;
+    if (!isFinite(n)) return null;
+    n = Math.round(n * 100) / 100;   // the same cents shown on the confirmation total
+    TIER_TIMES.forEach(function (t) { if (n >= t.min) found = t; });
+    return found;
+  }
+
+  var tierScript = document.currentScript;
+  var tierArtUrl = "/order-tier-plants.js?v=ot1231";
+  try { if (tierScript && tierScript.src) tierArtUrl = new URL("order-tier-plants.js?v=ot1231", tierScript.src).href; } catch (e) {}
+  var tierData = null, tierLoading = null, regularBloom = null, tierRun = null;
+  var playedOrders = [];
+
+  function loadTierArt() {
+    if (tierData) return Promise.resolve(tierData);
+    if (tierLoading) return tierLoading;
+    tierLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = tierArtUrl; s.async = true;
+      s.onload = function () {
+        var d = window.IENNOrderTierArt;
+        if (!d || !d.art || !d.plants) { tierLoading = null; s.remove(); reject(new Error("Tier art unavailable")); return; }
+        Object.assign(ART, d.art);
+        tierData = d; resolve(d);
+      };
+      s.onerror = function () { tierLoading = null; s.remove(); reject(new Error("Tier art unavailable")); };
+      document.head.appendChild(s);
+    });
+    return tierLoading;
+  }
+
+  function confirmElements() {
+    return { overlay: document.getElementById("confirm-overlay"), modal: document.getElementById("confirm"),
+      slot: document.querySelector("#confirm .ty-poppy"), lab: document.querySelector("#confirm .ty-bloom-label") };
+  }
+  function stopTier() {
+    if (!tierRun) return;
+    tierRun.stopped = true;
+    tierRun.timers.forEach(clearTimeout);
+    if (tierRun.raf) cancelAnimationFrame(tierRun.raf);
+    if (tierRun.unlisten) tierRun.unlisten();
+    tierRun = null;
+  }
+  function restoreRegularBloom() {
+    var hadTier = !!tierRun;
+    stopTier();
+    var e = confirmElements();
+    if (!e.slot || !regularBloom) return;
+    if (!hadTier && !e.slot.classList.contains("ty-tier-slot")) return;
+    e.slot.innerHTML = regularBloom.html;
+    e.slot.setAttribute("data-bloom", regularBloom.key);
+    e.slot.className = regularBloom.cls;
+    e.slot.removeAttribute("style");
+    if (e.lab) { e.lab.className = "ty-bloom-label"; e.lab.textContent = regularBloom.label; }
+    e.modal.classList.remove("ty-tier-mode", "ty-text-wait");
+    e.overlay.classList.remove("ty-tier-mode");
+  }
+
+  function scaledTier(svg, w, h) {
+    return svg.replace("<svg ", '<svg width="' + (w * 3) + '" height="' + (h * 3) + '" ');
+  }
+
+  function playTier(detail) {
+    var e = confirmElements();
+    if (!e.slot || !e.modal || !e.lab || !regularBloom) return;
+    restoreRegularBloom();
+    var tier = tierFor(detail.total);
+    if (!tier) return;
+    var id = detail.orderId ? String(detail.orderId) : "";
+    if (id && !detail.preview) {
+      if (playedOrders.indexOf(id) !== -1) return;
+      playedOrders.push(id);
+    }
+    var run = { timers: [], raf: 0, stopped: false, start: performance.now(), unlisten: null };
+    tierRun = run;
+    function later(fn, at) {
+      var wait = Math.max(0, at - (performance.now() - run.start));
+      run.timers.push(setTimeout(function () { if (!run.stopped && tierRun === run) fn(); }, wait));
+    }
+    e.modal.classList.add("ty-tier-mode");
+    e.overlay.classList.add("ty-tier-mode");
+    var textShown = reduced(), startArt = null;
+    if (!textShown) {
+      e.modal.classList.add("ty-text-wait");
+      later(function () {
+        e.modal.classList.remove("ty-text-wait");
+        textShown = true;
+        /* Let the confirmation text show before building the decorative frames. */
+        later(function () { if (startArt) { var go = startArt; startArt = null; go(); } }, performance.now() - run.start + 1);
+      }, 30);
+    }
+    e.slot.setAttribute("aria-hidden", "true");
+    e.slot.classList.add("ty-tier-slot");
+    e.slot.innerHTML = "";
+    e.slot.setAttribute("data-bloom", "tier-" + tier.key);
+    e.lab.className = "ty-bloom-label ty-tier-label";
+    e.lab.innerHTML = "";
+
+    function render(d) {
+      if (run.stopped || tierRun !== run) return;
+      var P = d.plants[tier.key];
+      var art = document.createElement("div");
+      art.className = "ty-tier-art"; art.setAttribute("aria-hidden", "true");
+      art.style.width = (P.width * 3) + "px"; art.style.height = (P.height * 3) + "px";
+      e.slot.style.height = (P.height * 3) + "px";
+      var last = P.stages.length - 1;
+      var bot = document.createElement("span"), common = document.createElement("span");
+      bot.className = "ty-tier-bot"; bot.textContent = P.botanical;
+      common.className = "ty-tier-common"; common.textContent = P.common;
+      e.lab.appendChild(bot); e.lab.appendChild(common);
+
+      var frames = [], visitor = null, current = -1;
+      function addFrame(i, animate) {
+        var f = document.createElement("div");
+        f.className = "ty-tier-frame";
+        f.setAttribute("data-stage", P.stages[i]);
+        f.innerHTML = scaledTier(ART[P.stages[i]], P.width, P.height);
+        if (!animate) f.classList.add("is-instant", "is-on");
+        art.insertBefore(f, visitor || null);
+        frames[i] = f;
+        return f;
+      }
+      function finalNow() {
+        run.timers.forEach(clearTimeout); run.timers = [];
+        if (run.raf) cancelAnimationFrame(run.raf);
+        run.raf = 0; visitor = null; frames = [];
+        art.innerHTML = ""; e.modal.classList.remove("ty-text-wait");
+        addFrame(last, false);
+        e.lab.classList.add("is-instant", "is-on");
+      }
+      e.slot.appendChild(art);
+      if (reduced()) { finalNow(); return; }
+
+      P.stages.forEach(function (_, i) { addFrame(i, true); });
+      function showStage(i) {
+        if (i === current) return;
+        var prev = current; current = i;
+        frames.forEach(function (f, j) {
+          if (j !== i && j !== prev) { f.classList.remove("is-on"); }
+        });
+        if (prev >= 0) {
+          frames[prev].style.zIndex = "0";
+          frames[prev].classList.add("is-on");
+        }
+        frames[i].style.zIndex = "1";
+        frames[i].classList.add("is-on");
+        if (prev >= 0) {
+          var old = frames[prev];
+          later(function () { if (current !== prev) old.classList.remove("is-on"); }, performance.now() - run.start + 180);
+        }
+        if (i === last) e.lab.classList.add("is-on");
+      }
+
+      var elapsed = performance.now() - run.start, reached = -1;
+      tier.times.forEach(function (t, i) { if (t <= elapsed) reached = i; });
+      if (reached >= 0) showStage(reached);
+      tier.times.forEach(function (t, i) { if (i > reached) later(function () { showStage(i); }, t); });
+
+      if (tier.key === "oak" && elapsed < 8650) {
+        later(function () {
+          visitor = document.createElement("div");
+          visitor.className = "ty-tier-visitor";
+          visitor.setAttribute("aria-hidden", "true");
+          visitor.style.width = "57px"; visitor.style.height = "45px";
+          visitor.innerHTML = ["sisterOpen", "sisterMid", "sisterShut"].map(function (k) {
+            return scaledTier(ART[k], 19, 15).replace("<svg ", '<svg data-k="' + k + '" ');
+          }).join("");
+          art.appendChild(visitor);
+          var wings = visitor.querySelectorAll("svg");
+          function draw() {
+            if (run.stopped || tierRun !== run || !visitor) return;
+            var t = performance.now() - run.start;
+            if (t >= 8650) { visitor.remove(); visitor = null; run.raf = 0; return; }
+            t = Math.max(6650, t);
+            var a = SISTER_PATH[0], b = SISTER_PATH[SISTER_PATH.length - 1];
+            for (var i = 0; i < SISTER_PATH.length - 1; i++) {
+              if (t >= SISTER_PATH[i].t && t <= SISTER_PATH[i + 1].t) { a = SISTER_PATH[i]; b = SISTER_PATH[i + 1]; break; }
+            }
+            var u = (t - a.t) / (b.t - a.t);
+            var x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u;
+            if (t > 8150) {
+              /* On narrow phones, leave upward without covering the close button. */
+              var close = document.getElementById("confirm-close");
+              if (close) {
+                var ar = art.getBoundingClientRect(), cr = close.getBoundingClientRect();
+                var limit = (cr.left - 4 - 57 - ar.left) / 3;
+                if (ar.top + y * 3 < cr.bottom + 2 && x > limit) x = Math.max(46, limit);
+              }
+            }
+            visitor.style.left = (x * 3) + "px"; visitor.style.top = (y * 3) + "px";
+            var f = u < 0.5 ? a.f : b.f;
+            for (var j = 0; j < wings.length; j++) wings[j].classList.toggle("is-on", wings[j].getAttribute("data-k") === f);
+            visitor.classList.add("is-on");
+            run.raf = requestAnimationFrame(draw);
+          }
+          draw();
+        }, 6650);
+        later(function () {
+          if (visitor) { visitor.remove(); visitor = null; }
+          if (run.raf) cancelAnimationFrame(run.raf);
+          run.raf = 0;
+        }, 8650);
+      }
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var change = function () { if (mq.matches && !run.stopped && tierRun === run) finalNow(); };
+        if (mq.addEventListener) {
+          mq.addEventListener("change", change);
+          run.unlisten = function () { mq.removeEventListener("change", change); };
+        }
+      }
+    }
+    function ready(d) {
+      if (run.stopped || tierRun !== run) return;
+      if (textShown || reduced()) render(d);
+      else {
+        var P = d.plants[tier.key];
+        e.slot.style.height = (P.height * 3) + "px";
+        startArt = function () { render(d); };
+      }
+    }
+    if (tierData) ready(tierData);
+    else loadTierArt().then(ready, function () { if (!run.stopped && tierRun === run) restoreRegularBloom(); });
+  }
+
+  function initOrderTiers() {
+    var e = confirmElements();
+    if (!e.slot || !e.lab) return;
+    regularBloom = { html: e.slot.innerHTML, key: e.slot.getAttribute("data-bloom") || "poppy", cls: e.slot.className, label: e.lab.textContent };
+    document.addEventListener("ienn:order-confirmed", function (ev) { playTier(ev.detail || {}); });
+    document.addEventListener("ienn:order-restored", restoreRegularBloom);
+    document.addEventListener("ienn:order-closed", function () {
+      /* Keep the final plant out of the next opening; cancel anything still running. */
+      restoreRegularBloom();
+    });
+    document.addEventListener("ienn:order-prepare", function () { loadTierArt().catch(function () {}); });
+    function preload() {
+      setTimeout(function () { loadTierArt().catch(function () {}); }, 1500);
+    }
+    if (document.readyState === "complete") preload();
+    else window.addEventListener("load", preload, { once: true });
   }
 
   /* ---------------- 2b. pixel sprout ---------------- */
@@ -170,7 +452,7 @@
   function start() {
     css();
     if (isIndex()) bench();
-    if (isOrder()) { blooms(); addSprout(); notifySprout(); }
+    if (isOrder()) { blooms(); initOrderTiers(); addSprout(); notifySprout(); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })(this);

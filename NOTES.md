@@ -1,4 +1,17 @@
-Status: PREVIEW — draft PR #120 (preview/agent-readable-step2-1231), Specs italicizes only the scientific name, preview https://6b36ff9f43a588ae37af715d--ienn-pr62-preview-1106.netlify.app (Dec 31, 2026 5:22 PM PST); not merged, not live. Waiting on Eric's yes.
+Status: LIVE — order-tier plants (#121, merge 73849ad, live Dec 31, 2026 5:30 PM PT; rollback 6e51c97 / tag backup-pre-pr121) and agent-readable step 2 (#120, merged Dec 31, 2026 ~5:33 PM PT on Eric's 5:28 yes; rollback 73849ad / tag backup-pre-pr120).
+
+# Order-tier pixel plants (Dec 31, 2026)
+
+Preview: https://6b36feff594965637ee27645--ienn-pr62-preview-1106.netlify.app/order.html?tierpreview=225
+Branch: preview/order-tiers-1231
+Base / rollback: origin/main 6e51c977c5963268e438e841bb60fde94e2eb4e9
+
+- Yuki's pixel plants grow once after a successful order, based on the tax-included total shown on confirmation: under $45 existing rotating blooms, $45 poppy, $90 brittlebush, $135 splendid mariposa lily, $180 big berry manzanita, $225 coast live oak with California sister butterfly.
+- Reopening View my order shows the regular bloom. Reduced motion shows the final plant and label without the butterfly.
+- Preview-only review helper: order.html?tierpreview=NN. Enabled only with that flag on localhost and the ienn-pr62-preview-1106 Netlify preview hosts. It sends and stores nothing and is disabled on production hosts.
+- On narrow phones, the butterfly's final upward exit stays to the left of the close button. Plant and butterfly sizes are unchanged.
+
+## Earlier change
 
 # Agent-readable plant pages, step 2 (Dec 31, 2026)
 
