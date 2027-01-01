@@ -8,10 +8,36 @@
 <link rel="manifest" href="/site.webmanifest">
 <style>body{font-family:system-ui,sans-serif;max-width:520px;margin:2rem auto;padding:0 1rem;color:#3d4b3d;background:#fbf9f5;line-height:1.5;text-align:center}
 img.logo{width:120px;height:120px;border-radius:50%}h1{font-size:1.4rem;color:#4a5a4a}.btn{display:inline-block;padding:14px 22px;background:#6b8f6b;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;margin-top:.5rem}
-.muted{color:#888;font-size:.9rem}</style></head><body>
+.muted{color:#888;font-size:.9rem}</style>  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Montserrat:wght@400;500;600&display=swap">
+  <script>document.documentElement.classList.add("site-nav-js");</script>
+  <link rel="stylesheet" href="site-nav.css?v=menu1231">
+  <script src="site-nav.js?v=menu1231" defer></script>
+</head><body>
+  <nav class="site-nav site-nav-secondary" aria-label="Site">
+        <button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-list"><svg class="site-nav-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="site-nav-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Menu</span><span class="site-nav-current">Shop</span></button>
+        <ul class="site-nav-list" id="site-nav-list">
+              <li><a class="site-nav-link" href="order.html" aria-current="true">Shop</a></li>
+              <li><a class="site-nav-link" href="planting-help.html">Planting Help</a></li>
+              <li><a class="site-nav-link" href="care/index.html">Care Guides</a></li>
+              <li><a class="site-nav-link" href="about.html">About</a></li>
+        </ul>
+      </nav>
 <img class="logo" src="images/ienn-logo-IMG_2773.jpg" alt="Inland Empire Native Nursery">
 <h1 id="title">Confirming order…</h1><p id="msg">One moment.</p><p id="act"></p>
-<script>
+<footer class="site-footer">
+    <nav class="site-footer-nav" aria-label="Footer">
+      <ul class="site-nav-list">
+              <li><a class="site-nav-link" href="order.html" aria-current="true">Shop</a></li>
+              <li><a class="site-nav-link" href="planting-help.html">Planting Help</a></li>
+              <li><a class="site-nav-link" href="care/index.html">Care Guides</a></li>
+              <li><a class="site-nav-link" href="about.html">About</a></li>
+      </ul>
+    </nav>
+    <p>Inland Empire Native Nursery • Pickup: Fontana · Saturdays 10 a.m. – 2 p.m.</p>
+    <p>Questions? Call or text <a href="tel:+19093330550">(909)&nbsp;333&#8209;0550</a> · Email <a href="mailto:plants@inlandempirenativenursery.com">plants@inlandempirenativenursery.com</a></p>
+    <p><a href="credits.html">Photo credits</a></p>
+  </footer>
+  <script>
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycby_sfzJNwCYq1Sf6qwcBb_batYrvGDR3LUlc5YJFs-C-hbd4vAkH7rvBrkDATWrVX3X/exec';
   var DRAFTS = 'https://mail.google.com/mail/#drafts';
