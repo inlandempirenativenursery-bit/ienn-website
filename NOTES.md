@@ -1,4 +1,4 @@
-Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:34 PM PT; merged current main (7cf5b16, including agent-readable step 2) and updated footer; Planting Help waitlist confirmation, scope fine print and 3-business-day reply included; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
+Status: PREVIEW — preparing approved launch of Planting Help and the menu; endpoint switched to production backend @89; not merged yet, Dec 31, 2026, 5:41 PM PT.
 
 # Site menu preview with Planting Help (Dec 31, 2026)
 
@@ -24,7 +24,7 @@ Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31
 - Branch: preview/planting-help-1231
 - Rollback: origin/main 9dd9737. Nothing from this branch is live. Do not merge, do not deploy to production.
 - Page: `planting-help.html` + `planting-help.css` + `planting-help.js`. Leaflet 1.9.4 is self-hosted in `assets/leaflet/` (BSD-2-Clause, LICENSE included). No build step.
-- `<meta name="robots" content="noindex,nofollow">`. Not in sitemap.xml or robots.txt. In this preview only, the new header and footer menus link to Planting Help.
+- Launch preparation: removed the preview-only noindex,nofollow meta and added planting-help.html to sitemap.xml. robots.txt already allows the whole site. The four-item menu (#119) links to this page.
 - Phase 2 (the dossier script) is not part of this work.
 
 ### Copy
@@ -80,8 +80,8 @@ USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arc
 - The typed text always lets the person continue without picking a suggestion or dropping a pin (cross streets).
 
 ### Endpoint
-`window.IENN_PLANTING_HELP_ENDPOINT` in `planting-help.html`. This preview points at Lobo's STAGING id:
-`https://script.google.com/macros/s/AKfycbxeY9KZd2R_QC6EyYGoE1unwAuG-MtdOXIHfea00hY_8pP_WOncHKiN86wL7c7LZeUv/exec`
+`window.IENN_PLANTING_HELP_ENDPOINT` in `planting-help.html`. The page points at Lobo's PRODUCTION id (@89; backend rollback @86):
+`https://script.google.com/macros/s/AKfycby_sfzJNwCYq1Sf6qwcBb_batYrvGDR3LUlc5YJFs-C-hbd4vAkH7rvBrkDATWrVX3X/exec`
 If it is set to "", the page runs in preview mode: nothing is sent, the payload is logged to the console, and the confirmation is shown.
 POST sends the JSON string with no custom headers, so the browser sends `Content-Type: text/plain;charset=UTF-8` and there is no CORS preflight. This is the same pattern as shop.js. Apps Script replies with a 302, which fetch follows.
 
