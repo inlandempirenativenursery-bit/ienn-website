@@ -567,6 +567,7 @@
   function focusables() { return [].slice.call(drawer.querySelectorAll("button:not([disabled]),a[href],input,select,textarea")).filter(function (x) { return x.offsetParent !== null; }); }
   function openCheckout() {
     opener = document.activeElement; drawer.hidden = false; backdrop.hidden = false; drawer.classList.remove("closing");
+    try { document.dispatchEvent(new CustomEvent("ienn:order-prepare")); } catch (ePrep) {}
     document.body.classList.add("drawer-open"); update();
     refreshPickupDayLabels();   // recompute the Saturday dates each time the form opens
     if (typeof iennVisitEvent === "function") iennVisitEvent("order-form-opened");
@@ -674,8 +675,14 @@
     document.getElementById("last-order-link").hidden = true; form.reset(); closeCheckout();
     cart = {}; save(); update();
     try { if (window.IENNCuratedSets && window.IENNCuratedSets.clear) window.IENNCuratedSets.clear(); } catch (eS) {}
-    openConfirm();
+    tierReview = null;
+    openConfirm(true);
+    confirmDecor("ienn:order-confirmed", { total: total, orderId: orderId });
   }
+  function confirmDecor(name, detail) {
+    try { document.dispatchEvent(new CustomEvent(name, { detail: detail || {} })); } catch (eD) {}
+  }
+  var tierReview = null;
   /* Optional preferred pickup day: folded into the existing notes string (no backend change).
      Backend keeps the first 1000 characters of notes, so the customer's notes are trimmed to fit, never the pickup line. */
   var PICKUP_DAY_KINDS = { "this-saturday": 1, "next-saturday": 1, "another-time": 1 }, NOTES_MAX = 1000;
@@ -761,6 +768,19 @@
   function saveLastOrder(ls, orderId, total, pickupDayText) { try { sessionStorage.setItem(LAST, JSON.stringify({ orderId: orderId || "", total: total, pickupDay: pickupDayText || "", items: ls.map(function (l) { return { name: l.p.name, size: l.z.label, qty: l.q, total: l.total, botanical: l.p.botanical || "" }; }) })); } catch (e) {} }
   function lastOrder() { try { return JSON.parse(sessionStorage.getItem(LAST)); } catch (e) { return null; } }
   function showLastOrder() {
+    if (tierReview) {
+      document.getElementById("confirm-id").textContent = "Order number: PREVIEW";
+      fillConfirmItems(tierReview.items);
+      setConfirmPickupDay("");
+      document.getElementById("confirm-notices").hidden = true;
+      var reviewTotal = document.getElementById("confirm-total");
+      reviewTotal.textContent = "Total: " + money(tierReview.total) + " ";
+      reviewTotal.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
+      document.getElementById("last-order-link").hidden = true;
+      confirmDecor("ienn:order-restored");
+      openConfirm(true);
+      return;
+    }
     var o = lastOrder(); if (!o) return;
     document.getElementById("confirm-id").textContent = o.orderId ? "Order number: " + o.orderId : "";
     fillConfirmItems(o.items || []);
@@ -768,12 +788,14 @@
     document.getElementById("confirm-notices").hidden = true;
     var ct = document.getElementById("confirm-total"); ct.textContent = "Total: " + money(o.total) + " "; ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
     document.getElementById("last-order-link").hidden = true;
-    openConfirm();
+    confirmDecor("ienn:order-restored");
+    openConfirm(true);
   }
   /* Thank-you modal: overlay + dialog card. Closes on ×, Esc, click outside, or Back to plants. Focus stays inside while open. */
   var tyPrev = null;
-  function openConfirm() {
+  function openConfirm(keepDecor) {
     var ov = document.getElementById("confirm-overlay"), c = document.getElementById("confirm");
+    if (keepDecor !== true) confirmDecor("ienn:order-restored");
     tyPrev = document.activeElement; ov.hidden = false; c.hidden = false; c.scrollTop = 0;
     document.documentElement.classList.add("ty-open");
     setTimeout(function () { c.focus({ preventScroll: true }); }, 30);
@@ -781,8 +803,9 @@
   function closeConfirm() {
     var ov = document.getElementById("confirm-overlay"); if (ov.hidden) return;
     form.reset(); ov.hidden = true; document.getElementById("confirm").hidden = true;
+    confirmDecor("ienn:order-closed");
     document.documentElement.classList.remove("ty-open");
-    document.getElementById("last-order-link").hidden = !lastOrder(); update();
+    document.getElementById("last-order-link").hidden = !(lastOrder() || tierReview); update();
     var pl = document.getElementById("plant-list"); if (pl) pl.scrollIntoView({ behavior: "smooth", block: "start" });
     if (tyPrev && tyPrev.focus && document.contains(tyPrev) && tyPrev !== document.body) tyPrev.focus({ preventScroll: true });
   }
@@ -801,6 +824,43 @@
   document.getElementById("back-to-plants").addEventListener("click", closeConfirm);
   document.getElementById("view-order").addEventListener("click", showLastOrder);
   document.getElementById("view-order-2").addEventListener("click", showLastOrder);
+  /* Preview-only review helper. Production hosts never enable it. It sends and stores nothing. */
+  (function () {
+    var host = location.hostname.toLowerCase();
+    var previewHost = host === "localhost" || host === "127.0.0.1" ||
+      host === "ienn-pr62-preview-1106.netlify.app" || /--ienn-pr62-preview-1106\.netlify\.app$/.test(host);
+    if (!previewHost || typeof iennIsPreviewHost !== "function" || !iennIsPreviewHost()) return;
+    var raw = new URLSearchParams(location.search).get("tierpreview");
+    if (raw === null || !/^\d+(?:\.\d{1,2})?$/.test(raw)) return;
+    var reviewAmount = Number(raw);
+    if (!isFinite(reviewAmount)) return;
+    function reviewBelowBanner() {
+      var banner = document.getElementById("ienn-preview-banner");
+      var ov = document.getElementById("confirm-overlay"), c = document.getElementById("confirm");
+      if (!banner || !ov || !c) return;
+      var h = Math.ceil(banner.getBoundingClientRect().height);
+      ov.style.top = h + "px";
+      c.style.maxHeight = "calc(100dvh - " + h + "px - 2rem)";
+    }
+    function showReview() {
+      reviewBelowBanner();
+      window.addEventListener("resize", reviewBelowBanner);
+      tierReview = { total: reviewAmount, items: [] };
+      document.getElementById("confirm-id").textContent = "Order number: PREVIEW";
+      fillConfirmItems(tierReview.items);
+      setConfirmPickupDay("");
+      document.getElementById("confirm-notices").hidden = true;
+      var ct = document.getElementById("confirm-total");
+      ct.textContent = "Total: " + money(reviewAmount) + " ";
+      ct.appendChild(el("small", { class: "tax-note" }, "Taxes included"));
+      document.getElementById("last-order-link").hidden = true;
+      openConfirm(true);
+      confirmDecor("ienn:order-confirmed", { total: reviewAmount, orderId: "PREVIEW", preview: true });
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(showReview, 0); });
+    else setTimeout(showReview, 0);
+  })();
+
   document.getElementById("last-order-link").hidden = !lastOrder();
   /* Preview for review/screenshots: order.html?confirm=preview shows the thank-you modal with EXAMPLE data (nothing saved or sent). */
   try { window.iennCareSlug = typeof iennCareSlug === "function" ? iennCareSlug : window.iennCareSlug; window.iennConfirmCareSlugs = confirmCareSlugs; } catch (eC) {}

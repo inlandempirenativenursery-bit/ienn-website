@@ -1,4 +1,4 @@
-Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:27 PM PT; reply promise is within 3 business days; Planting Help waitlist confirmation and scope fine print included; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
+Status: DRAFT — four-item menu and Planting Help deployed as a preview; Dec 31, 2026, 5:31 PM PT; reply promise is within 3 business days; Planting Help waitlist confirmation and scope fine print included; current main merged and footer updated; not merged or live, awaiting Lobo's production endpoint and Eric's yes.
 
 # Site menu preview with Planting Help (Dec 31, 2026)
 
@@ -57,6 +57,10 @@ Eric approved building Yuki's submit moment (Dec 31, 11:08 AM PT). Spec: /worksp
 - The form shows Yuki's `scope.fineprint` directly under the main form button, using the existing muted fine-print style.
 - Mocked mobile checks at 390x844 (10 cases): passed; successful confirmations painted about 32 ms after the reply. Screenshots: preview-shots/waitlist-confirm-mobile.png and preview-shots/scope-fineprint-mobile.png.
 - Repo tests after the forward merge into the menu branch: 31 passed; only the six known failures remain (apps-script, display-name-penstemon, low-stock-flag, photo-shells, plant-health-policy, quick-wins). Both deployed draft previews passed the same 10 mocked mobile checks.
+
+### Forward merge of main (Dec 31, 2026)
+Forward-merged #117, which includes origin/main 73849adb418768bad50b6d51638ce4f54de1d142 (cleaner cards, hummingbird and contact wording, order-tier plants). The Planting Help footer uses main's exact contact line and keeps the four-item menu in the footer. The footer conflict was resolved in favor of main's contact wording and #119's footer links.
+Footer screenshot: preview-shots/footer-after-main-merge.png.
 
 ### Map tiles
 USGS The National Map, "USGS Imagery Only": `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}`. No key.
@@ -127,6 +131,19 @@ Two real submits to the staging id only, both with notes "TEST — Robo preview"
 ## Earlier notes (catalog refresh, from main)
 
 Status: PREVIEW — waiting on Eric's yes; not live.
+
+# Order-tier pixel plants (Dec 31, 2026)
+
+Preview: https://6b36feff594965637ee27645--ienn-pr62-preview-1106.netlify.app/order.html?tierpreview=225
+Branch: preview/order-tiers-1231
+Base / rollback: origin/main 6e51c977c5963268e438e841bb60fde94e2eb4e9
+
+- Yuki's pixel plants grow once after a successful order, based on the tax-included total shown on confirmation: under $45 existing rotating blooms, $45 poppy, $90 brittlebush, $135 splendid mariposa lily, $180 big berry manzanita, $225 coast live oak with California sister butterfly.
+- Reopening View my order shows the regular bloom. Reduced motion shows the final plant and label without the butterfly.
+- Preview-only review helper: order.html?tierpreview=NN. Enabled only with that flag on localhost and the ienn-pr62-preview-1106 Netlify preview hosts. It sends and stores nothing and is disabled on production hosts.
+- On narrow phones, the butterfly's final upward exit stays to the left of the close button. Plant and butterfly sizes are unchanged.
+
+## Earlier change
 
 ## Agent-readable plant catalog: per-size availability (Dec 31, 2026)
 
