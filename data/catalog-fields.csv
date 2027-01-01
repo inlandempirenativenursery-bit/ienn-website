@@ -1,0 +1,33 @@
+id,common,botanical,status,short_trait,badge,sizes_price_availability,feed_name
+apiana,White sage,Salvia apiana,available,Full sun · Low water,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:in_stock,White sage
+mellifera,Black sage,Salvia mellifera,available,Full sun · Very low water,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:in_stock,Black sage
+diplacus,Southern bush monkeyflower,Diplacus longiflorus,available,Sun to light shade · Long bloom,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:in_stock,Southern bush monkeyflower
+milkweed,Narrowleaf milkweed,Asclepias fascicularis,available,Full sun · Monarch host,,2-inch pot=$3:unavailable | 4-inch pot=$6:in_stock | Quarter tree pot=$10:unavailable | 1-gallon=$15:on_request,Narrowleaf milkweed
+buckwheat,California buckwheat,Eriogonum fasciculatum,available,Full sun · Long nectar season,,2-inch pot=$3:on_request | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,California buckwheat
+datura,Datura,Datura wrightii,available,,,2-inch pot=$3:unavailable | 4-inch pot=$6:in_stock | Quarter tree pot=$10:unavailable | 1-gallon=$15:on_request,Datura
+encelia-ca,Bush sunflower,Encelia californica,available,Full sun · Yellow blooms,,2-inch pot=$3:unavailable | 4-inch pot=$6:in_stock | Quarter tree pot=$10:unavailable | 1-gallon=$15:in_stock,Bush sunflower
+marigold,Desert marigold,Baileya multiradiata,available,Full sun · Bright gold flowers,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Desert marigold
+penstemon,Showy penstemon,Penstemon spectabilis,available,Full sun · Spring violet spikes,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Showy penstemon
+sugarbush,Sugarbush,Rhus ovata,available,Full sun · Evergreen anchor,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:in_stock,Sugarbush
+yucca,Chaparral yucca,Hesperoyucca whipplei,available,,,2-inch pot=$3:unavailable | 4-inch pot=$6:on_request | Quarter tree pot=$10:unavailable | 1-gallon=$15:on_request,Chaparral yucca
+deergrass,Deergrass,Muhlenbergia rigens,available,Full sun · Fountain-like clumps,,2-inch pot=$3:unavailable | 4-inch pot=$6:on_request | Quarter tree pot=$10:unavailable | 1-gallon=$15:in_stock,Deergrass
+californica,California sagebrush,Artemisia californica,coming_soon,Full sun · Soft silver foliage,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,California sagebrush
+farinosa,Brittlebush,Encelia farinosa,coming_soon,Full sun · Yellow spring blooms,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Brittlebush
+yarrow,Yarrow,Achillea millefolium,coming_soon,Full sun · Flat flower clusters,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Yarrow
+woolly,Woolly blue curls,Trichostema lanatum,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Woolly blue curls
+fuchsia,California fuchsia,Epilobium canum,coming_soon,Full sun · Late-summer scarlet,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,California fuchsia
+romneya,Matilija poppy,Romneya coulteri,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Matilija poppy
+crocatum,Conejo buckwheat,Eriogonum crocatum,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Conejo buckwheat
+saltbush,Four-winged saltbush,Atriplex canescens,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Four-winged saltbush
+deerweed,Deerweed,Acmispon glaber,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Deerweed
+mallow,Apricot mallow,Sphaeralcea ambigua,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Apricot mallow
+cardinalis,Scarlet monkeyflower,Erythranthe cardinalis,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Scarlet monkeyflower
+grama,Blue grama,Bouteloua gracilis,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Blue grama
+giganteum,St. Catherine's lace,Eriogonum giganteum,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,St. Catherine's lace
+calystegia,Morning glory,Calystegia macrostegia,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Morning glory
+eschscholzia,California poppy,Eschscholzia californica,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,California poppy
+centranthifolius,Scarlet bugler,Penstemon centranthifolius,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Scarlet bugler
+speciosa,Showy milkweed,Asclepias speciosa,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Showy milkweed
+eriocarpa,Woollypod milkweed,Asclepias eriocarpa,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Woollypod milkweed
+grinnellii,Southern woodland penstemon,Penstemon grinnellii,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Southern woodland penstemon
+stipa,Purple needlegrass,Stipa pulchra,coming_soon,,,2-inch pot=$3:unavailable | 4-inch pot=$6:unavailable | Quarter tree pot=$10:unavailable | 1-gallon=$15:unavailable,Purple needlegrass
